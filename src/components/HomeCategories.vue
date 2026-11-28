@@ -1,257 +1,269 @@
 <template>
-  <section v-if="homeCategories.length" class="hcx-root">
-    <!-- هدر -->
-    <header class="hcx-head">
-      <div class="hcx-head-text">
-        <span class="hcx-eyebrow"><i class="dot"></i>{{ t('nav_categories') }}</span>
-        <h2 class="hcx-title">{{ t('home_categories_title') }}</h2>
+  <section v-if="cats.length" class="shw-root" ref="rootRef">
+    <div class="shw-aura" aria-hidden="true"></div>
+
+    <header class="shw-head">
+      <div>
+        <span class="shw-eyebrow"><i></i>{{ t('nav_categories') }}</span>
+        <h2 class="shw-title">{{ t('home_categories_title') }}</h2>
       </div>
-      <router-link :to="{ name: 'Products', params: { lang: locale } }" class="hcx-all">
-        <span>{{ t('products_all_categories') }}</span>
+      <router-link :to="{ name: 'Products', params: { lang: locale } }" class="shw-all">
+        {{ t('products_all_categories') }}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </router-link>
     </header>
 
-    <!-- کارت شاخص + شبکه -->
-    <div class="hcx-layout" :class="{ single: homeCategories.length === 1 }">
+    <div class="shw-grid" :class="gridClass">
       <router-link
-        v-if="featured"
-        :to="catLink(featured)"
-        class="hcx-feature"
+        v-for="(cat, i) in cats"
+        :key="cat._id"
+        :to="link(cat)"
+        class="shw-tile"
+        :class="{ big: i === 0, seen: seen }"
+        :style="{ '--d': i * 90 + 'ms' }"
       >
-        <div class="fx-media">
-          <img v-if="featured.image" :src="getImageUrl(featured.image)" :alt="catName(featured)" loading="lazy" />
-          <span v-else class="fx-icon">{{ featured.icon || '◆' }}</span>
-          <span class="fx-glow"></span>
-        </div>
-        <div class="fx-body">
-          <span class="fx-badge">{{ isFa ? 'مجموعه ویژه' : 'Featured' }}</span>
-          <h3 class="fx-name">{{ catName(featured) }}</h3>
-          <p v-if="catDesc(featured)" class="fx-desc">{{ catDesc(featured) }}</p>
-          <span class="fx-cta">
+        <img
+          v-if="cat.image"
+          class="tile-img"
+          :src="getImageUrl(cat.image)"
+          :alt="name(cat)"
+          loading="lazy"
+          decoding="async"
+        />
+        <span v-else class="tile-fallback">{{ cat.icon || '◆' }}</span>
+
+        <span class="tile-scrim" aria-hidden="true"></span>
+        <span class="tile-shine" aria-hidden="true"></span>
+        <span class="tile-frame" aria-hidden="true"></span>
+
+        <span class="tile-index">{{ num(i + 1) }}</span>
+
+        <span class="tile-body">
+          <span class="tile-name">{{ name(cat) }}</span>
+          <span class="tile-rule" aria-hidden="true"></span>
+          <span v-if="desc(cat)" class="tile-desc">{{ desc(cat) }}</span>
+          <span class="tile-cta">
             {{ t('home_view_all') }}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </span>
-        </div>
+        </span>
       </router-link>
-
-      <div v-if="rest.length" class="hcx-grid">
-        <router-link
-          v-for="(cat, i) in rest"
-          :key="cat._id"
-          :to="catLink(cat)"
-          class="hcx-card"
-          :style="{ '--i': i }"
-        >
-          <span class="hc-media">
-            <img v-if="cat.image" :src="getImageUrl(cat.image)" :alt="catName(cat)" loading="lazy" />
-            <span v-else class="hc-icon">{{ cat.icon || '◆' }}</span>
-          </span>
-          <span class="hc-text">
-            <span class="hc-name">{{ catName(cat) }}</span>
-            <span v-if="catDesc(cat)" class="hc-desc">{{ catDesc(cat) }}</span>
-          </span>
-          <span class="hc-arrow" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-        </router-link>
-      </div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getPublicCategories } from '../services/categoryApi'
 import { getImageUrl } from '../utils/imageUrl'
 
 const { t, locale } = useI18n()
-const isFa = computed(() => locale.value === 'fa')
 
-const allCategories = ref([])
+const all = ref([])
+const rootRef = ref(null)
+const seen = ref(false)
+let io = null
 
-// فقط دسته‌بندی‌های فعال‌شده برای صفحه اصلی + مرتب بر اساس sortOrder
-const homeCategories = computed(() =>
-  [...allCategories.value]
+const cats = computed(() =>
+  [...all.value]
     .filter((c) => c.showOnHome)
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
 )
 
-// اولین دسته = کارت شاخص (بزرگ). بقیه در شبکه می‌آیند.
-const featured = computed(() => homeCategories.value[0] || null)
-const rest = computed(() => homeCategories.value.slice(1))
+// چیدمان بنتو بر اساس تعداد — برای ۱ تا ۵ دقیقاً پر می‌شود، ۶ به بالا شبکهٔ ساده
+const gridClass = computed(() => (cats.value.length >= 6 ? 'many' : 'n' + cats.value.length))
 
-const pickText = (v) => {
-  if (!v) return ''
-  if (typeof v === 'string') return v
-  return v[locale.value] || v.fa || v.en || ''
-}
-const catName = (cat) => pickText(cat?.name)
-const catDesc = (cat) => pickText(cat?.description)
-
-const catLink = (cat) => ({
-  name: 'Products',
-  params: { lang: locale.value },
-  query: { category: cat.slug },
-})
+const pick = (v) => (!v ? '' : typeof v === 'string' ? v : v[locale.value] || v.fa || v.en || '')
+const name = (c) => pick(c?.name)
+const desc = (c) => pick(c?.description)
+const num = (n) =>
+  String(n).padStart(2, '0').replace(/\d/g, (d) => (locale.value === 'fa' ? '۰۱۲۳۴۵۶۷۸۹'[Number(d)] : d))
+const link = (c) => ({ name: 'Products', params: { lang: locale.value }, query: { category: c.slug } })
 
 onMounted(async () => {
   try {
-    allCategories.value = await getPublicCategories()
+    all.value = await getPublicCategories()
   } catch (e) {
     console.error('[HomeCategories] خطا:', e)
   }
+  // ظاهرشدن پلکانی وقتی بخش دیده شد (وگرنه انیمیشن زیر صفحه هدر می‌رود)
+  if (typeof IntersectionObserver === 'undefined') { seen.value = true; return }
+  io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) { seen.value = true; io.disconnect() }
+    },
+    { threshold: 0.12 }
+  )
+  if (rootRef.value) io.observe(rootRef.value)
 })
+
+onBeforeUnmount(() => { if (io) io.disconnect() })
 </script>
 
 <style scoped>
-.hcx-root {
-  padding: 64px clamp(16px, 4vw, 60px);
+.shw-root {
+  position: relative;
+  padding: 70px clamp(16px, 4vw, 60px) 76px;
   max-width: 1460px;
   margin: 0 auto;
 }
+.shw-aura {
+  position: absolute; inset-inline: 8%; top: 40px; height: 320px;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(197,160,89,.10), transparent 70%);
+  filter: blur(30px); pointer-events: none; z-index: 0;
+}
 
 /* ---------- هدر ---------- */
-.hcx-head {
+.shw-head {
+  position: relative; z-index: 1;
   display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 18px; flex-wrap: wrap; margin-bottom: 26px;
+  gap: 18px; flex-wrap: wrap; margin-bottom: 28px;
 }
-.hcx-eyebrow {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 0.76rem; letter-spacing: 2.5px; color: #c5a059;
+.shw-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: .75rem; letter-spacing: 3px; color: #c5a059;
 }
-.hcx-eyebrow .dot {
-  width: 6px; height: 6px; border-radius: 50%; background: #c5a059;
-  box-shadow: 0 0 10px rgba(197,160,89,.8);
-}
-.hcx-title {
-  margin: 8px 0 0; font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+.shw-eyebrow i { width: 26px; height: 1px; background: linear-gradient(90deg, transparent, #c5a059); }
+.shw-title {
+  margin: 10px 0 0; font-size: clamp(1.4rem, 2.8vw, 2.05rem);
   font-weight: 800; color: #fff; line-height: 1.35;
 }
-.hcx-all {
+.shw-all {
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 9px 18px; border-radius: 999px; text-decoration: none;
-  border: 1px solid rgba(197,160,89,.35); color: #facc6b;
+  padding: 10px 20px; border-radius: 999px; text-decoration: none;
+  border: 1px solid rgba(197,160,89,.32); color: #facc6b;
   font-size: .85rem; font-weight: 600; white-space: nowrap;
-  transition: background .25s ease, transform .25s ease;
+  background: rgba(197,160,89,.05);
+  transition: background .3s ease, border-color .3s ease, transform .3s ease;
 }
-.hcx-all:hover { background: rgba(197,160,89,.12); transform: translateY(-2px); }
+.shw-all:hover { background: rgba(197,160,89,.14); border-color: rgba(197,160,89,.6); transform: translateY(-2px); }
 
-/* ---------- چیدمان ---------- */
-.hcx-layout {
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
-  gap: 20px; align-items: stretch;
+/* ---------- چیدمان بنتو ---------- */
+.shw-grid {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 245px; grid-auto-flow: dense; gap: 16px;
 }
-.hcx-layout.single { grid-template-columns: 1fr; }
+.shw-grid.n1 .big { grid-column: span 4; grid-row: span 2; }
+.shw-grid.n2 .shw-tile { grid-column: span 2; grid-row: span 2; }
+.shw-grid.n3 .big,
+.shw-grid.n4 .big,
+.shw-grid.n5 .big { grid-column: span 2; grid-row: span 2; }
+.shw-grid.n3 .shw-tile:nth-child(n+2) { grid-column: span 2; }
+.shw-grid.n4 .shw-tile:nth-child(4) { grid-column: span 2; }
 
-/* ---------- کارت شاخص ---------- */
-.hcx-feature {
-  position: relative; display: flex; flex-direction: column;
-  text-decoration: none; color: inherit; overflow: hidden;
-  border-radius: 22px; border: 1px solid rgba(197,160,89,.22);
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgba(197,160,89,.14), transparent 62%),
-    linear-gradient(165deg, rgba(20,24,38,.96), rgba(7,9,16,.99));
-  transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .35s ease;
+/* ---------- کاشی ---------- */
+.shw-tile {
+  position: relative; display: block; overflow: hidden;
+  border-radius: 20px; text-decoration: none; color: inherit;
+  background: #05070d; border: 1px solid rgba(255,255,255,.07);
+  opacity: 0; transform: translateY(22px);
+  transition: opacity .7s cubic-bezier(.16,1,.3,1) var(--d),
+              transform .7s cubic-bezier(.16,1,.3,1) var(--d),
+              border-color .4s ease, box-shadow .4s ease;
 }
-.hcx-feature:hover { transform: translateY(-5px); border-color: rgba(197,160,89,.55); }
-.fx-media {
-  position: relative; flex: 1; min-height: 230px;
-  display: flex; align-items: center; justify-content: center; padding: 26px;
+.shw-tile.seen { opacity: 1; transform: translateY(0); }
+.shw-tile:hover {
+  border-color: rgba(197,160,89,.55);
+  box-shadow: 0 22px 50px -22px rgba(197,160,89,.45);
 }
-.fx-media img {
-  max-width: 100%; max-height: 260px; object-fit: contain;
-  filter: drop-shadow(0 18px 34px rgba(0,0,0,.55));
-  transition: transform .5s cubic-bezier(.16,1,.3,1);
+.tile-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 45%; transform: scale(1.02);
+  transition: transform .9s cubic-bezier(.16,1,.3,1), filter .5s ease;
+  filter: saturate(.92) brightness(.86);
 }
-.hcx-feature:hover .fx-media img { transform: scale(1.07) rotate(-1deg); }
-.fx-icon { font-size: 4rem; color: #c5a059; text-shadow: 0 0 34px rgba(197,160,89,.55); }
-.fx-glow {
-  position: absolute; inset-inline: 12%; bottom: 6px; height: 26px;
-  background: radial-gradient(50% 100% at 50% 50%, rgba(197,160,89,.28), transparent 70%);
-  filter: blur(6px); pointer-events: none;
+.shw-tile:hover .tile-img { transform: scale(1.09); filter: saturate(1.05) brightness(1); }
+.tile-fallback {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 3.2rem; color: #c5a059;
+  background: radial-gradient(circle at 50% 40%, rgba(197,160,89,.16), transparent 65%);
 }
-.fx-body { padding: 0 24px 24px; }
-.fx-badge {
-  display: inline-block; padding: 4px 12px; border-radius: 999px;
-  background: rgba(197,160,89,.14); color: #facc6b; font-size: .72rem; font-weight: 600;
+.tile-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(3,5,11,.94) 0%, rgba(3,5,11,.72) 26%, rgba(3,5,11,.10) 58%, rgba(3,5,11,.30) 100%);
 }
-.fx-name { margin: 10px 0 0; font-size: 1.3rem; font-weight: 800; color: #fff; }
-.fx-desc {
-  margin: 8px 0 0; font-size: .88rem; line-height: 1.9;
-  color: rgba(255,255,255,.6);
+.tile-shine {
+  position: absolute; top: -60%; bottom: -60%; width: 45%;
+  inset-inline-start: -60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.14), transparent);
+  transform: skewX(-18deg); opacity: 0;
+}
+.shw-tile:hover .tile-shine { animation: shwSweep .9s ease forwards; }
+@keyframes shwSweep {
+  0% { opacity: 0; inset-inline-start: -60%; }
+  25% { opacity: 1; }
+  100% { opacity: 0; inset-inline-start: 120%; }
+}
+.tile-frame {
+  position: absolute; inset: 10px; border-radius: 14px; pointer-events: none;
+  border: 1px solid rgba(197,160,89,0); transition: border-color .45s ease;
+}
+.shw-tile:hover .tile-frame { border-color: rgba(197,160,89,.28); }
+.tile-index {
+  position: absolute; top: 16px; inset-inline-start: 18px;
+  font-size: .74rem; letter-spacing: 2px; font-weight: 700; color: rgba(197,160,89,.85);
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(5,7,13,.55); border: 1px solid rgba(197,160,89,.22);
+  backdrop-filter: blur(4px);
+}
+.tile-body {
+  position: absolute; inset-inline: 20px; bottom: 18px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+}
+.tile-name {
+  font-size: 1.06rem; font-weight: 800; color: #fff; line-height: 1.4;
+  text-shadow: 0 3px 18px rgba(0,0,0,.85); transition: color .35s ease;
+}
+.big .tile-name { font-size: clamp(1.25rem, 2.2vw, 1.7rem); }
+.shw-tile:hover .tile-name { color: #facc6b; }
+.tile-rule {
+  width: 26px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #c5a059, rgba(197,160,89,0));
+  transition: width .45s cubic-bezier(.16,1,.3,1);
+}
+.shw-tile:hover .tile-rule { width: 62px; }
+.tile-desc {
+  font-size: .8rem; color: rgba(255,255,255,.6); line-height: 1.8;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.fx-cta {
-  display: inline-flex; align-items: center; gap: 7px; margin-top: 14px;
-  color: #c5a059; font-size: .85rem; font-weight: 600;
+.tile-cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: .8rem; font-weight: 600; color: #c5a059; opacity: .85;
 }
-.hcx-feature:hover .fx-cta { color: #facc6b; }
-
-/* ---------- شبکه ---------- */
-.hcx-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
-.hcx-card {
-  display: flex; align-items: center; gap: 14px;
-  padding: 14px 16px; border-radius: 16px; text-decoration: none; color: inherit;
-  background: linear-gradient(160deg, rgba(18,22,36,.9), rgba(8,10,18,.96));
-  border: 1px solid rgba(255,255,255,.06);
-  transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .3s ease, background .3s ease;
+@media (hover: hover) {
+  .tile-cta {
+    opacity: 0; transform: translateY(8px); max-height: 0;
+    transition: opacity .4s ease, transform .4s ease, max-height .4s ease;
+  }
+  .shw-tile:hover .tile-cta { opacity: 1; transform: translateY(0); max-height: 30px; }
 }
-.hcx-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(197,160,89,.4);
-  background: linear-gradient(160deg, rgba(26,30,46,.95), rgba(10,12,20,.98));
-}
-.hc-media {
-  flex-shrink: 0; width: 62px; height: 62px; border-radius: 14px;
-  display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 50% 35%, rgba(197,160,89,.12), rgba(255,255,255,.02) 70%);
-  border: 1px solid rgba(255,255,255,.05);
-}
-.hc-media img { width: 82%; height: 82%; object-fit: contain; transition: transform .35s ease; }
-.hcx-card:hover .hc-media img { transform: scale(1.1); }
-.hc-icon { font-size: 1.6rem; color: #c5a059; }
-.hc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.hc-name {
-  font-size: .95rem; font-weight: 700; color: #f2f2f2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hcx-card:hover .hc-name { color: #facc6b; }
-.hc-desc {
-  font-size: .76rem; color: rgba(255,255,255,.45);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hc-arrow {
-  flex-shrink: 0; color: rgba(197,160,89,.5);
-  opacity: 0; transform: translateX(6px);
-  transition: opacity .3s ease, transform .3s ease;
-}
-[dir="rtl"] .hc-arrow { transform: translateX(-6px); }
-.hcx-card:hover .hc-arrow { opacity: 1; transform: translateX(0); }
 
 /* ---------- ریسپانسیو ---------- */
 @media (max-width: 1024px) {
-  .hcx-layout { grid-template-columns: 1fr; }
-  .fx-media { min-height: 200px; }
-  .fx-media img { max-height: 210px; }
+  .shw-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 215px; }
+  .shw-grid.n1 .big { grid-column: span 2; }
+  .shw-grid.n2 .shw-tile,
+  .shw-grid.n3 .big, .shw-grid.n4 .big, .shw-grid.n5 .big { grid-column: span 2; grid-row: span 2; }
+  .shw-grid.n3 .shw-tile:nth-child(n+2),
+  .shw-grid.n4 .shw-tile:nth-child(4) { grid-column: span 2; }
 }
-@media (max-width: 768px) {
-  .hcx-root { padding: 44px 14px 50px; }
-  .hcx-head { align-items: flex-start; }
-  .hcx-grid { grid-template-columns: 1fr; gap: 10px; }
-  .hcx-card { padding: 12px 14px; }
-  .hc-media { width: 54px; height: 54px; }
-  .fx-body { padding: 0 18px 20px; }
-  .fx-name { font-size: 1.12rem; }
+@media (max-width: 640px) {
+  .shw-root { padding: 46px 14px 54px; }
+  .shw-grid { grid-template-columns: 1fr; grid-auto-rows: 190px; gap: 12px; }
+  .shw-grid .shw-tile { grid-column: span 1 !important; grid-row: span 1 !important; }
+  .shw-grid .big { grid-row: span 2 !important; }
+  .tile-body { inset-inline: 16px; bottom: 15px; }
+  .tile-name, .big .tile-name { font-size: 1.05rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hcx-feature, .hcx-card, .fx-media img, .hc-media img, .hcx-all { transition: none; }
+  .shw-tile { opacity: 1; transform: none; transition: none; }
+  .tile-img, .tile-rule, .tile-cta, .shw-all { transition: none; }
+  .shw-tile:hover .tile-shine { animation: none; }
 }
 </style>
