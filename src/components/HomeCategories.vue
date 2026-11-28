@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getPublicCategories } from '../services/categoryApi'
 import { getImageUrl } from '../utils/imageUrl'
@@ -91,15 +91,31 @@ onMounted(async () => {
   } catch (e) {
     console.error('[HomeCategories] خطا:', e)
   }
-  // ظاهرشدن پلکانی وقتی بخش دیده شد (وگرنه انیمیشن زیر صفحه هدر می‌رود)
-  if (typeof IntersectionObserver === 'undefined') { seen.value = true; return }
+
+  // ⭐ مهم: تا اینجا all خالی بود، پس v-if باعث می‌شد rootRef هنوز وجود نداشته باشد.
+  // باید صبر کنیم DOM ساخته شود، وگرنه observe روی null انجام می‌شد و کاشی‌ها
+  // برای همیشه opacity:0 می‌ماندند (دقیقاً همان باگ «در موبایل دیده نمی‌شود»).
+  await nextTick()
+
+  // روی موبایل انیمیشن ورود را کلاً حذف می‌کنیم — محتوا همیشه دیده شود
+  const isSmall = typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(max-width: 640px)').matches
+    : false
+  if (isSmall || typeof IntersectionObserver === 'undefined' || !rootRef.value) {
+    seen.value = true
+    return
+  }
+
   io = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) { seen.value = true; io.disconnect() }
     },
-    { threshold: 0.12 }
+    { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
   )
-  if (rootRef.value) io.observe(rootRef.value)
+  io.observe(rootRef.value)
+
+  // ⭐ تور ایمنی: اگر به هر دلیلی observer شلیک نشد، بعد از ۱.۲ ثانیه نمایش بده
+  setTimeout(() => { seen.value = true }, 1200)
 })
 
 onBeforeUnmount(() => { if (io) io.disconnect() })
