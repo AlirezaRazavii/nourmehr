@@ -98,6 +98,32 @@ const buildBlockMessage = (blocking, method, totalItems = 0) => {
   return `${head} ${solution}`;
 };
 
+/* ------------------- ⭐ کارمزد درگاه اعتباری (Gross-up) -------------------
+   درگاه درصدش را از «کل مبلغ ارسالی» کم می‌کند، نه از قیمت پایه.
+   پس برای اینکه دقیقاً قیمت تخفیف‌خورده دست ما را بگیرد:
+       fee = price × p / (100 − p)
+       net = (price + fee) × (1 − p/100) = price
+   مثال: 18,900,000 با ۱۴٪ → fee = 3,076,744 → ارسالی 21,976,744 → دریافتی 18,900,000
+------------------------------------------------------------------------- */
+const DEFAULT_CREDIT_FEE_PERCENT = 14;
+
+const normalizeFeeConfig = (raw) => {
+  const cfg = raw || {};
+  const p = Number(cfg.percent);
+  return {
+    enabled: cfg.enabled === true,
+    percent: Number.isFinite(p) && p > 0 && p < 100 ? p : DEFAULT_CREDIT_FEE_PERCENT,
+  };
+};
+
+// کارمزد یک واحد از یک قلم — تابع خالص
+const grossUpFee = (unitPrice, percent) => {
+  const base = Number(unitPrice) || 0;
+  const p = Number(percent) || 0;
+  if (base <= 0 || p <= 0 || p >= 100) return 0;
+  return Math.round((base * p) / (100 - p));
+};
+
 // اقلام مسدودکننده از سبد زنده
 const blockingFromCart = (cartItems = []) => {
   const out = [];
@@ -106,23 +132,59 @@ const blockingFromCart = (cartItems = []) => {
     if (!p) continue;
     const r = resolveUnitPrice(p, item.size);
     if (blocksCredit(r.percent)) {
-      out.push({ name: localizedName(p.name), size: item.size || '', percent: r.percent });
+      out.push({
+        productId: String(p._id),
+        name: localizedName(p.name),
+        size: item.size || '',
+        percent: r.percent,
+        // ⭐ برای محاسبه کارمزد: قیمت تخفیف‌خورده و تعداد همان قلم
+        unitPrice: r.final,
+        quantity: Number(item.quantity) || 1,
+      });
     }
   }
   return out;
 };
 
-// سیاست کامل برای فرانت (مرحله بعد از آن استفاده می‌کند)
-const resolvePaymentPolicy = (cartItems = []) => {
+// سیاست کامل برای فرانت
+// feeConfig اختیاری است؛ تا وقتی پاس نشود (فاز ۲) رفتار دقیقاً مثل قبل می‌ماند.
+const resolvePaymentPolicy = (cartItems = [], feeConfig = null) => {
   const blocking = blockingFromCart(cartItems);
   // فقط اقلامی که محصولشان موجود است شمرده شوند (هم‌مبنای blockingFromCart)
   const totalItems = (cartItems || []).filter((i) => i && i.product).length;
+  const blocked = blocking.length > 0;
+
+  // ⭐ پیشنهاد کارمزد: فقط وقتی فعال است و سبد قلم مسدود دارد
+  const fee = normalizeFeeConfig(feeConfig);
+  let creditFeeOffer = null;
+  if (blocked && fee.enabled) {
+    const items = blocking.map((b) => {
+      const unitFee = grossUpFee(b.unitPrice, fee.percent);
+      return {
+        productId: b.productId,
+        name: b.name,
+        size: b.size,
+        quantity: b.quantity,
+        baseUnitPrice: b.unitPrice,
+        unitFee,
+        feeAmount: unitFee * b.quantity,
+      };
+    });
+    creditFeeOffer = {
+      percent: fee.percent,
+      amount: items.reduce((s, i) => s + i.feeAmount, 0),
+      items,
+    };
+  }
+
   return {
     creditBlockThreshold: CREDIT_BLOCK_THRESHOLD,
-    creditBlocked: blocking.length > 0,
+    creditBlocked: blocked,
     creditBlockedItems: blocking,
-    allowedPaymentMethods: blocking.length ? ['online'] : [...ALL_PAYMENT_METHODS],
-    creditBlockMessage: blocking.length ? buildBlockMessage(blocking, null, totalItems) : '',
+    // ⭐ عمداً بسته می‌ماند — درگاه اعتباری فقط با «تیک رضایت» کاربر باز می‌شود
+    allowedPaymentMethods: blocked ? ['online'] : [...ALL_PAYMENT_METHODS],
+    creditBlockMessage: blocked ? buildBlockMessage(blocking, null, totalItems) : '',
+    creditFeeOffer,
   };
 };
 
@@ -185,4 +247,7 @@ module.exports = {
   blockingFromCart,
   resolvePaymentPolicy,
   assertCreditGatewayAllowed,
+  DEFAULT_CREDIT_FEE_PERCENT,
+  normalizeFeeConfig,
+  grossUpFee,
 };

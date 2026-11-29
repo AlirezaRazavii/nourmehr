@@ -23,7 +23,14 @@ const settingSchema = new mongoose.Schema({
   adminNotifyPhones: { type: [String], default: [] },
     // نام الگوی کاوه‌نگار برای پیامک سفارش (مثل order-notify)
   adminSmsTemplate: { type: String, default: '' },
-  paymentMethods: [String],
+    paymentMethods: [String],
+
+  // ⭐ کارمزد درگاه اعتباری برای اقلام با تخفیف بالا
+  // enabled پیش‌فرض false → تا وقتی از پنل روشن نشود، رفتار سایت عوض نمی‌شود
+  creditFee: {
+    enabled: { type: Boolean, default: false },
+    percent: { type: Number, default: 14, min: 0, max: 99 }
+  },
   shippingMethods: [String],
   shippingOptions: {
     type: [shippingOptionSchema],

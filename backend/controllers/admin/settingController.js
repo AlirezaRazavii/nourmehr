@@ -25,7 +25,14 @@ const updateSettings = async (req, res) => {
   try {
     let settings = await Setting.findOne();
     if (!settings) settings = new Setting();
-    Object.assign(settings, req.body);
+        Object.assign(settings, req.body);
+
+    // ⭐ کارمزد درگاه اعتباری: فقط عدد معتبر و در بازه ذخیره شود
+    if (settings.creditFee) {
+      const p = Number(settings.creditFee.percent);
+      settings.creditFee.enabled = settings.creditFee.enabled === true;
+      settings.creditFee.percent = Number.isFinite(p) && p > 0 && p < 100 ? p : 14;
+    }
     await settings.save();
     del('public:settings');
     res.json({ success: true, data: settings });
@@ -62,7 +69,11 @@ const getPublicSettings = async (req, res) => {
         enableGoogleLogin: settings.enableGoogleLogin,
         enableSmsLogin: settings.enableSmsLogin,
         shippingMethods: settings.shippingMethods || [],
-        shippingOptions: settings.shippingOptions || [],
+                shippingOptions: settings.shippingOptions || [],
+        creditFee: {
+          enabled: settings.creditFee?.enabled === true,
+          percent: Number(settings.creditFee?.percent) || 14
+        },
         seo: settings.seo || {},
       };
     });

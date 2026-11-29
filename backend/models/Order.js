@@ -11,7 +11,10 @@ const orderItemSchema = new mongoose.Schema({
   // ⭐ اسنپ‌شات تخفیف هنگام ثبت سفارش (بدون default — نبودِ فیلد = سفارش قدیمی)
   originalPrice: Number,
   discountPercent: Number,
-  discountSource: String // 'size' | 'product' | 'none'
+  discountSource: String, // 'size' | 'product' | 'none'
+  // ⭐ کارمزد درگاه اعتباری — داخل price لحاظ شده؛ این دو فقط برای نمایش/گزارش
+  basePrice: Number,       // قیمت تخفیف‌خورده بدون کارمزد
+  creditFeeAmount: Number  // کارمزد هر واحد
 });
 
 const shippingInfoSchema = new mongoose.Schema({
@@ -39,6 +42,12 @@ const orderSchema = new mongoose.Schema({
   discountConsumed: { type: Boolean, default: false },
   // ⭐ تصمیم قفل‌شدهٔ درگاه اعتباری در لحظه ثبت (بدون default — قدیمی‌ها undefined)
   creditBlocked: Boolean,
+  // ⭐ رضایت کاربر به کارمزد درگاه اعتباری — اسنپ‌شات لحظهٔ ثبت
+  creditFee: {
+    accepted: { type: Boolean, default: false },
+    percent: { type: Number, default: 0 },
+    amount: { type: Number, default: 0 }
+  },
   shippingCost: { type: Number, required: true, min: 0 },
   total: { type: Number, required: true, min: 0 },
   status: {
