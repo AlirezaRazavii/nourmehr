@@ -74,6 +74,8 @@ const delByPrefix = (prefix) => {
 const invalidateProductCache = () => {
   delByPrefix(KEYS.PRODUCT_LIST);
   delByPrefix(KEYS.PRODUCT_ONE);
+  // ⭐ فید جست‌وجوی اسنپ‌پی هم با هر تغییر محصول تازه شود
+  delByPrefix('snappay:feed:');
 };
 
 const invalidateCategoryCache = () => {

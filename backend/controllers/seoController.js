@@ -38,7 +38,21 @@ const publishedFilter = () => ({
 });
 
 // تشخیص ربات‌های موتورهای جستجو و شبکه‌های اجتماعی از روی User-Agent
-const BOT_UA = /Googlebot|Google-InspectionTool|Storebot-Google|Googlebot-Image|Bingbot|DuckDuckBot|YandexBot|Baiduspider|Slurp|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|Applebot|SemrushBot|AhrefsBot/i;
+const BOT_UA_BASE = 'Googlebot|Google-InspectionTool|Storebot-Google|Googlebot-Image|Bingbot|DuckDuckBot|YandexBot|Baiduspider|Slurp|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|Applebot|SemrushBot|AhrefsBot|SnappPayBot|SnappBot|SnappCrawler|SnappPay-Crawler';
+// ⭐ اگر اسنپ‌پی User-Agent خزنده‌اش را اعلام کرد، بدون تغییر کد در env اضافه کن:
+//    BOT_UA_EXTRA=TheirCrawlerName
+//    عمداً «Snapp» تنها نیست تا وب‌ویوِ اپ اسنپ برای کاربر واقعی HTML ربات نگیرد.
+const BOT_UA_EXTRA = String(process.env.BOT_UA_EXTRA || '').trim();
+const buildBotUa = () => {
+  const src = BOT_UA_EXTRA ? `${BOT_UA_BASE}|${BOT_UA_EXTRA}` : BOT_UA_BASE;
+  try {
+    return new RegExp(src, 'i');
+  } catch (err) {
+    console.error('[seo] BOT_UA_EXTRA نامعتبر بود، به پیش‌فرض برگشتم:', err.message);
+    return new RegExp(BOT_UA_BASE, 'i');
+  }
+};
+const BOT_UA = buildBotUa();
 const isBot = (ua = '') => BOT_UA.test(String(ua));
 
 /* ------------------------------ کمکی‌های HTML ------------------------------ */
@@ -526,6 +540,7 @@ exports.robots = (req, res) => {
     [
       'User-agent: *',
       'Allow: /',
+      'Allow: /api/snappay/feed',
       'Disallow: /admin',
       'Disallow: /fa/landing',
       'Disallow: /en/landing',

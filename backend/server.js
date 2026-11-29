@@ -38,6 +38,7 @@ const ticketRoutes = require('./routes/ticketRoutes');
 const heroRoutes = require('./routes/heroRoutes');
 const heroImageRoutes = require('./routes/heroImageRoutes');
 const torobRoutes = require('./routes/torobRoutes');
+const snappayFeedRoutes = require('./routes/snappayFeedRoutes');
 const { startTorobPayRecovery } = require('./services/torobpayRecovery');
 const { initSnappayRecovery } = require('./jobs/snappayRecovery');
 const { startOrderExpiryCron } = require('./services/orderExpiry');
@@ -187,12 +188,21 @@ app.use(
 );
 
 /* -------------------------------- Rate limit -------------------------------- */
+/* IPهای رسمی خزنده/فید اسنپ‌پی — نباید rate-limit شوند
+   منبع: academy.snapppay.ir → افزونه سرچ اسنپ‌پی */
+const SNAPPAY_CRAWLER_IPS = new Set([
+  '185.206.93.115',
+  '185.206.94.253',
+  '37.152.176.176',
+  '188.121.106.231',
+]);
+
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.method === 'OPTIONS',
+  skip: (req) => req.method === 'OPTIONS' || SNAPPAY_CRAWLER_IPS.has(req.ip),
   message: { success: false, message: 'درخواست‌های بیش از حد. لطفاً کمی بعد تلاش کنید.' },
 });
 app.use('/api', apiLimiter);
@@ -250,6 +260,7 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/hero', heroRoutes);
 app.use('/api/hero-images', heroImageRoutes);
 app.use('/api/torob/v3', torobRoutes);
+app.use('/api/snappay/feed', snappayFeedRoutes);
 
 /* ------------------------- سئو: فیدها و رندر ربات‌ها ------------------------- */
 // فیدهای سئو در سطح روت — خارج از /api
