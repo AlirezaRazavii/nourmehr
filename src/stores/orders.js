@@ -43,6 +43,7 @@ export const useOrders = defineStore('orders', () => {
         shippingInfo: orderData.shippingInfo,
         paymentMethod: orderData.paymentMethod || 'online',
         discountCode: orderData.discountCode,
+        acceptCreditFee: orderData.acceptCreditFee === true,
         items: orderData.items.map(item => ({
           productId: item.productId,
           quantity: item.quantity
