@@ -195,7 +195,30 @@
                 <p v-if="discountGatewayHint" class="discount-info error gateway-warning">{{ discountGatewayHint }}</p>
 
                 <!-- ⭐ قفل درگاه اعتباری به‌خاطر تخفیف اقلام (مستقل از کد تخفیف) -->
-                <p v-if="creditBlocked" class="discount-info error gateway-warning">{{ creditBlockMessage }}</p>
+                <p v-if="creditBlocked && !creditFeeOffer" class="discount-info error gateway-warning">{{ creditBlockMessage }}</p>
+
+                <!-- ⭐ پیشنهاد کارمزد: کاربر می‌تواند با پذیرفتن کارمزد، اقساطی بخرد -->
+                <div v-if="creditFeeOffer" class="credit-fee-box">
+                  <div class="credit-fee-head">
+                    <span class="credit-fee-icon">⚠️</span>
+                    <span>{{ $t('checkout_credit_fee_title', { percent: formatPrice(creditFeeOffer.percent) }) }}</span>
+                  </div>
+                  <ul class="credit-fee-items">
+                    <li v-for="(it, idx) in creditFeeOffer.items" :key="idx">
+                      <span class="cf-name">{{ it.name }}<template v-if="it.size"> — {{ it.size }}</template></span>
+                      <span class="cf-amount">+ {{ formatPrice(it.feeAmount) }} {{ $t('products_currency') }}</span>
+                    </li>
+                  </ul>
+                  <div class="credit-fee-total">
+                    <span>{{ $t('checkout_credit_fee_total') }}</span>
+                    <span>{{ formatPrice(creditFeeOffer.amount) }} {{ $t('products_currency') }}</span>
+                  </div>
+                  <label class="credit-fee-accept">
+                    <input type="checkbox" v-model="acceptCreditFee" />
+                    <span>{{ $t('checkout_credit_fee_accept') }}</span>
+                  </label>
+                  <p v-if="!acceptCreditFee" class="credit-fee-hint">{{ $t('checkout_credit_fee_hint') }}</p>
+                </div>
                 <div class="discount-section">
                   <h3>{{ $t('checkout_discount_code') }}</h3>
                   <div class="discount-form">
@@ -326,6 +349,10 @@
 
 
 
+              <div v-if="creditFeeAmount > 0" class="summary-row credit-fee">
+                <span>{{ $t('checkout_credit_fee_row', { percent: formatPrice(creditFeeOffer.percent) }) }}</span>
+                <span class="credit-fee-value">+ {{ formatPrice(creditFeeAmount) }} {{ $t('products_currency') }}</span>
+              </div>
               <div v-if="appliedDiscount" class="summary-row discount">
                 <span>{{ $t('checkout_discount') }} ({{ appliedDiscount.code }})</span>
                 <span class="discount-value">- {{ formatPrice(appliedDiscount.amount) }} {{ $t('products_currency') }}</span>
@@ -573,7 +600,7 @@ const shippingCostFormatted = computed(() =>
 )
 const totalPriceFormatted = computed(() => formatPrice(totalPrice.value) + ' ' + t('products_currency'))
 const discountAmount = computed(() => appliedDiscount.value?.amount || 0)
-const finalAmount = computed(() => totalPrice.value - discountAmount.value + shippingCost.value)
+const finalAmount = computed(() => totalPrice.value + creditFeeAmount.value - discountAmount.value + shippingCost.value)
 const finalAmountFormatted = computed(() => formatPrice(finalAmount.value) + ' ' + t('products_currency'))
 
 // با تغییر مبلغ نهایی، صلاحیت ترب‌پی و اسنپ‌پی دوباره بررسی می‌شود
@@ -660,7 +687,9 @@ const applyDiscount = async () => {
     // ⭐ درگاه انتخابی هم ارسال می‌شود — کد ممکن است فقط با بعضی درگاه‌ها مجاز باشد
     const res = await api.post('/orders/validate-discount', {
       code: discountCode.value.trim(),
-      paymentMethod: selectedPayment.value
+      paymentMethod: selectedPayment.value,
+      // ⭐ پیش‌نمایش کوپن باید با همان مبلغی باشد که در ثبت سفارش اعمال می‌شود
+      acceptCreditFee: acceptCreditFee.value === true && CREDIT_METHOD_IDS.includes(selectedPayment.value)
     })
     appliedDiscount.value = {
       code: discountCode.value.trim().toUpperCase(),
@@ -683,12 +712,45 @@ const applyDiscount = async () => {
 const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
 const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
 
+/* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
+const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
+const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
+
+/* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
+const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']
+// پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
+const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
+const acceptCreditFee = ref(false)
+// کارمزد فقط وقتی اعمال می‌شود که کاربر پذیرفته باشد و درگاه اعتباری انتخاب کرده باشد
+const feeActive = computed(() =>
+  acceptCreditFee.value === true &&
+  !!creditFeeOffer.value &&
+  CREDIT_METHOD_IDS.includes(selectedPayment.value)
+)
+const creditFeeAmount = computed(() => (feeActive.value ? Number(creditFeeOffer.value.amount) || 0 : 0))
+// اگر پیشنهاد از بین رفت (سبد عوض شد / قابلیت خاموش شد)، رضایت هم ریست شود
+watch(creditFeeOffer, (offer) => { if (!offer) acceptCreditFee.value = false })
+// پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
+const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
+const acceptCreditFee = ref(false)
+// کارمزد فقط وقتی اعمال می‌شود که کاربر پذیرفته باشد و درگاه اعتباری انتخاب کرده باشد
+const feeActive = computed(() =>
+  acceptCreditFee.value === true &&
+  !!creditFeeOffer.value &&
+  CREDIT_METHOD_IDS.includes(selectedPayment.value)
+)
+const creditFeeAmount = computed(() => (feeActive.value ? Number(creditFeeOffer.value.amount) || 0 : 0))
+// اگر پیشنهاد از بین رفت (سبد عوض شد / قابلیت خاموش شد)، رضایت هم ریست شود
+watch(creditFeeOffer, (offer) => { if (!offer) acceptCreditFee.value = false })
+
 // ⭐ درگاه به دو دلیل می‌تواند مسدود شود:
 //    ۱) تخفیف اقلام از آستانه گذشته (سیاست سرور)  ۲) لیست سفید خود کد تخفیف
 const isMethodDisabled = (method) => {
   if (method.disabled) return true
+  // ⭐ با پذیرفتن کارمزد، درگاه‌های اعتباری باز می‌شوند (سرور هم مستقل چک می‌کند)
+  const feeOk = acceptCreditFee.value === true && !!creditFeeOffer.value && CREDIT_METHOD_IDS.includes(method.id)
   const policyAllowed = paymentPolicy.value?.allowedPaymentMethods
-  if (Array.isArray(policyAllowed) && policyAllowed.length && !policyAllowed.includes(method.id)) {
+  if (!feeOk && Array.isArray(policyAllowed) && policyAllowed.length && !policyAllowed.includes(method.id)) {
     return true
   }
   const allowed = appliedDiscount.value?.allowedPaymentMethods
@@ -714,7 +776,7 @@ const syncPaymentSelection = () => {
 }
 
 watch(
-  [selectedPayment, creditBlocked, appliedDiscount, () => paymentMethods.value.length],
+  [selectedPayment, creditBlocked, acceptCreditFee, appliedDiscount, () => paymentMethods.value.length],
   syncPaymentSelection,
   { immediate: true }
 )
@@ -755,8 +817,9 @@ const submitOrder = async () => {
   }
 
   // ⭐ گارد تخفیف اقلام × درگاه اعتباری — پیام دقیق از سرور
+  const feeOkSubmit = acceptCreditFee.value === true && !!creditFeeOffer.value && CREDIT_METHOD_IDS.includes(selectedPayment.value)
   const policyAllowed = paymentPolicy.value?.allowedPaymentMethods
-  if (Array.isArray(policyAllowed) && policyAllowed.length && !policyAllowed.includes(selectedPayment.value)) {
+  if (!feeOkSubmit && Array.isArray(policyAllowed) && policyAllowed.length && !policyAllowed.includes(selectedPayment.value)) {
     errorMessage.value = creditBlockMessage.value || t('checkout_discount_gateway_blocked')
     isProcessing.value = false
     return
@@ -785,6 +848,8 @@ const submitOrder = async () => {
           shippingMethod: selectedShipping.value
         },
         paymentMethod: payMethod,
+        // ⭐ فقط رضایت ارسال می‌شود؛ مبلغ کارمزد را سرور محاسبه می‌کند
+        acceptCreditFee: acceptCreditFee.value === true && CREDIT_METHOD_IDS.includes(payMethod),
         discountCode: appliedDiscount.value?.code || null,
         items: cartItems.value.map(item => ({
           productId: item.productId,
@@ -1011,6 +1076,29 @@ onMounted(async () => {
 
 
 <style scoped>
+/* ⭐ کارمزد درگاه اعتباری */
+.credit-fee-box {
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(197,160,89,.08);
+  border: 1px solid rgba(197,160,89,.35);
+}
+.credit-fee-head { display: flex; align-items: flex-start; gap: 8px; font-size: .86rem; color: #facc6b; line-height: 1.8; }
+.credit-fee-icon { flex-shrink: 0; }
+.credit-fee-items { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.credit-fee-items li { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: rgba(255,255,255,.75); flex-wrap: wrap; }
+.cf-name { min-width: 0; }
+.cf-amount { color: #facc6b; font-weight: 600; white-space: nowrap; }
+.credit-fee-total {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 8px;
+  border-top: 1px solid rgba(197,160,89,.25); font-size: .88rem; font-weight: 700; color: #facc6b;
+}
+.credit-fee-accept { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; cursor: pointer; font-size: .86rem; line-height: 1.7; }
+.credit-fee-accept input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: #c5a059; cursor: pointer; }
+.credit-fee-hint { margin: 8px 0 0; font-size: .78rem; color: rgba(255,255,255,.5); }
+.summary-row.credit-fee .credit-fee-value { color: #facc6b; font-weight: 600; }
+
 /* جلوگیری قطعی از اسکرول افقی در موبایل */
 .checkout-page { overflow-x: hidden; }
 .checkout-page *, .checkout-page *::before, .checkout-page *::after { box-sizing: border-box !important; }
