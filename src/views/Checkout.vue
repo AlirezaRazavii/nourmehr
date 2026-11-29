@@ -712,23 +712,8 @@ const applyDiscount = async () => {
 const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
 const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
 
-const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
-const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
-
 /* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
 const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']
-// پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
-const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
-const acceptCreditFee = ref(false)
-// کارمزد فقط وقتی اعمال می‌شود که کاربر پذیرفته باشد و درگاه اعتباری انتخاب کرده باشد
-const feeActive = computed(() =>
-  acceptCreditFee.value === true &&
-  !!creditFeeOffer.value &&
-  CREDIT_METHOD_IDS.includes(selectedPayment.value)
-)
-const creditFeeAmount = computed(() => (feeActive.value ? Number(creditFeeOffer.value.amount) || 0 : 0))
-// اگر پیشنهاد از بین رفت (سبد عوض شد / قابلیت خاموش شد)، رضایت هم ریست شود
-watch(creditFeeOffer, (offer) => { if (!offer) acceptCreditFee.value = false })
 // پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
 const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
 const acceptCreditFee = ref(false)
