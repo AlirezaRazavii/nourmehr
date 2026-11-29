@@ -35,7 +35,7 @@
           <span style="color:var(--nm-text-dim)">{{ truncatedTitle }}</span>
         </nav>
 
-        <div class="nm-article-layout">
+        <div class="nm-article-layout" :class="{ 'no-toc': tocItems.length <= 2 }">
           <!-- ستون ۱: فهرست مطالب -->
           <aside class="nm-toc" v-if="tocItems.length > 2">
             <p class="nm-toc-title">{{ $t('news_toc') }}</p>

@@ -538,6 +538,10 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
   align-items: start;
 }
 
+.nm-article-layout.no-toc {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* ستون TOC — چسبان */
 .nm-toc {
   position: sticky; top: 96px;
