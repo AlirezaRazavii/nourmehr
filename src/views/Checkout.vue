@@ -712,8 +712,7 @@ const applyDiscount = async () => {
 const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
 const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
 
-/* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
-const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
+const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
 const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
 
 /* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
