@@ -168,18 +168,25 @@ const updateSnappayOrder = async (req, res) => {
     }
 
     const updatedItems = [];
+    let remainingFee = 0;
     order.items.forEach((it, idx) => {
       if (finalQty[idx] > 0) {
-        updatedItems.push({
-          product: it.product, name: it.name, size: it.size,
-          price: it.price, quantity: finalQty[idx],
-        });
+        // ⭐ همهٔ فیلدهای اسنپ‌شات حفظ شوند (تخفیف، تصویر، رنگ، کارمزد…)
+        //    قبلاً فقط ۵ فیلد کپی می‌شد و بقیه از بین می‌رفت.
+        const plain = typeof it.toObject === 'function' ? it.toObject() : { ...it };
+        plain.quantity = finalQty[idx];
+        updatedItems.push(plain);
+        remainingFee += (Number(it.creditFeeAmount) || 0) * finalQty[idx];
       }
     });
     order.items = updatedItems;
     order.subtotal = newSubtotal;
     order.discountAmount = newDiscount;
     order.total = newTotal;
+    // ⭐ کارمزد باقی‌مانده همگام شود تا گزارش/مرجوعی بعدی درست بماند
+    if (order.creditFee && order.creditFee.accepted) {
+      order.creditFee.amount = remainingFee;
+    }
     await order.save();
 
     console.log(`[snappay][admin-update] سفارش ${order.orderRef} کاهش یافت | مبلغ جدید: ${newTotal}`);

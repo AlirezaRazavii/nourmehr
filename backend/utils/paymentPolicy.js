@@ -212,6 +212,12 @@ const blockingFromOrderLive = async (order) => {
 const assertCreditGatewayAllowed = async (order) => {
   if (!CREDIT_PAYMENT_METHODS.includes(order.paymentMethod)) return { allowed: true };
 
+  // ⭐ کاربر کارمزد درگاه را پذیرفته و کارمزد داخل قیمت اقلام لحاظ شده است
+  //    → درگاه مجاز است (تصمیم قفل‌شده در لحظه ثبت سفارش)
+  if (order.creditFee && order.creditFee.accepted === true && Number(order.creditFee.amount) > 0) {
+    return { allowed: true };
+  }
+
   const orderItems = order.items || [];
 
   // تصمیمِ قفل‌شده در لحظه ثبت سفارش، ملاک نهایی است
