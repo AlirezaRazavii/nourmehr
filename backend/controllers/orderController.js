@@ -13,6 +13,8 @@ const {
   CREDIT_PAYMENT_METHODS,
   blocksCredit,
   buildBlockMessage,
+  normalizeFeeConfig,
+  grossUpFee,
 } = require('../utils/paymentPolicy');
 
 const generateOrderRef = () => 'NM-' + Date.now();
@@ -56,21 +58,37 @@ const calculateShippingCost = async (methodId) => {
 // اعتبارسنجی کد تخفیف (بدون مصرف) — برای فرم Checkout
 const validateDiscount = async (req, res) => {
   try {
-    const { code, paymentMethod } = req.body;
+    const { code, paymentMethod, acceptCreditFee } = req.body;
     const userId = req.user._id;
 
     // سبد از خود سرور محاسبه می‌شود (امن‌تر — کلاینت عدد دلخواه نفرستد):
     // payable  = مبلغ قابل پرداخت (با تخفیف محصول)
     // original = قیمت اصلی (بدون تخفیف محصول) — پایه درصد کد تخفیف
     const cart = await Cart.findOne({ user: userId }).populate('items.product');
+
+    // ⭐ تنظیمات کارمزد — همان منطق createOrder تا پیش‌نمایش و ثبت یکی باشند
+    let previewFeeCfg = { enabled: false, percent: 14 };
+    try {
+      const feeSettings = await Setting.findOne().select('creditFee').lean();
+      previewFeeCfg = normalizeFeeConfig(feeSettings && feeSettings.creditFee);
+    } catch (e) { /* پیش‌نمایش بدون کارمزد ادامه می‌یابد */ }
+    const previewFeeOn =
+      acceptCreditFee === true && previewFeeCfg.enabled &&
+      CREDIT_PAYMENT_METHODS.includes(paymentMethod);
+
     const engineItems = [];
     for (const item of (cart?.items || [])) {
       const product = item.product;
       if (!product) continue;
+      // ⭐ اگر کاربر کارمزد را پذیرفته، پیش‌نمایش کوپن هم روی مبلغ با کارمزد باشد
+      const baseUnit = getUnitPrice(product, item.size);
+      const previewFee = previewFeeOn && blocksCredit(resolveUnitPrice(product, item.size).percent)
+        ? grossUpFee(baseUnit, previewFeeCfg.percent)
+        : 0;
       engineItems.push({
         productId: String(product._id),
         quantity: item.quantity,
-        unitPrice: getUnitPrice(product, item.size),
+        unitPrice: baseUnit + previewFee,
         originalUnitPrice: getOriginalUnitPrice(product, item.size),
         categories: [String(product.category)].filter(Boolean),
       });
@@ -119,7 +137,7 @@ const validateDiscount = async (req, res) => {
 
 const createOrder = async (req, res) => {
   try {
-    const { shippingInfo, paymentMethod, discountCode } = req.body;
+    const { shippingInfo, paymentMethod, discountCode, acceptCreditFee } = req.body;
     const userId = req.user._id;
 
     // اعتبارسنجی روش پرداخت (امنیتی — کاربر نباید مقدار دلخواه بفرستد)
@@ -137,6 +155,21 @@ const createOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: 'سبد خرید خالی است' });
     }
 
+    /* ⭐ کارمزد درگاه اعتباری — فقط با رضایت صریح کاربر و فقط روی اقلام مسدود.
+       مبلغ کارمزد سمت سرور محاسبه می‌شود (فرانت هیچ عددی نمی‌فرستد). */
+    let feeCfg = { enabled: false, percent: 14 };
+    try {
+      const feeSettings = await Setting.findOne().select('creditFee').lean();
+      feeCfg = normalizeFeeConfig(feeSettings && feeSettings.creditFee);
+    } catch (e) {
+      console.error('[createOrder] load creditFee settings:', e.message);
+    }
+    const feeAccepted =
+      acceptCreditFee === true &&
+      feeCfg.enabled &&
+      CREDIT_PAYMENT_METHODS.includes(paymentMethod);
+    let creditFeeTotal = 0;
+
     let subtotal = 0;
     let originalSubtotal = 0; // قیمت اصلی (قبل از تخفیف محصول) — گزارش/دیتا
     const orderItems = [];
@@ -149,7 +182,12 @@ const createOrder = async (req, res) => {
         return res.status(400).json({ success: false, message: `موجودی محصول ${product.name} کافی نیست` });
       }
       const r = resolveUnitPrice(product, item.size);
-      const unitPrice = r.final;
+      // ⭐ کارمزد فقط روی همین قلمِ مسدود می‌نشیند و داخل قیمت خودش ذخیره می‌شود
+      const unitFee = feeAccepted && blocksCredit(r.percent)
+        ? grossUpFee(r.final, feeCfg.percent)
+        : 0;
+      const unitPrice = r.final + unitFee;
+      creditFeeTotal += unitFee * item.quantity;
       subtotal += unitPrice * item.quantity;
       originalSubtotal += r.original * item.quantity;
       if (blocksCredit(r.percent)) {
@@ -178,7 +216,10 @@ const createOrder = async (req, res) => {
         // ⭐ اسنپ‌شات تخفیف — مبنای گیت درگاه و گزارش‌های بعدی
         originalPrice: r.original,
         discountPercent: r.percent,
-        discountSource: r.source
+        discountSource: r.source,
+        // ⭐ قیمت بدون کارمزد + کارمزد هر واحد (برای نمایش/گزارش/مرجوعی)
+        basePrice: r.final,
+        creditFeeAmount: unitFee
       });
     }
 
@@ -207,7 +248,9 @@ const createOrder = async (req, res) => {
 
     // ⭐ قفل درگاه اعتباری بر اساس آستانه تخفیف (کد تخفیف لحاظ نمی‌شود)
     const creditBlocked = creditBlockedItems.length > 0;
-    if (creditBlocked && CREDIT_PAYMENT_METHODS.includes(paymentMethod)) {
+    // اگر کاربر کارمزد را پذیرفته و واقعاً کارمزدی محاسبه شده، درگاه باز می‌شود
+    const feeApplied = feeAccepted && creditFeeTotal > 0;
+    if (creditBlocked && CREDIT_PAYMENT_METHODS.includes(paymentMethod) && !feeApplied) {
       return res.status(400).json({
         success: false,
         message: buildBlockMessage(creditBlockedItems, paymentMethod, orderItems.length),
@@ -288,6 +331,12 @@ const createOrder = async (req, res) => {
 
     // ⭐ قفل تصمیم درگاه روی خود سفارش (سفارش‌های قدیمی undefined می‌مانند)
     order.creditBlocked = creditBlocked;
+    // ⭐ اسنپ‌شات کارمزد — تغییر بعدی تنظیمات، سفارش در انتظار را عوض نمی‌کند
+    order.creditFee = {
+      accepted: feeApplied,
+      percent: feeApplied ? feeCfg.percent : 0,
+      amount: feeApplied ? creditFeeTotal : 0,
+    };
 
     // اعتبارسنجی کامل «قبل از» رزرو موجودی
     await order.validate();

@@ -2,6 +2,7 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const { resolveUnitPrice } = require('../utils/pricing');
 const { resolvePaymentPolicy } = require('../utils/paymentPolicy');
+const Setting = require('../models/Setting');
 
 
 const getUnitPrice = (product, sizeName) => resolveUnitPrice(product, sizeName).final;
@@ -35,8 +36,15 @@ const getCart = async (req, res) => {
     // هزینه ارسال در مرحله checkout محاسبه می‌شود، نه اینجا
     const shippingCost = 0;
     const total = subtotal;
-    // ⭐ سیاست درگاه + ساعت سرور (برای تایمرهای کمپین در فاز بعد)
-    const policy = resolvePaymentPolicy(cart.items);
+    // ⭐ سیاست درگاه + پیشنهاد کارمزد (اگر در تنظیمات فعال باشد)
+    let feeConfig = null;
+    try {
+      const s = await Setting.findOne().select('creditFee').lean();
+      feeConfig = (s && s.creditFee) || null;
+    } catch (e) {
+      console.error('[getCart] load creditFee settings:', e.message);
+    }
+    const policy = resolvePaymentPolicy(cart.items, feeConfig);
     res.json({
       success: true,
       cart: {
