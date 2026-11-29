@@ -599,6 +599,21 @@ const shippingCostFormatted = computed(() =>
   shippingCost.value === 0 ? t('checkout_free') : formatPrice(shippingCost.value) + ' ' + t('products_currency')
 )
 const totalPriceFormatted = computed(() => formatPrice(totalPrice.value) + ' ' + t('products_currency'))
+/* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
+const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']
+// پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
+const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
+const acceptCreditFee = ref(false)
+// کارمزد فقط وقتی اعمال می‌شود که کاربر پذیرفته باشد و درگاه اعتباری انتخاب کرده باشد
+const feeActive = computed(() =>
+  acceptCreditFee.value === true &&
+  !!creditFeeOffer.value &&
+  CREDIT_METHOD_IDS.includes(selectedPayment.value)
+)
+const creditFeeAmount = computed(() => (feeActive.value ? Number(creditFeeOffer.value.amount) || 0 : 0))
+// اگر پیشنهاد از بین رفت (سبد عوض شد / قابلیت خاموش شد)، رضایت هم ریست شود
+watch(creditFeeOffer, (offer) => { if (!offer) acceptCreditFee.value = false })
+
 const discountAmount = computed(() => appliedDiscount.value?.amount || 0)
 const finalAmount = computed(() => totalPrice.value + creditFeeAmount.value - discountAmount.value + shippingCost.value)
 const finalAmountFormatted = computed(() => formatPrice(finalAmount.value) + ' ' + t('products_currency'))
@@ -711,21 +726,6 @@ const applyDiscount = async () => {
 // ⭐ سیاست قفل اعتباری از سرور (مستقل از کد تخفیف)
 const creditBlocked = computed(() => paymentPolicy.value?.creditBlocked === true)
 const creditBlockMessage = computed(() => paymentPolicy.value?.creditBlockMessage || '')
-
-/* ---------- ⭐ کارمزد درگاه اعتباری ---------- */
-const CREDIT_METHOD_IDS = ['torobpay', 'snappay', 'digipay']
-// پیشنهاد سرور (null = قابلیت خاموش است یا سبد قلم مسدود ندارد)
-const creditFeeOffer = computed(() => paymentPolicy.value?.creditFeeOffer || null)
-const acceptCreditFee = ref(false)
-// کارمزد فقط وقتی اعمال می‌شود که کاربر پذیرفته باشد و درگاه اعتباری انتخاب کرده باشد
-const feeActive = computed(() =>
-  acceptCreditFee.value === true &&
-  !!creditFeeOffer.value &&
-  CREDIT_METHOD_IDS.includes(selectedPayment.value)
-)
-const creditFeeAmount = computed(() => (feeActive.value ? Number(creditFeeOffer.value.amount) || 0 : 0))
-// اگر پیشنهاد از بین رفت (سبد عوض شد / قابلیت خاموش شد)، رضایت هم ریست شود
-watch(creditFeeOffer, (offer) => { if (!offer) acceptCreditFee.value = false })
 
 // ⭐ درگاه به دو دلیل می‌تواند مسدود شود:
 //    ۱) تخفیف اقلام از آستانه گذشته (سیاست سرور)  ۲) لیست سفید خود کد تخفیف
