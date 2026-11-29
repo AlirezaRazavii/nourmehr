@@ -5,6 +5,13 @@ import { getImageUrl } from '../utils/imageUrl'
 
 // اگر سرور سیاست را نفرستاد (بک‌اند قدیمی)، همه درگاه‌ها باز می‌مانند
 const DEFAULT_ALLOWED_METHODS = ['online', 'torobpay', 'snappay', 'digipay']
+const normalizeFeeOffer = (raw) => {
+  if (!raw || typeof raw !== 'object') return null
+  const amount = Number(raw.amount) || 0
+  const items = Array.isArray(raw.items) ? raw.items : []
+  if (amount <= 0 || !items.length) return null
+  return { percent: Number(raw.percent) || 0, amount, items }
+}
 
 export const useCart = defineStore('cart', () => {
   const items = ref([])
@@ -16,6 +23,7 @@ export const useCart = defineStore('cart', () => {
     creditBlockedItems: [],
     allowedPaymentMethods: [...DEFAULT_ALLOWED_METHODS],
     creditBlockMessage: '',
+    creditFeeOffer: null,
     serverTime: null,
   })
   const isLoading = ref(false)
@@ -118,6 +126,7 @@ export const useCart = defineStore('cart', () => {
             ? cart.allowedPaymentMethods
             : [...DEFAULT_ALLOWED_METHODS],
         creditBlockMessage: cart.creditBlockMessage || '',
+        creditFeeOffer: normalizeFeeOffer(cart.creditFeeOffer),
         serverTime: cart.serverTime || null,
       }
     } catch (err) {
@@ -263,6 +272,7 @@ export const useCart = defineStore('cart', () => {
       creditBlockedItems: [],
       allowedPaymentMethods: [...DEFAULT_ALLOWED_METHODS],
       creditBlockMessage: '',
+      creditFeeOffer: null,
       serverTime: null,
     }
     isOpen.value = false
