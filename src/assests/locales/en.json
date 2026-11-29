@@ -458,6 +458,7 @@
   "checkout_credit_fee_total": "Fee amount",
   "checkout_credit_fee_accept": "I accept the fee and want to pay in installments",
   "checkout_credit_fee_hint": "Until you check this box, only “Online payment” is available for this cart.",
+  "checkout_credit_fee_included": "Installment gateway fee ({percent}%) — already included in items",
   "checkout_credit_fee_row": "Installment gateway fee ({percent}%)",
   "checkout_discount_partial": "This code applies only to {eligible} of {total} items in your cart",
   "checkout_back": "Back",

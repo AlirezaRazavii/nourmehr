@@ -629,6 +629,7 @@ const applySnappayCancel = async () => {
 
             <div class="order-totals">
               <div class="total-row"><span>جمع جزئی:</span><span>{{ selectedOrder.subtotal?.toLocaleString('fa-IR') }} تومان</span></div>
+              <div class="total-row fee-included" v-if="selectedOrder.creditFee?.accepted && selectedOrder.creditFee?.amount"><span>کارمزد درگاه اقساطی ({{ selectedOrder.creditFee.percent }}٪) — لحاظ‌شده:</span><span>{{ selectedOrder.creditFee.amount.toLocaleString('fa-IR') }} تومان</span></div>
               <div class="total-row" v-if="selectedOrder.discountAmount"><span>تخفیف:</span><span>-{{ selectedOrder.discountAmount.toLocaleString('fa-IR') }} تومان</span></div>
               <div class="total-row">
                 <span>هزینه ارسال:</span>
@@ -1144,6 +1145,12 @@ const applySnappayCancel = async () => {
   font-size: 0.88rem;
   opacity: 0.8;
 }
+
+.total-row.fee-included {
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+.total-row.fee-included span:last-child { color: #facc6b; }
 
 .total-row .postpaid-text { color: #facc6b; font-weight: 600; }
 .postpaid-mini {

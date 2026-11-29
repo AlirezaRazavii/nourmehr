@@ -316,6 +316,11 @@ onMounted(async () => {
               <span v-if="isOrderPostPaid(selectedOrder)" class="postpaid-text">{{ $t('checkout_post_paid') }}</span>
               <span v-else>{{ formatPrice(selectedOrder.shippingCost) }} {{ $t('products_currency') }}</span>
             </div>
+            <!-- ⭐ کارمزد درگاه اقساطی — داخل جمع اقلام لحاظ شده (جمع‌شدنی نیست) -->
+            <div v-if="selectedOrder.creditFee?.accepted && selectedOrder.creditFee?.amount" class="costs-row fee-included">
+              <span>{{ $t('checkout_credit_fee_included', { percent: formatPrice(selectedOrder.creditFee.percent) }) }}</span>
+              <span class="fee-text">{{ formatPrice(selectedOrder.creditFee.amount) }} {{ $t('products_currency') }}</span>
+            </div>
             <div v-if="selectedOrder.discountAmount" class="costs-row">
               <span>{{ $t('checkout_discount') }}</span>
               <span class="discount-text">- {{ formatPrice(selectedOrder.discountAmount) }} {{ $t('products_currency') }}</span>
@@ -458,6 +463,8 @@ onMounted(async () => {
 .costs-row { display: flex; justify-content: space-between; font-size: 0.9rem; opacity: 0.85; flex-wrap: wrap; gap: 6px; }
 .costs-row .postpaid-text { color: #facc6b; font-weight: 600; }
 .costs-row .discount-text { color: #22c55e; font-weight: 600; }
+.costs-row.fee-included { font-size: .82rem; opacity: .75; }
+.costs-row .fee-text { color: #facc6b; font-weight: 600; }
 .postpaid-hint { font-size: 0.8rem; color: rgba(255, 255, 255, 0.55); background: rgba(197, 160, 89, 0.08); border: 1px dashed rgba(197, 160, 89, 0.3); border-radius: 10px; padding: 10px 14px; line-height: 1.8; }
 .postpaid-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(197, 160, 89, 0.15); border: 1px solid rgba(197, 160, 89, 0.4); color: #facc6b; font-size: 0.72rem; font-weight: 600; margin-inline-start: 8px; vertical-align: middle; }
 

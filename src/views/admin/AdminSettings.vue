@@ -24,6 +24,7 @@ const settings = ref({
   mapUrl: '',
   socialMedia: { instagram: '', telegram: '', whatsapp: '' },
   seo: { title: '', description: '' },
+  creditFee: { enabled: false, percent: 14 },
 })
 
 const ensureNested = (data) => ({
@@ -69,7 +70,11 @@ const fetchSettings = async () => {
         shippingOptions: (res.data.shippingOptions || []).map(o => ({ ...o, postPaid: o.postPaid !== false })),
         adminOrderSmsEnabled: res.data.adminOrderSmsEnabled !== false,
         adminNotifyPhones: Array.isArray(res.data.adminNotifyPhones) ? res.data.adminNotifyPhones : [],
-        adminSmsTemplate: res.data.adminSmsTemplate || ''
+        adminSmsTemplate: res.data.adminSmsTemplate || '',
+        creditFee: {
+          enabled: res.data.creditFee?.enabled === true,
+          percent: Number(res.data.creditFee?.percent) || 14
+        }
       }
     }
   } catch (err) {
@@ -94,7 +99,15 @@ const saveSettings = async () => {
       adminNotifyPhones: (settings.value.adminNotifyPhones || [])
         .map(p => String(p).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
         .map(p => p.replace(/\D/g, ''))
-        .filter(p => /^09\d{9}$/.test(p))
+        .filter(p => /^09\d{9}$/.test(p)),
+      // ⭐ درصد کارمزد باید عدد معتبر بین ۱ تا ۹۹ باشد (سرور هم مستقل چک می‌کند)
+      creditFee: {
+        enabled: settings.value.creditFee?.enabled === true,
+        percent: (() => {
+          const p = Number(settings.value.creditFee?.percent)
+          return Number.isFinite(p) && p > 0 && p < 100 ? p : 14
+        })()
+      }
     }
     const res = await adminApi.updateSettings(payload)
     if (res.success) {
@@ -235,6 +248,33 @@ const removeAdminPhone = (idx) => {
           <span v-for="(method, idx) in settings.paymentMethods" :key="idx" class="tag" @click="removeTag('paymentMethods', idx)" title="برای حذف کلیک کنید">{{ method }} ×</span>
           <button class="add-tag-btn" @click="addTag('paymentMethods')">+ افزودن</button>
         </div>
+      </div>
+
+      <!-- ⭐ کارمزد درگاه اعتباری (ترب‌پی / اسنپ‌پی / دیجی‌پی) -->
+      <div class="settings-section glass-card">
+        <h3 class="section-title">کارمزد درگاه اقساطی</h3>
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <span class="toggle-label">اجازه خرید اقساطی با پرداخت کارمزد</span>
+              <span class="toggle-desc">اگر تخفیف یک قلم از حد مجاز گذشته باشد، مشتری می‌تواند با پذیرفتن کارمزد، همان قلم را اقساطی بخرد. کارمزد فقط به مبلغ همان قلم اضافه می‌شود.</span>
+            </div>
+            <label class="toggle-switch">
+              <input v-model="settings.creditFee.enabled" type="checkbox" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-grid" style="margin-top: 16px;">
+          <div class="form-group">
+            <label class="form-label">درصد کارمزد درگاه</label>
+            <input v-model.number="settings.creditFee.percent" type="number" min="1" max="99" step="0.5" class="form-input" placeholder="14" dir="ltr" />
+          </div>
+        </div>
+        <p class="credit-fee-note">
+          مبلغ طوری محاسبه می‌شود که پس از کسر کارمزدِ درگاه، دقیقاً قیمت تخفیف‌خوردهٔ محصول به فروشگاه برسد.
+          مشتری باید در صفحهٔ پرداخت تیک «کارمزد را می‌پذیرم» را بزند؛ در غیر این صورت فقط پرداخت آنلاین فعال می‌ماند.
+        </p>
       </div>
 
       <!-- مدیریت روش‌های ارسال پویا -->
@@ -672,6 +712,18 @@ const removeAdminPhone = (idx) => {
   font-size: 0.82rem;
   opacity: 0.5;
   margin: 0;
+}
+
+/* ⭐ کارمزد درگاه اقساطی */
+.credit-fee-note {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(197,160,89,0.08);
+  border: 1px solid rgba(197,160,89,0.25);
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: rgba(255,255,255,0.6);
 }
 
 .add-shipping-btn {
