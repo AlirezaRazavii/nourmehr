@@ -203,9 +203,18 @@
                     <span class="credit-fee-icon">⚠️</span>
                     <span>{{ $t('checkout_credit_fee_title', { percent: formatPrice(creditFeeOffer.percent) }) }}</span>
                   </div>
+                  <!-- ⭐ دلیل کارمزد — کاربر بداند چرا این مبلغ اضافه شده -->
+                  <p class="credit-fee-reason">
+                    {{ $t('checkout_credit_fee_reason', { threshold: formatPrice(paymentPolicy.creditBlockThreshold || 50) }) }}
+                  </p>
                   <ul class="credit-fee-items">
                     <li v-for="(it, idx) in creditFeeOffer.items" :key="idx">
-                      <span class="cf-name">{{ it.name }}<template v-if="it.size"> — {{ it.size }}</template></span>
+                      <span class="cf-name">
+                        {{ it.name }}<template v-if="it.size"> — {{ it.size }}</template>
+                        <span v-if="it.discountPercent" class="cf-badge">
+                          {{ $t('checkout_credit_fee_item_badge', { percent: formatPrice(it.discountPercent) }) }}
+                        </span>
+                      </span>
                       <span class="cf-amount">+ {{ formatPrice(it.feeAmount) }} {{ $t('products_currency') }}</span>
                     </li>
                   </ul>
@@ -1069,6 +1078,24 @@ onMounted(async () => {
   border: 1px solid rgba(197,160,89,.35);
 }
 .credit-fee-head { display: flex; align-items: flex-start; gap: 8px; font-size: .86rem; color: #facc6b; line-height: 1.8; }
+.credit-fee-reason {
+  margin: 8px 0 0;
+  font-size: .78rem;
+  line-height: 1.95;
+  color: rgba(255,255,255,.6);
+}
+.cf-badge {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(197,160,89,.16);
+  border: 1px solid rgba(197,160,89,.3);
+  color: #facc6b;
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .credit-fee-icon { flex-shrink: 0; }
 .credit-fee-items { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .credit-fee-items li { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; color: rgba(255,255,255,.75); flex-wrap: wrap; }

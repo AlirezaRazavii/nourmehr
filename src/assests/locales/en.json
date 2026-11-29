@@ -455,6 +455,8 @@
   "checkout_discount_applied": "Code {code} applied — {amount} Toman discount",
   "checkout_discount_gateway_blocked": "This discount code is not valid with the selected payment method — switch gateway or remove the code",
   "checkout_credit_fee_title": "For installment payment, a {percent}% gateway fee is added to the items below:",
+  "checkout_credit_fee_reason": "Installment gateways charge a fee on every purchase. For items with a special discount of {threshold}% or more, that fee would make the sale loss-making, so installment payment is normally disabled for them. If you wish, you can accept the gateway fee and still buy these items in installments — the fee is added only to these items; the rest of your cart stays unchanged.",
+  "checkout_credit_fee_item_badge": "Special discount {percent}%",
   "checkout_credit_fee_total": "Fee amount",
   "checkout_credit_fee_accept": "I accept the fee and want to pay in installments",
   "checkout_credit_fee_hint": "Until you check this box, only “Online payment” is available for this cart.",

@@ -166,6 +166,7 @@ const resolvePaymentPolicy = (cartItems = [], feeConfig = null) => {
         size: b.size,
         quantity: b.quantity,
         baseUnitPrice: b.unitPrice,
+        discountPercent: b.percent,
         unitFee,
         feeAmount: unitFee * b.quantity,
       };
