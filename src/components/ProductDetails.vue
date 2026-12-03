@@ -14,7 +14,7 @@ import { resolveWithSize, resolveUnitPrice } from '../utils/pricing'
 import CampaignOfferNotice from './CampaignOfferNotice.vue'
 import api from '../services/api'
 import { setProductSeo, resetSeoMeta } from '../utils/seoMeta'
-import { trackGooglePageView } from '../utils/analytics'
+import { trackGooglePageView, trackGoogleViewItem } from '../utils/analytics'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -334,6 +334,11 @@ const loadProduct = async (idOrSlug) => {
   // ثبت مشاهده محصول
   trackMatomoProductView()
   if (product.value) trackGooglePageView()
+  // ⭐ GA4: مشاهدهٔ کالا (گزارش پربازدیدترین محصولات)
+  if (product.value) {
+    const cat = categoryPath.value[categoryPath.value.length - 1]
+    trackGoogleViewItem(product.value, Number(displayUnitPrice.value) || 0, cat && cat.name)
+  }
 }
 
 const changeImage = (index) => { activeImage.value = index }

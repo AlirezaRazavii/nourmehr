@@ -106,3 +106,94 @@ export function trackGooglePageView() {
   lastTrackedUrl = page_location
   previousTrackedUrl = page_location
 }
+
+
+/* ======================= ⭐ GA4 Ecommerce (فاز ۹) =======================
+ * واحد پول سایت «تومان» است، ولی IRR در فهرست ارزهای پشتیبانی‌شدهٔ GA4 نیست.
+ * بنابراین ارسال پول کاملاً اختیاری و از طریق env کنترل می‌شود:
+ *
+ *   VITE_GA_CURRENCY  = کد ارزِ پشتیبانی‌شده (مثلاً USD یا AED). خالی = پول ارسال نشود.
+ *   VITE_GA_VALUE_SCALE = ضریب تبدیل تومان به آن ارز (پیش‌فرض 1).
+ *
+ * اگر VITE_GA_CURRENCY خالی بماند، رویدادها فقط با «اقلام» ارسال می‌شوند:
+ * قیف فروش، تعداد خرید، پرفروش‌ترین کالاها و نرخ تبدیل کار می‌کنند (بدون مبلغ).
+ * --------------------------------------------------------------------- */
+const GA_CURRENCY = String(import.meta.env.VITE_GA_CURRENCY || '').trim().toUpperCase()
+const GA_VALUE_SCALE = (() => {
+  const n = Number(import.meta.env.VITE_GA_VALUE_SCALE)
+  return Number.isFinite(n) && n > 0 ? n : 1
+})()
+
+const toGaMoney = (toman) => {
+  const n = Number(toman)
+  if (!Number.isFinite(n) || n < 0) return 0
+  return Math.round(n * GA_VALUE_SCALE * 100) / 100
+}
+
+// افزودن value/currency فقط وقتی ارز تنظیم شده باشد
+const withMoney = (params, tomanValue) => {
+  if (!GA_CURRENCY) return params
+  return { ...params, currency: GA_CURRENCY, value: toGaMoney(tomanValue) }
+}
+
+const localName = (v) => {
+  if (!v) return ''
+  if (typeof v === 'string') return v
+  return v.fa || v.en || ''
+}
+
+/**
+ * تبدیل یک قلم به فرمت items گوگل.
+ * ورودی می‌تواند آیتم سبد (productId/unitPrice) یا آیتم سفارش (productId/unitPrice) باشد.
+ */
+export function toGaItem(raw, index = 0) {
+  if (!raw) return null
+  const id = String(raw.productId || raw.item_id || raw.product || raw.sku || '')
+  if (!id) return null
+
+  const qty = Number(raw.quantity) || 1
+  const priceToman = Number(raw.unitPrice != null ? raw.unitPrice : raw.price) || 0
+  const variant = [raw.color, raw.size].filter(Boolean).join(' / ')
+
+  const item = {
+    item_id: id,
+    item_name: localName(raw.name) || id,
+    index,
+    quantity: qty,
+  }
+  if (GA_CURRENCY) item.price = toGaMoney(priceToman)
+  if (variant) item.item_variant = variant
+  if (raw.category) item.item_category = localName(raw.category)
+  if (raw.brand) item.item_brand = localName(raw.brand)
+  return item
+}
+
+export function toGaItems(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((it, i) => toGaItem(it, i))
+    .filter(Boolean)
+}
+
+// ارسال یک رویداد تجاری — value فقط وقتی ارز تنظیم شده باشد
+export function trackGoogleEcommerce(eventName, { items = [], valueToman = 0, extra = {} } = {}) {
+  if (!initialized || typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  const gaItems = toGaItems(items)
+  if (!gaItems.length) return
+  const params = withMoney({ ...extra, items: gaItems }, valueToman)
+  window.gtag('event', eventName, params)
+}
+
+// مشاهدهٔ کالا — بدون نیاز به مبلغ
+export function trackGoogleViewItem(product, priceToman, categoryName) {
+  if (!product) return
+  trackGoogleEcommerce('view_item', {
+    items: [{
+      productId: product._id || product.id || product.sku,
+      name: product.name,
+      unitPrice: priceToman,
+      quantity: 1,
+      category: categoryName,
+    }],
+    valueToman: priceToman,
+  })
+}

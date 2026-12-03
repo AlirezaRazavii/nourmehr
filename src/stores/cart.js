@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '../services/api'
 import { getImageUrl } from '../utils/imageUrl'
+import { trackGoogleEcommerce } from '../utils/analytics'
 
 // اگر سرور سیاست را نفرستاد (بک‌اند قدیمی)، همه درگاه‌ها باز می‌مانند
 const DEFAULT_ALLOWED_METHODS = ['online', 'torobpay', 'snappay', 'digipay']
@@ -149,6 +150,15 @@ export const useCart = defineStore('cart', () => {
         window._paq.push(['trackEvent', 'Cart', 'add', String(productId)])
       }
 
+      // ⭐ GA4: افزودن به سبد (قیف فروش)
+      const added = findLocalItem(productId, color, size)
+      if (added) {
+        trackGoogleEcommerce('add_to_cart', {
+          items: [{ ...added, quantity: Number(quantity) || 1 }],
+          valueToman: (Number(added.unitPrice) || 0) * (Number(quantity) || 1),
+        })
+      }
+
       openMiniCart()
       return { success: true }
     } catch (err) {
@@ -197,6 +207,8 @@ export const useCart = defineStore('cart', () => {
   const removeFromCart = async (productId, color = null, size = null) => {
     try {
       const item = findLocalItem(productId, color, size)
+      // ⭐ اسنپ‌شات قبل از حذف — بعد از fetchCart دیگر این قلم وجود ندارد
+      const removedSnapshot = item ? { ...item } : null
 
       if (item?._id) {
         await api.delete(`/cart/item/${item._id}`)
@@ -208,6 +220,14 @@ export const useCart = defineStore('cart', () => {
         // رویداد «حذف از سبد» برای تحلیل رفتار در Matomo
         if (window._paq) {
           window._paq.push(['trackEvent', 'Cart', 'remove', String(productId)])
+        }
+
+        // ⭐ GA4: حذف از سبد — از اسنپ‌شاتِ قبل از حذف استفاده می‌شود
+        if (removedSnapshot) {
+          trackGoogleEcommerce('remove_from_cart', {
+            items: [removedSnapshot],
+            valueToman: (Number(removedSnapshot.unitPrice) || 0) * (Number(removedSnapshot.quantity) || 1),
+          })
         }
       }
 
