@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n, { applyDirection, setLocale, loadLocaleMessages, SUPPORTED_LOCALES, getSavedLocale } from './i18n'
 import { applyRouteSeo } from './utils/seoMeta'
+import { trackGooglePageView } from './utils/analytics'
 
 // --- لود قطعی صفحه اصلی ---
 import Home from './views/Home.vue'
@@ -153,6 +154,10 @@ router.afterEach((to, from, failure) => {
     window._paq.push(['setDocumentTitle', document.title])
     window._paq.push(['trackPageView'])
   }
+
+  // ثبت بازدید صفحه در Google Analytics 4
+  // فقط مسیرهای نام‌دار عمومی؛ ریدایرکت‌ها و صفحات خصوصی مثل Matomo رد می‌شوند.
+  if (to.name) trackGooglePageView()
 })
 
 let cachedUserRaw = null
