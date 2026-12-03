@@ -14,6 +14,7 @@ import { resolveWithSize, resolveUnitPrice } from '../utils/pricing'
 import CampaignOfferNotice from './CampaignOfferNotice.vue'
 import api from '../services/api'
 import { setProductSeo, resetSeoMeta } from '../utils/seoMeta'
+import { trackGooglePageView } from '../utils/analytics'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -309,6 +310,8 @@ const loadProduct = async (idOrSlug) => {
 
   isLoading.value = false
 
+  if (route.name !== 'ProductDetails' || route.params.id !== idOrSlug) return
+
   setProductSeo(product.value, locale.value)
 
   if (product.value?.colors?.length > 0) {
@@ -330,6 +333,7 @@ const loadProduct = async (idOrSlug) => {
 
   // ثبت مشاهده محصول
   trackMatomoProductView()
+  if (product.value) trackGooglePageView()
 }
 
 const changeImage = (index) => { activeImage.value = index }
