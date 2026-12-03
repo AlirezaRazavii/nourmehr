@@ -4,11 +4,11 @@ import vue from '@vitejs/plugin-vue'
 
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' https://analytics.nourmehr.ir",
+  "script-src 'self' https://analytics.nourmehr.ir https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
   "font-src 'self' https://cdn.jsdelivr.net data:",
-  "img-src 'self' data: blob: https://analytics.nourmehr.ir",
-  "connect-src 'self' https://analytics.nourmehr.ir",
+  "img-src 'self' data: blob: https://analytics.nourmehr.ir https://www.googletagmanager.com https://*.google-analytics.com",
+  "connect-src 'self' https://analytics.nourmehr.ir https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
