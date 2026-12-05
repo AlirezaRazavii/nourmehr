@@ -197,3 +197,24 @@ export function trackGoogleViewItem(product, priceToman, categoryName) {
     valueToman: priceToman,
   })
 }
+
+/* خرید موفق — ضدتکرار مستقل دارد */
+export function trackGooglePurchase({ orderRef, items = [], totals = {}, coupon = '', paymentMethod = '' } = {}) {
+  if (!initialized || typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  const id = String(orderRef || '')
+  if (!id) return
+  const dedupeKey = 'ga_order_' + id
+  try { if (sessionStorage.getItem(dedupeKey)) return } catch (e) { /* ignore */ }
+  const gaItems = toGaItems(items)
+  if (!gaItems.length) return
+  const sub = Number(totals.subtotal) || 0
+  const disc = Number(totals.discount) || 0
+  const ship = Number(totals.shipping) || 0
+  const itemRevenue = Math.max(0, sub - disc)
+  const extra = { transaction_id: id }
+  if (paymentMethod) extra.payment_type = String(paymentMethod)
+  if (coupon) extra.coupon = String(coupon)
+  if (GA_CURRENCY && ship > 0) extra.shipping = toGaMoney(ship)
+  window.gtag('event', 'purchase', withMoney({ ...extra, items: gaItems }, itemRevenue))
+  try { sessionStorage.setItem(dedupeKey, '1') } catch (e) { /* ignore */ }
+}

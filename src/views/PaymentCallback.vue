@@ -50,11 +50,31 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCart } from '../stores/cart'
+import { trackGooglePurchase } from '../utils/analytics'
 
 const router = useRouter()
 const route = useRoute()
 const { t, locale } = useI18n()
 const cartStore = useCart()
+
+onMounted(() => {
+  try {
+    const st = route.query.status || route.query.Status
+    if (st !== 'success' && st !== 'OK') return
+    const ref = String(route.query.orderRef || '')
+    if (!ref) return
+    const raw = localStorage.getItem('matomo_pending_' + ref)
+    if (!raw) return
+    const snap = JSON.parse(raw)
+    trackGooglePurchase({
+      orderRef: ref,
+      items: snap.items || [],
+      totals: snap.totals || {},
+      coupon: snap.coupon || '',
+      paymentMethod: snap.paymentMethod || '',
+    })
+  } catch (e) { /* ignore */ }
+})
 
 const isVerifying = ref(true)
 const paymentSuccess = ref(false)
