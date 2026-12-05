@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n' 
 import { useCart } from '../stores/cart'
+import { trackGoogleEcommerce } from '../utils/analytics'
 
 const { t, locale } = useI18n() 
 
@@ -22,6 +23,16 @@ const router = useRouter()
 const cartStore = useCart()
 const { cartItems, totalItems, totalPrice, isEmpty } = storeToRefs(cartStore)
 const { updateQuantity, removeFromCart, clearCart } = cartStore
+
+let gaCartViewed = false
+watch(cartItems, (list) => {
+  if (gaCartViewed || !Array.isArray(list) || !list.length) return
+  gaCartViewed = true
+  trackGoogleEcommerce('view_cart', {
+    items: list,
+    valueToman: list.reduce((s, i) => s + (Number(i.unitPrice) || 0) * (Number(i.quantity) || 0), 0),
+  })
+}, { immediate: true })
 
 const finalPriceFormatted = computed(() => formatPrice(totalPrice.value))
 const totalPriceFormatted = computed(() => formatPrice(totalPrice.value))
