@@ -308,7 +308,7 @@ const handleLogout = async () => {
   display: flex;
   min-height: 100vh;
   max-width: 100vw;
-  overflow-x: hidden;        /* ✅ جلوگیری از horizontal scroll */
+  overflow-x: hidden;
   background: #050814;
   color: #fff;
   direction: rtl;

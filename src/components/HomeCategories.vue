@@ -271,11 +271,19 @@ onBeforeUnmount(() => { if (io) io.disconnect() })
 }
 @media (max-width: 640px) {
   .shw-root { padding: 46px 14px 54px; }
-  .shw-grid { grid-template-columns: 1fr; grid-auto-rows: 190px; gap: 12px; }
-  .shw-grid .shw-tile { grid-column: span 1 !important; grid-row: span 1 !important; }
-  .shw-grid .big { grid-row: span 2 !important; }
-  .tile-body { inset-inline: 16px; bottom: 15px; }
-  .tile-name, .big .tile-name { font-size: 1.05rem; }
+  .shw-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: min(37vw, 210px); gap: 10px; }
+  .shw-tile { border-radius: 16px; }
+  .tile-frame { inset: 7px; border-radius: 11px; }
+  .tile-index { top: 10px; inset-inline-start: 10px; font-size: .64rem; padding: 2px 7px; }
+  .tile-body { inset-inline: 12px; bottom: 12px; gap: 5px; }
+  .tile-name { font-size: .82rem; line-height: 1.35; }
+  .shw-tile:not(.big) .tile-name {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .big .tile-name { font-size: 1.15rem; }
+  .tile-rule { width: 20px; }
+  .shw-tile:not(.big) .tile-desc { display: none; }
+  .tile-cta { font-size: .72rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shw-tile { opacity: 1; transform: none; transition: none; }
