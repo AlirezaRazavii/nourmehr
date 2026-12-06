@@ -393,6 +393,7 @@ import { useAddresses } from '../stores/addresses'
 import torobpayLogo from '../assests/logo/torobpay.jpg'
 import snappayLogo from '../assests/logo/snappay.png'
 import digipayLogo from '../assests/logo/digipay.png'
+import { trackGoogleEcommerce } from '../utils/analytics'
 
 const { t, locale } = useI18n()
 
@@ -440,6 +441,35 @@ const paymentMethods = ref([
   { id: 'online', nameKey: 'checkout_payment_online_name', descKey: 'checkout_payment_online_desc', icon: '💳' }
 ])
 const selectedPayment = ref('online')
+
+/*قیف خرید */
+const gaCartValue = () => (cartItems.value || []).reduce(
+  (s, i) => s + (Number(i.unitPrice) || 0) * (Number(i.quantity) || 0), 0
+)
+let gaCheckoutStarted = false
+const gaCheckoutStep = (step) => {
+  const list = cartItems.value || []
+  if (!list.length) return
+  const valueToman = gaCartValue()
+  if (!gaCheckoutStarted) {
+    gaCheckoutStarted = true
+    trackGoogleEcommerce('begin_checkout', { items: list, valueToman })
+  }
+  if (step === 2) {
+    trackGoogleEcommerce('add_shipping_info', {
+      items: list, valueToman,
+      extra: { shipping_tier: String(selectedShipping.value || '') },
+    })
+  }
+  if (step === 3) {
+    trackGoogleEcommerce('add_payment_info', {
+      items: list, valueToman,
+      extra: { payment_type: String(selectedPayment.value || '') },
+    })
+  }
+}
+watch(currentStep, (s) => gaCheckoutStep(s))
+watch(cartItems, () => { if (!gaCheckoutStarted) gaCheckoutStep(1) }, { immediate: true })
 
 /* ---------- ترب‌پی (خرید اقساطی) ---------- */
 const TOROBPAY_METHOD = {
@@ -901,7 +931,7 @@ const submitOrder = async () => {
               total: finalAmount.value,
             },
             paymentMethod: selectedPayment.value,
-            savedAt: Date.now(),
+            savedAt: Date.now(), coupon: appliedDiscount.value?.code || '',
           })
         )
       }
