@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const { getOrSet, KEYS } = require('../utils/cache');
+const { countView } = require('../utils/viewCounter');
 const { applyPercent, withCampaignView } = require('../utils/pricing');
 const { buildCampaignOffers } = require('../utils/campaignRegistry');
 
@@ -169,14 +170,13 @@ const getProductBySlugOrId = async (req, res) => {
       return res.status(404).json({ success: false, message: 'محصول یافت نشد' });
     }
 
-    // شمارنده: خارج از چرخهٔ پاسخ، خطایش نباید ریکوئست را بشکند
-    Product.updateOne({ _id: productData.product._id }, { $inc: { viewsCount: 1 } })
-      .catch((e) => console.error('[viewsCount]', e.message));
+    const viewResult = await countView(Product, 'product', productData.product._id, req);
 
-    // ⭐ قیمت‌ها بیرون از کش — شروع/پایان کمپین فوراً دیده شود
     const out = withPricing(productData.product);
+    if (viewResult.counted && viewResult.viewsCount != null) {
+      out.viewsCount = viewResult.viewsCount;
+    }
     out.relatedProducts = (productData.related || []).map(withPricing);
-    // ⭐ نوتیف کمپین — بیرون از کش، فقط محصول تکی (نه لیست‌ها)
     out.campaignOffers = buildCampaignOffers(productData.product);
 
     res.set('Cache-Control', 'public, max-age=60');

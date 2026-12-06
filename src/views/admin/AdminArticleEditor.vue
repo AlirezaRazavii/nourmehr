@@ -59,17 +59,31 @@
               <label>محتوای کامل</label>
               <span class="word-count">{{ wordCount }} کلمه</span>
             </div>
-            <div class="toolbar" v-if="editor">
-              <button type="button" class="tool" :class="{ active: editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()" title="درشت">B</button>
-              <button type="button" class="tool" :class="{ active: editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()" title="مورب">I</button>
+<div class="toolbar" v-if="editor">
+              <button type="button" class="tool" :class="{ active: editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()" title="درشت (Ctrl+B)">B</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()" title="مورب (Ctrl+I)">I</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('underline') }" @click="editor.chain().focus().toggleUnderline().run()" title="زیرخط (Ctrl+U)"><u>U</u></button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('strike') }" @click="editor.chain().focus().toggleStrike().run()" title="خط‌خورده"><s>S</s></button>
+              <span class="tool-sep"></span>
               <button type="button" class="tool" :class="{ active: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()" title="تیتر ۲ (در فهرست مطالب)">H2</button>
               <button type="button" class="tool" :class="{ active: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()" title="تیتر ۳">H3</button>
-              <button type="button" class="tool" :class="{ active: editor.isActive('bulletList') }" @click="editor.chain().focus().toggleBulletList().run()" title="لیست نقطه‌ای">•—</button>
-              <button type="button" class="tool" :class="{ active: editor.isActive('blockquote') }" @click="editor.chain().focus().toggleBlockquote().run()" title="نقل‌قول">❝</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('heading', { level: 4 }) }" @click="editor.chain().focus().toggleHeading({ level: 4 }).run()" title="تیتر ۴">H4</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('paragraph') }" @click="editor.chain().focus().setParagraph().run()" title="متن معمولی">¶</button>
               <span class="tool-sep"></span>
-              <button type="button" class="tool" @click="openLinkPicker" title="لینک داخلی (محصول/مقاله)">🔗+</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('bulletList') }" @click="editor.chain().focus().toggleBulletList().run()" title="لیست نقطه‌ای">•—</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()" title="لیست شماره‌دار">1.</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('blockquote') }" @click="editor.chain().focus().toggleBlockquote().run()" title="نقل‌قول">❝</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('code') }" @click="editor.chain().focus().toggleCode().run()" title="کد داخل خط">&lt;/&gt;</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('codeBlock') }" @click="editor.chain().focus().toggleCodeBlock().run()" title="بلوک کد">▤</button>
+              <button type="button" class="tool" @click="editor.chain().focus().setHorizontalRule().run()" title="خط جداکننده">―</button>
+              <span class="tool-sep"></span>
+              <button type="button" class="tool" :class="{ active: editor.isActive('link') }" @click="openLinkPicker" title="لینک داخلی (محصول/مقاله)">🔗+</button>
+              <button type="button" class="tool" :disabled="!editor.isActive('link')" @click="editor.chain().focus().extendMarkRange('link').unsetLink().run()" title="حذف لینک">🔗✕</button>
               <button type="button" class="tool" @click="triggerImageUpload" title="تصویر (WebP خودکار)">🖼</button>
               <input ref="imgInput" type="file" accept="image/*" style="display:none" @change="uploadImage" />
+              <span class="tool-sep"></span>
+              <button type="button" class="tool" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()" title="واگرد (Ctrl+Z)">↶</button>
+              <button type="button" class="tool" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()" title="ازنو (Ctrl+Shift+Z)">↷</button>
             </div>
             <EditorContent v-if="editor" :editor="editor" class="tiptap-wrap" :dir="activeLang === 'fa' ? 'rtl' : 'ltr'" />
           </div>
@@ -442,12 +456,17 @@ const completion = computed(() => {
   return { fa: grade('fa'), en: grade('en') }
 })
 
-/* -------------------------------- ادیتورها -------------------------------- */
-// ادیتور تیپ‌تپ — فقط یک نمونه؛ با تغییر تب زبان محتوایش عوض می‌شود
 const editor = useEditor({
   content: '',
   extensions: [
-    StarterKit,
+    StarterKit.configure({
+      link: {
+        openOnClick: false,
+        autolink: true,
+        defaultProtocol: 'https',
+        HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: '_blank' }
+      }
+    }),
     ImageExtension,
     Placeholder.configure({ placeholder: 'نوشتن را شروع کنید…' })
   ],
@@ -636,7 +655,8 @@ const insertLink = (item) => {
   const url = item.type === 'product'
     ? `/${lang}/product/${encodeURIComponent(item.slug)}`
     : `/${lang}/news/${encodeURIComponent(item.slug)}`
-  editor.value?.chain().focus().setLink({ href: url }).run()
+  editor.value?.chain().focus().extendMarkRange('link')
+    .setLink({ href: url, target: '_self', rel: 'noopener' }).run()
   showLinkPicker.value = false
 }
 
