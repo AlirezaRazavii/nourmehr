@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuth } from '../../stores/auth'
@@ -58,13 +58,22 @@ const handleClickOutside = (e) => {
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
-// تنظیم مجدد sidebar هنگام resize
+let lastViewportWidth = window.innerWidth
 const handleResize = () => {
-  if (window.innerWidth > 1024) sidebarOpen.value = true
-  else sidebarOpen.value = false
+  const w = window.innerWidth
+  if (w === lastViewportWidth) return
+  lastViewportWidth = w
+  sidebarOpen.value = w > 1024
 }
 onMounted(() => window.addEventListener('resize', handleResize))
 onUnmounted(() => window.removeEventListener('resize', handleResize))
+
+watch(sidebarOpen, (open) => {
+  if (typeof document === 'undefined') return
+  const isMobile = window.innerWidth <= 1024
+  document.body.style.overflow = open && isMobile ? 'hidden' : ''
+})
+onUnmounted(() => { if (typeof document !== 'undefined') document.body.style.overflow = '' })
 
 const allMenuItems = [
   { path: '/admin/dashboard', name: 'داشبورد', perm: 'dashboard', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', children: null },
@@ -312,6 +321,8 @@ const handleLogout = async () => {
   inset: 0;
   background: rgba(0,0,0,0.5);
   z-index: 900;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 /* ─── Sidebar ─── */
@@ -326,10 +337,10 @@ const handleLogout = async () => {
   top: 0;
   right: 0;
   height: 100vh;
+  height: 100dvh;
   z-index: 1000;
   transition: transform 0.3s ease;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .sidebar.collapsed {
@@ -350,12 +361,16 @@ const handleLogout = async () => {
 
 .sidebar-nav {
   flex: 1;
+  min-height: 0;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .nav-item {
@@ -411,7 +426,7 @@ const handleLogout = async () => {
 .sub-item.active { color: #facc6b; background: rgba(197,160,89,0.1); }
 
 .sidebar-footer {
-  padding: 16px 12px;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(255,255,255,0.06);
   display: flex;
   flex-direction: column;
