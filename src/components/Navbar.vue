@@ -415,7 +415,7 @@ const links = computed(() => [
 
 
 <template>
-  <header class="nav-root" :class="{ shrunk: scrolled }">
+  <header class="nav-root" :dir="locale === 'fa' ? 'rtl' : 'ltr'" :class="{ shrunk: scrolled }">
     <!-- ═════ ردیف ۱ ═════ -->
     <div class="nav-top">
       <router-link :to="{ name: 'Home', params: { lang: locale } }" class="brand">
@@ -1333,17 +1333,17 @@ const links = computed(() => [
 .drawer.open .drawer-bd { opacity: 1; }
 
 .drawer-panel {
-  position: absolute; top: 0; bottom: 0; inset-inline-end: 0;
+  position: absolute; top: 0; bottom: 0; inset-inline-start: 0;
   width: min(86vw, 320px);
   display: flex; flex-direction: column;
   background: #070a14;
-  border-inline-start: 1px solid rgba(197, 160, 89, .16);
+  border-inline-end: 1px solid rgba(197, 160, 89, .16);
   box-shadow: -18px 0 50px rgba(0, 0, 0, .6);
-  transform: translateX(-100%);
+  transform: translateX(100%);
   transition: transform .38s cubic-bezier(.16, 1, .3, 1);
   overflow: hidden;
 }
-[dir="ltr"] .drawer-panel { transform: translateX(100%); box-shadow: 18px 0 50px rgba(0, 0, 0, .6); }
+[dir="ltr"] .drawer-panel { transform: translateX(-100%); box-shadow: 18px 0 50px rgba(0, 0, 0, .6); }
 .drawer.open .drawer-panel { transform: translateX(0); }
 
 .dp-head {
@@ -1542,7 +1542,11 @@ const links = computed(() => [
 @media (max-width: 1024px) {
   .nav-bar { display: none; }
   .nav-top { gap: 10px; }
-  .brand-txt { display: none; }
+  .brand { flex-shrink: 1; min-width: 0; gap: 8px; }
+  .brand img { width: 34px; height: 34px; }
+  .brand-txt { display: flex; min-width: 0; }
+  .brand-txt b { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-txt i { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .search-wrap { display: none; }
   .lang, .ico, .user-wrap, .login { display: none; }
   .cart-label { display: none; }
