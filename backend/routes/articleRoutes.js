@@ -33,6 +33,6 @@ router.get('/author/:id', getAuthor);
 // مقاله و صفحات وابسته — slug می‌تواند fa یا en یا legacy باشد
 router.get('/:slug/related', getRelatedArticles);
 router.get('/:slug/adjacent', getAdjacentArticles);
-router.get('/:slug', getArticleBySlug);
+router.get('/:slug', optionalAuth, getArticleBySlug);
 
 module.exports = router;

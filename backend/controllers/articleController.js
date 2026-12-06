@@ -12,6 +12,7 @@
 const Article = require('../models/Article');
 const BlogCategory = require('../models/BlogCategory');
 const Product = require('../models/Product');
+const { countView } = require('../utils/viewCounter');
 
 // وضعیت «قابل مشاهده برای عموم»
 const publishedFilter = () => ({
@@ -293,9 +294,12 @@ exports.getArticleBySlug = async (req, res) => {
       res.setHeader('X-Redirect-Canonical', `/${lang}/news/${currentSlug}`);
     }
 
-    // افزایش بازدید با $inc — بدون ذخیره کل سند (بدون رقابت نوشتن)
-    Article.updateOne({ _id: article._id }, { $inc: { viewsCount: 1 } }).catch(() => {});
-    article.viewsCount = (article.viewsCount || 0) + 1;
+    // ⭐ شمارش بازدید یکتا — رفرش پشت‌سرهم بازدید جدید نمی‌سازد.
+    //    ربات‌ها شمرده نمی‌شوند؛ عدد تازه از خود دیتابیس در پاسخ برمی‌گردد.
+    const viewResult = await countView(Article, 'article', article._id, req);
+    if (viewResult.counted && viewResult.viewsCount != null) {
+      article.viewsCount = viewResult.viewsCount;
+    }
     if (article.author && !article.authorName) article.authorName = article.author.name || '';
 
     const localized = localizeArticle(article, lang, { full: true });
