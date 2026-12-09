@@ -579,6 +579,8 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-prose h2 { margin: 1.7em 0 0.7em; font-size: 1.5rem; color: var(--nm-gold-light); line-height: 1.5; }
 .nm-prose h3 { margin: 1.4em 0 0.6em; font-size: 1.22rem; line-height: 1.55; }
 .nm-prose h4 { margin: 1.2em 0 0.5em; font-size: 1.06rem; line-height: 1.6; color: var(--nm-text); }
+/* ⭐ هایلایت متن (mark) */
+.nm-prose mark { background: rgba(197,160,89,.28); color: inherit; padding: 1px 4px; border-radius: 5px; }
 .nm-prose s, .nm-prose del { opacity: .65; }
 .nm-prose ul, .nm-prose ol { margin: 0 0 1.5em; padding-inline-start: 1.6em; }
 .nm-prose li { margin-bottom: 0.5em; }

@@ -98,8 +98,7 @@ const pageShell = (lang, head, body) => `<!DOCTYPE html>
 <body>${body}</body>
 </html>`;
 
-/* --------------------------- پیدا کردن مقاله با اسلاگ --------------------------- */
-// نگاه‌به‌زبان: slug.fa / slug.en / legacySlugs (برای ۳۰۱)
+
 const findArticle = async (slug, lang) => {
   const article = await Article.findOne({
     $and: [

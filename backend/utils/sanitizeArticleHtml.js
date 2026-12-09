@@ -28,7 +28,15 @@ const ALLOWED_ATTRIBUTES = {
   th: ['colspan', 'rowspan'],
   td: ['colspan', 'rowspan'],
   col: ['span', 'width'],
-  ol: ['start']
+  ol: ['start'],
+  // ⭐ استایل فقط روی این تگ‌ها و فقط با ویژگی‌های لیست‌شده در allowedStyles
+  span: ['style'],
+  p: ['style'],
+  h2: ['style'],
+  h3: ['style'],
+  h4: ['style'],
+  h5: ['style'],
+  h6: ['style']
 };
 
 // داخلی = مسیر نسبی، لنگر، ایمیل/تلفن، یا دامنهٔ خودمان
@@ -53,6 +61,15 @@ const OPTIONS = {
   allowProtocolRelative: false,
   disallowedTagsMode: 'discard',
   nestingLimit: 24,
+  // ⭐ فقط این چهار ویژگی CSS و فقط با همین مقدارها عبور می‌کنند
+  allowedStyles: {
+    '*': {
+      'color': [/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i],
+      'background-color': [/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i],
+      'font-size': [/^(?:0\.9|1\.25|1\.6)rem$/],
+      'text-align': [/^(?:left|center|right)$/]
+    }
+  },
   transformTags: {
     // سیاست لینک: داخلی follow / خارجی nofollow + تب جدید
     a: (tagName, attribs) => {

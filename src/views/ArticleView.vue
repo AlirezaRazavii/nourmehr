@@ -278,15 +278,36 @@ const coverSrcset = computed(() =>
 )
 
 /* ------------------------------ پاکسازی HTML ------------------------------ */
+/* ⭐ فقط این چهار ویژگی CSS و فقط با همین مقدارها مجاز است (هم‌راستا با سرور) */
+const STYLE_ALLOW = {
+  'color': /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,
+  'background-color': /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,
+  'font-size': /^(?:0\.9|1\.25|1\.6)rem$/,
+  'text-align': /^(?:left|center|right)$/
+}
+
+// DOMPurify خودش ویژگی‌های CSS را فیلتر نمی‌کند؛ این تابع این کار را می‌کند
+const filterStyleAttrs = (html) => html.replace(/style="([^"]*)"/gi, (whole, css) => {
+  const kept = String(css).split(';').map(s => s.trim()).filter(Boolean).filter(decl => {
+    const i = decl.indexOf(':')
+    if (i < 0) return false
+    const prop = decl.slice(0, i).trim().toLowerCase()
+    const val = decl.slice(i + 1).trim().toLowerCase()
+    return STYLE_ALLOW[prop] ? STYLE_ALLOW[prop].test(val) : false
+  })
+  return kept.length ? 'style="' + kept.join('; ') + '"' : ''
+})
+
 const safeContent = computed(() => {
   const raw = article.value?.content || ''
   if (!raw) return ''
-  return DOMPurify.sanitize(raw, {
+  const clean = DOMPurify.sanitize(raw, {
     ALLOWED_TAGS: ['p','br','hr','strong','b','em','i','u','s','mark','small','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code','a','img','figure','figcaption','table','thead','tbody','tr','th','td','span','div'],
-    ALLOWED_ATTR: ['href','src','srcset','alt','title','class','dir','width','height','loading','sizes','target','rel'],
+    ALLOWED_ATTR: ['href','src','srcset','alt','title','class','dir','width','height','loading','sizes','target','rel','style'],
     ALLOW_DATA_ATTR: false,
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/|#)/i
   })
+  return filterStyleAttrs(clean)
 })
 
 /* ------------------------------ اشتراک‌گذاری ------------------------------ */

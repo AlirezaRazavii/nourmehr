@@ -64,6 +64,22 @@
               <button type="button" class="tool" :class="{ active: editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()" title="مورب (Ctrl+I)">I</button>
               <button type="button" class="tool" :class="{ active: editor.isActive('underline') }" @click="editor.chain().focus().toggleUnderline().run()" title="زیرخط (Ctrl+U)"><u>U</u></button>
               <button type="button" class="tool" :class="{ active: editor.isActive('strike') }" @click="editor.chain().focus().toggleStrike().run()" title="خط‌خورده"><s>S</s></button>
+              <button type="button" class="tool" :class="{ active: editor.isActive('highlight') }" @click="editor.chain().focus().toggleHighlight().run()" title="هایلایت">🖍</button>
+              <select class="tool-select" :value="editor.getAttributes('textStyle').color || ''" @change="applyColor($event.target.value)" title="رنگ متن">
+                <option value="">رنگ متن</option>
+                <option v-for="c in TEXT_COLORS" :key="c.value" :value="c.value">{{ c.label }}</option>
+              </select>
+              <select class="tool-select" :value="editor.getAttributes('textStyle').fontSize || ''" @change="applySize($event.target.value)" title="اندازه متن">
+                <option value="">اندازه</option>
+                <option value="0.9rem">کوچک</option>
+                <option value="1.25rem">بزرگ</option>
+                <option value="1.6rem">درشت</option>
+              </select>
+              <span class="tool-sep"></span>
+              <button type="button" class="tool" :class="{ active: editor.isActive({ textAlign: 'right' }) }" @click="editor.chain().focus().setTextAlign('right').run()" title="راست‌چین">⫸</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive({ textAlign: 'center' }) }" @click="editor.chain().focus().setTextAlign('center').run()" title="وسط‌چین">≡</button>
+              <button type="button" class="tool" :class="{ active: editor.isActive({ textAlign: 'left' }) }" @click="editor.chain().focus().setTextAlign('left').run()" title="چپ‌چین">⫷</button>
+              <button type="button" class="tool" @click="editor.chain().focus().unsetTextAlign().run()" title="حذف چینش">↺</button>
               <span class="tool-sep"></span>
               <button type="button" class="tool" :class="{ active: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()" title="تیتر ۲ (در فهرست مطالب)">H2</button>
               <button type="button" class="tool" :class="{ active: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()" title="تیتر ۳">H3</button>
@@ -409,6 +425,9 @@ import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import ImageExtension from '@tiptap/extension-image'
 import Placeholder from '@tiptap/extension-placeholder'
+import { TextStyleKit } from '@tiptap/extension-text-style'
+import TextAlign from '@tiptap/extension-text-align'
+import Highlight from '@tiptap/extension-highlight'
 import {
   adminGetArticle, adminCreateArticle, adminUpdateArticle,
   adminUploadArticleImage, adminLinkSearch, adminRestoreRevision, adminBotPreview,
@@ -500,6 +519,11 @@ const editor = useEditor({
       }
     }),
     ImageExtension,
+    // ⭐ رنگ و اندازه متن (روی <span style="..."> می‌نشیند)
+    TextStyleKit,
+    // ⭐ چینش — types پیش‌فرض خالی است، باید صریح داده شود
+    TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
+    Highlight.configure({ multicolor: false }),
     Placeholder.configure({ placeholder: 'نوشتن را شروع کنید…' })
   ],
   editorProps: {
@@ -759,6 +783,30 @@ const removeLinkAtCursor = () => {
   showUrlDialog.value = false
 }
 
+/* --------------------- ⭐ رنگ / اندازه متن --------------------- */
+// پالت محدود هم‌خوان با برند — مقدارها باید با لیست مجاز سرور یکی باشند
+const TEXT_COLORS = [
+  { label: 'طلایی', value: '#c5a059' },
+  { label: 'طلایی روشن', value: '#facc6b' },
+  { label: 'سفید', value: '#ffffff' },
+  { label: 'خاکستری', value: '#9ca3af' },
+  { label: 'سبز', value: '#22c55e' },
+  { label: 'قرمز', value: '#ef4444' },
+  { label: 'آبی', value: '#60a5fa' }
+]
+
+const applyColor = (value) => {
+  if (!editor.value) return
+  if (!value) editor.value.chain().focus().unsetColor().run()
+  else editor.value.chain().focus().setColor(value).run()
+}
+
+const applySize = (value) => {
+  if (!editor.value) return
+  if (!value) editor.value.chain().focus().unsetFontSize().run()
+  else editor.value.chain().focus().setFontSize(value).run()
+}
+
 /* ------------------------------ لینک‌های دستی (فاز ۳) ------------------------------ */
 const searchTarget = () => {
   clearTimeout(targetTimer)
@@ -1000,6 +1048,13 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 .tool:hover { background: rgba(255,255,255,.08); }
 .tool.active { background: rgba(197,160,89,.2); color: #facc6b; }
 .tool-sep { width: 1px; background: rgba(255,255,255,.12); margin: 2px 4px; }
+.tool-select {
+  height: 30px; padding: 0 8px; border-radius: 8px; font: inherit; font-size: .78rem;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  color: #fff; cursor: pointer; outline: none;
+}
+.tool-select:focus { border-color: rgba(197,160,89,.5); }
+.tiptap-wrap :deep(.tiptap-content mark) { background: rgba(197,160,89,.28); color: inherit; padding: 1px 3px; border-radius: 4px; }
 
 .tiptap-wrap { border: 1px solid rgba(255,255,255,.08); border-top: none; border-radius: 0 0 10px 10px; background: rgba(255,255,255,.02); }
 .tiptap-wrap :deep(.tiptap-content) { min-height: 340px; padding: 16px 18px; outline: none; font-size: .95rem; line-height: 2; }
