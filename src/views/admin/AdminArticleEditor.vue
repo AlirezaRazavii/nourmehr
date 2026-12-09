@@ -78,6 +78,7 @@
               <button type="button" class="tool" @click="editor.chain().focus().setHorizontalRule().run()" title="خط جداکننده">―</button>
               <span class="tool-sep"></span>
               <button type="button" class="tool" :class="{ active: editor.isActive('link') }" @click="openLinkPicker" title="لینک داخلی (محصول/مقاله)">🔗+</button>
+              <button type="button" class="tool" @click="openUrlDialog" title="لینک دلخواه / ویرایش لینک (Ctrl+K)">🌐</button>
               <button type="button" class="tool" :disabled="!editor.isActive('link')" @click="editor.chain().focus().extendMarkRange('link').unsetLink().run()" title="حذف لینک">🔗✕</button>
               <button type="button" class="tool" @click="triggerImageUpload" title="تصویر (WebP خودکار)">🖼</button>
               <input ref="imgInput" type="file" accept="image/*" style="display:none" @change="uploadImage" />
@@ -357,6 +358,33 @@
         </div>
       </div>
     </div>
+    <!-- ⭐ مودال لینک دلخواه (URL آزاد) -->
+    <div v-if="showUrlDialog" class="modal-backdrop" @click.self="showUrlDialog = false">
+      <div class="modal url-modal">
+        <div class="modal-head">
+          <b>🌐 لینک دلخواه</b>
+          <button class="btn small" @click="showUrlDialog = false">بستن ✕</button>
+        </div>
+        <div class="form-group">
+          <label>آدرس لینک</label>
+          <input v-model="urlInput" type="text" dir="ltr" placeholder="https://example.com یا /fa/product/…" @keyup.enter="applyUrl" />
+        </div>
+        <div v-if="urlIsExternal" class="url-tab-row">
+          <label class="url-check">
+            <input v-model="urlNewTab" type="checkbox" />
+            <span>در تب جدید باز شود</span>
+          </label>
+          <span class="url-hint">لینک خارجی خودکار nofollow می‌گیرد.</span>
+        </div>
+        <p v-else class="url-hint">لینک داخلی: همان تب و بدون nofollow (برای سئو بهتر).</p>
+        <span v-if="urlError" class="url-error">{{ urlError }}</span>
+        <div class="url-actions">
+          <button class="btn primary" @click="applyUrl">ذخیره لینک</button>
+          <button class="btn danger" :disabled="!editor || !editor.isActive('link')" @click="removeLinkAtCursor">حذف لینک</button>
+        </div>
+        <p class="url-hint">اگر متنی را انتخاب کرده باشید، لینک روی همان متن می‌نشیند.</p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -397,6 +425,10 @@ const autosaving = ref(false)
 const lastSavedAt = ref('')
 const showBotPreview = ref(false)
 const showLinkPicker = ref(false)
+const showUrlDialog = ref(false)
+const urlInput = ref('')
+const urlNewTab = ref(true)
+const urlError = ref('')
 const botHtml = ref('')
 
 const activeLang = ref('fa')
@@ -470,7 +502,17 @@ const editor = useEditor({
     ImageExtension,
     Placeholder.configure({ placeholder: 'نوشتن را شروع کنید…' })
   ],
-  editorProps: { attributes: { class: 'tiptap-content' } },
+  editorProps: {
+    attributes: { class: 'tiptap-content' },
+    handleKeyDown: (view, event) => {
+      if ((event.ctrlKey || event.metaKey) && (event.key === 'k' || event.key === 'K')) {
+        event.preventDefault()
+        openUrlDialog()
+        return true
+      }
+      return false
+    }
+  },
   onUpdate: () => { touchAutosave() }
 })
 
@@ -658,6 +700,63 @@ const insertLink = (item) => {
   editor.value?.chain().focus().extendMarkRange('link')
     .setLink({ href: url, target: '_self', rel: 'noopener' }).run()
   showLinkPicker.value = false
+}
+
+const SITE_HOSTS = ['nourmehr.ir', 'www.nourmehr.ir']
+
+// داخلی = مسیر نسبی، لنگر، ایمیل/تلفن، یا دامنهٔ خودمان
+const isInternalUrl = (u) => {
+  if (u.startsWith('/') || u.startsWith('#')) return true
+  if (/^(mailto:|tel:)/i.test(u)) return true
+  try {
+    const h = new URL(u).hostname.toLowerCase()
+    return SITE_HOSTS.some((d) => h === d || h.endsWith('.' + d))
+  } catch (e) { return false }
+}
+
+// اعتبارسنجی + نرمال‌سازی — جلوی javascript: و data: گرفته می‌شود
+const normalizeUrl = (raw) => {
+  let u = String(raw || '').trim()
+  if (!u) return { error: 'آدرس لینک را وارد کنید' }
+  if (/^(javascript|data|vbscript|file):/i.test(u)) return { error: 'این نوع آدرس مجاز نیست' }
+  if (u.startsWith('/') || u.startsWith('#')) return { url: u }
+  if (/^(mailto:|tel:)/i.test(u)) return { url: u }
+  if (!/^https?:\/\//i.test(u)) {
+    if (/^[\w.-]+\.[a-z]{2,}([/?#]|$)/i.test(u)) u = 'https://' + u
+    else return { error: 'آدرس باید با https:// یا / شروع شود' }
+  }
+  try { new URL(u) } catch (e) { return { error: 'آدرس معتبر نیست' } }
+  return { url: u }
+}
+
+const openUrlDialog = () => {
+  const attrs = editor.value?.getAttributes('link') || {}
+  urlInput.value = attrs.href || ''
+  urlNewTab.value = attrs.target ? attrs.target === '_blank' : true
+  urlError.value = ''
+  showUrlDialog.value = true
+}
+
+const urlIsExternal = computed(() => {
+  const r = normalizeUrl(urlInput.value)
+  return !r.error && !isInternalUrl(r.url)
+})
+
+const applyUrl = () => {
+  const res = normalizeUrl(urlInput.value)
+  if (res.error) { urlError.value = res.error; return }
+  const internal = isInternalUrl(res.url)
+  // داخلی: همان تب + follow · خارجی: تب جدید + nofollow
+  const target = internal ? '_self' : (urlNewTab.value ? '_blank' : '_self')
+  const rel = internal ? 'noopener' : (target === '_blank' ? 'noopener noreferrer nofollow' : 'noopener nofollow')
+  editor.value?.chain().focus().extendMarkRange('link')
+    .setLink({ href: res.url, target: target, rel: rel }).run()
+  showUrlDialog.value = false
+}
+
+const removeLinkAtCursor = () => {
+  editor.value?.chain().focus().extendMarkRange('link').unsetLink().run()
+  showUrlDialog.value = false
 }
 
 /* ------------------------------ لینک‌های دستی (فاز ۳) ------------------------------ */
@@ -935,6 +1034,14 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .bot-frame iframe { width: 100%; height: 60vh; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: #fff; }
 .bot-loading { text-align: center; padding: 60px; opacity: .6; }
+.url-modal { width: min(560px, 94vw); }
+.url-tab-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.url-check { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; cursor: pointer; }
+.url-check input { width: 16px; height: 16px; accent-color: #c5a059; cursor: pointer; }
+.url-hint { margin: 0 0 10px; font-size: .76rem; line-height: 1.8; opacity: .55; }
+.url-error { display: block; margin-bottom: 10px; font-size: .8rem; color: #f87171; }
+.url-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+
 .link-results { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
 .link-item { padding: 10px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: transparent; color: #fff; font: inherit; font-size: .84rem; cursor: pointer; text-align: start; }
 .link-item:hover { border-color: rgba(197,160,89,.5); }
