@@ -1049,13 +1049,16 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 .tool.active { background: rgba(197,160,89,.2); color: #facc6b; }
 .tool-sep { width: 1px; background: rgba(255,255,255,.12); margin: 2px 4px; }
 /* ⭐ سلکت‌های نوار ابزار — عرض ثابت + فلش سفارشی تا متن کامل دیده شود */
+/* ⭐ سلکت‌های نوار ابزار — ارتفاع با padding ساخته می‌شود (نه line-height)
+   تا گلیف‌های فارسی که دنباله دارند از پایین بریده نشوند */
 .tool-select {
   flex: 0 0 auto;
-  width: 118px; max-width: 118px;
-  height: 32px; line-height: 30px;
-  padding: 0 26px 0 10px;
+  width: 122px; max-width: 122px;
+  height: auto; min-height: 34px;
+  line-height: normal;
+  padding: 7px 26px 7px 10px;
   border-radius: 8px;
-  font-family: inherit; font-size: .78rem;
+  font-family: inherit; font-size: .8rem;
   background-color: rgba(255,255,255,.06);
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c5a059' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -1064,13 +1067,13 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
   border: 1px solid rgba(255,255,255,.14);
   color: #fff; cursor: pointer; outline: none;
   -webkit-appearance: none; -moz-appearance: none; appearance: none;
-  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
 }
-[dir="ltr"] .tool-select { padding: 0 10px 0 26px; background-position: left 9px center; }
+[dir="ltr"] .tool-select { padding: 7px 10px 7px 26px; background-position: left 9px center; }
 .tool-select:hover { border-color: rgba(197,160,89,.4); }
 .tool-select:focus { border-color: rgba(197,160,89,.6); }
-/* لیست بازشو باید پس‌زمینهٔ تیره و متن روشن داشته باشد (وگرنه در بعضی مرورگرها سفید روی سفید می‌شود) */
-.tool-select option { background: #0a0f24; color: #fff; }
+/* لیست بازشو باید پس‌زمینهٔ تیره و متن روشن داشته باشد */
+.tool-select option { background: #0a0f24; color: #fff; padding: 6px; }
 .tiptap-wrap :deep(.tiptap-content mark) { background: rgba(197,160,89,.28); color: inherit; padding: 1px 3px; border-radius: 4px; }
 
 .tiptap-wrap { border: 1px solid rgba(255,255,255,.08); border-top: none; border-radius: 0 0 10px 10px; background: rgba(255,255,255,.02); }
