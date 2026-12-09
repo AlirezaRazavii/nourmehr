@@ -102,8 +102,10 @@ const pageShell = (lang, head, body) => `<!DOCTYPE html>
 // نگاه‌به‌زبان: slug.fa / slug.en / legacySlugs (برای ۳۰۱)
 const findArticle = async (slug, lang) => {
   const article = await Article.findOne({
-    $or: [{ [`slug.${lang}`]: slug }, { legacySlugs: slug }],
-    ...publishedFilter()
+    $and: [
+      { $or: [{ [`slug.${lang}`]: slug }, { legacySlugs: slug }] },
+      publishedFilter()
+    ]
   }).populate('category', 'name slug').lean();
   return article;
 };
