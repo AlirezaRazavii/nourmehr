@@ -1033,6 +1033,26 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
   color: #fff; font: inherit; font-size: .9rem; outline: none;
 }
 .form-group input:focus, .form-group textarea:focus { border-color: rgba(197,160,89,.5); }
+
+/* ⭐ فیلدهای کشویی — «font: inherit» خط‌ارتفاع ۱٫۸ را از body می‌آورد و
+   متنِ فارسی از پایین بریده می‌شود. ارتفاع با padding ساخته می‌شود، نه line-height.
+   پنل ادمین همیشه RTL است، پس فلش در سمت چپ (انتهای خط) قرار می‌گیرد. */
+.form-group select {
+  height: auto; min-height: 42px;
+  line-height: normal;
+  padding: 10px 14px 10px 38px;
+  font-family: inherit; font-size: .9rem;
+  background-color: rgba(255,255,255,.04);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c5a059' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  background-size: 11px 8px;
+  cursor: pointer;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.form-group select:focus { border-color: rgba(197,160,89,.5); }
+.form-group select option { background: #0a0f24; color: #fff; padding: 6px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
 .counter { float: left; font-size: .7rem; opacity: .6; }
