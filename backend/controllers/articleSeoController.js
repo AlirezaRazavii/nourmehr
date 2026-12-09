@@ -12,6 +12,7 @@
  */
 const Article = require('../models/Article');
 const BlogCategory = require('../models/BlogCategory');
+const { sanitizeArticleHtml } = require('../utils/sanitizeArticleHtml');
 
 const SITE_URL = (process.env.SITE_URL || 'https://nourmehr.ir').replace(/\/+$/, '');
 
@@ -215,7 +216,7 @@ const renderArticleDetail = (article, lang, originalUrl) => {
     <time datetime="${new Date(date).toISOString()}">${escapeHtml(faDate(date))}</time>
     ${article.readingTime ? `<span> — ${article.readingTime} ${lang === 'fa' ? 'دقیقه مطالعه' : 'min read'}</span>` : ''}
     ${article.authorName ? `<address>${escapeHtml(article.authorName)}</address>` : ''}
-    <div>${article.content?.[lang]?.html || ''}</div>
+    <div>${sanitizeArticleHtml(article.content?.[lang]?.html || '')}</div>
     ${faqBody ? `<h2>${lang === 'fa' ? 'پرسش‌های متداول' : 'FAQ'}</h2>${faqBody}` : ''}
     ${tags ? `<ul>${tags}</ul>` : ''}
   </article>

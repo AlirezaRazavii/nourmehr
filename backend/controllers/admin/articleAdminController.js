@@ -16,6 +16,7 @@ const Product = require('../../models/Product');
 const Category = require('../../models/Category');
 const { delByPrefix } = require('../../utils/cache');
 const { processArticleImage } = require('../../utils/imagePipeline');
+const { sanitizeArticleHtml, scrubTiptap } = require('../../utils/sanitizeArticleHtml');
 
 const slugify = (text) =>
   String(text || '').toLowerCase()
@@ -53,8 +54,8 @@ const normalizeContent = (content) => {
   for (const lang of ['fa', 'en']) {
     const c = content?.[lang] || {};
     out[lang] = {
-      tiptap: c.tiptap ?? null,
-      html: String(c.html || '').trim()
+      tiptap: c.tiptap ? scrubTiptap(c.tiptap) : null,
+      html: sanitizeArticleHtml(String(c.html || '').trim())
     };
   }
   return out;
@@ -418,7 +419,7 @@ exports.restoreRevision = async (req, res) => {
 
     article.title = { fa: rev.title?.fa || '', en: rev.title?.en || '' };
     article.excerpt = { fa: rev.excerpt?.fa || '', en: rev.excerpt?.en || '' };
-    article.content = JSON.parse(JSON.stringify(rev.content));
+    article.content = normalizeContent(JSON.parse(JSON.stringify(rev.content)));
 
     await article.save();
     invalidateArticleCache();
