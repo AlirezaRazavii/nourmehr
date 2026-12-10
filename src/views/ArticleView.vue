@@ -215,6 +215,7 @@ import { useHead } from '@unhead/vue'
 import { getArticleBySlug, getRelatedArticles, getAdjacentArticles } from '../services/articleApi'
 import { getImageUrl } from '../utils/imageUrl'
 import { useTOC, useReadingProgress } from '../composables/useMedia'
+import { useEmbedCards } from '../composables/useEmbedCards'
 import { useTheme } from '../composables/useTheme'
 import '../styles/media.css'
 
@@ -240,6 +241,10 @@ const copied = ref(false)
 
 const contentEl = ref(null)
 const { items: tocItems, activeId, injectIds } = useTOC(contentEl)
+// ⭐ کارت محصول/دسته‌بندی — getter می‌دهیم تا ترتیب تعریف متغیرها مهم نباشد
+useEmbedCards(contentEl, () => article.value)
+
+useEmbedCards(contentEl, () => article.value)
 const { progress } = useReadingProgress()
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
