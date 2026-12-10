@@ -98,9 +98,9 @@
               <button type="button" class="tool" :disabled="!editor.isActive('link')" @click="editor.chain().focus().extendMarkRange('link').unsetLink().run()" title="حذف لینک">🔗✕</button>
               <button type="button" class="tool" @click="triggerImageUpload" title="تصویر (WebP خودکار)">🖼</button>
               <input ref="imgInput" type="file" accept="image/*" style="display:none" @change="uploadImage" />
+              <button type="button" class="tool" @click="openEmbedPicker" title="درج کارت محصول">🛍</button>
               <span class="tool-sep"></span>
               <button type="button" class="tool" @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()" title="درج جدول">▦</button>
-              <!-- دکمه‌های جدول فقط وقتی نشانگر داخل جدول است دیده می‌شوند -->
               <template v-if="editor.isActive('table')">
                 <button type="button" class="tool" @click="editor.chain().focus().addRowAfter().run()" title="افزودن ردیف پایین">＋↕</button>
                 <button type="button" class="tool" @click="editor.chain().focus().addColumnAfter().run()" title="افزودن ستون">＋↔</button>
@@ -413,6 +413,25 @@
         <p class="url-hint">اگر متنی را انتخاب کرده باشید، لینک روی همان متن می‌نشیند.</p>
       </div>
     </div>
+    <!-- ⭐ مودال انتخاب محصول برای درج کارت -->
+    <div v-if="showEmbedPicker" class="modal-backdrop" @click.self="showEmbedPicker = false">
+      <div class="modal url-modal">
+        <div class="modal-head">
+          <b>🛍 درج کارت محصول</b>
+          <button class="btn small" @click="showEmbedPicker = false">بستن ✕</button>
+        </div>
+        <div class="form-group">
+          <input v-model="embedQuery" type="text" placeholder="نام محصول را جستجو کنید…" @input="searchEmbed" />
+        </div>
+        <div class="link-results">
+          <button v-for="item in embedResults" :key="item.id" type="button" class="link-item" @click="insertEmbed(item)">
+            <span class="type-chip product">محصول</span>
+            {{ item.title }}
+          </button>
+        </div>
+        <p class="url-hint">کارت وسط متن درج می‌شود. در صفحهٔ مقاله با عکس و قیمت نمایش داده خواهد شد.</p>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -440,6 +459,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { TextStyleKit } from '@tiptap/extension-text-style'
 import TextAlign from '@tiptap/extension-text-align'
 import Highlight from '@tiptap/extension-highlight'
+import EmbedCard from '../../components/editor/EmbedCard'
 import { TableKit } from '@tiptap/extension-table'
 import {
   adminGetArticle, adminCreateArticle, adminUpdateArticle,
@@ -540,6 +560,7 @@ const editor = useEditor({
     // ⭐ جدول — resizable:false تا عرض ستون‌ها ثابتِ پیکسلی ذخیره نشود
     //    و جدول در موبایل روان (fluid) بماند. renderWrapper برای اسکرول افقی.
     TableKit.configure({ table: { resizable: false, renderWrapper: true } }),
+    EmbedCard,
     Placeholder.configure({ placeholder: 'نوشتن را شروع کنید…' })
   ],
   editorProps: {
@@ -823,6 +844,44 @@ const applySize = (value) => {
   else editor.value.chain().focus().setFontSize(value).run()
 }
 
+const showEmbedPicker = ref(false)
+const embedQuery = ref('')
+const embedResults = ref([])
+let embedTimer = null
+
+const openEmbedPicker = () => {
+  embedQuery.value = ''
+  embedResults.value = []
+  showEmbedPicker.value = true
+}
+
+const searchEmbed = () => {
+  clearTimeout(embedTimer)
+  embedTimer = setTimeout(async () => {
+    const q = embedQuery.value.trim()
+    if (q.length < 2) { embedResults.value = []; return }
+    try {
+      const res = await adminLinkSearch(q)
+      if (res.success) embedResults.value = (res.data || []).filter((i) => i.type === 'product')
+    } catch (e) { embedResults.value = [] }
+  }, 300)
+}
+
+const insertEmbed = (item) => {
+  const slug = item && item.slug
+  if (!slug || !editor.value) return
+  const lang = activeLang.value
+  editor.value.chain().focus().insertContent({
+    type: 'embedCard',
+    attrs: {
+      kind: 'product',
+      href: `/${lang}/product/${encodeURIComponent(slug)}`,
+      label: item.title || ''
+    }
+  }).run()
+  showEmbedPicker.value = false
+}
+
 /* ------------------------------ لینک‌های دستی (فاز ۳) ------------------------------ */
 const searchTarget = () => {
   clearTimeout(targetTimer)
@@ -1082,6 +1141,15 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 .tool:hover { background: rgba(255,255,255,.08); }
 .tool.active { background: rgba(197,160,89,.2); color: #facc6b; }
 .tool-sep { width: 1px; background: rgba(255,255,255,.12); margin: 2px 4px; }
+/* ⭐ نمای کارت داخل ادیتور */
+.tiptap-wrap :deep(.nm-embed-view) {
+  display: flex; flex-direction: column; gap: 4px;
+  margin: 14px 0; padding: 14px 16px; border-radius: 12px;
+  background: rgba(197,160,89,.08); border: 1px dashed rgba(197,160,89,.45);
+}
+.tiptap-wrap :deep(.nm-embed-badge) { font-size: .74rem; color: #facc6b; }
+.tiptap-wrap :deep(.nm-embed-view b) { font-size: .95rem; }
+.tiptap-wrap :deep(.nm-embed-view small) { font-size: .72rem; opacity: .55; direction: ltr; }
 /* ⭐ سلکت‌های نوار ابزار — عرض ثابت + فلش سفارشی تا متن کامل دیده شود */
 /* ⭐ سلکت‌های نوار ابزار — ارتفاع با padding ساخته می‌شود (نه line-height)
    تا گلیف‌های فارسی که دنباله دارند از پایین بریده نشوند */
