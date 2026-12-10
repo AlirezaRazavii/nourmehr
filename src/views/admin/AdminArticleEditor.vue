@@ -99,6 +99,18 @@
               <button type="button" class="tool" @click="triggerImageUpload" title="تصویر (WebP خودکار)">🖼</button>
               <input ref="imgInput" type="file" accept="image/*" style="display:none" @change="uploadImage" />
               <span class="tool-sep"></span>
+              <button type="button" class="tool" @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()" title="درج جدول">▦</button>
+              <!-- دکمه‌های جدول فقط وقتی نشانگر داخل جدول است دیده می‌شوند -->
+              <template v-if="editor.isActive('table')">
+                <button type="button" class="tool" @click="editor.chain().focus().addRowAfter().run()" title="افزودن ردیف پایین">＋↕</button>
+                <button type="button" class="tool" @click="editor.chain().focus().addColumnAfter().run()" title="افزودن ستون">＋↔</button>
+                <button type="button" class="tool" @click="editor.chain().focus().deleteRow().run()" title="حذف ردیف">－↕</button>
+                <button type="button" class="tool" @click="editor.chain().focus().deleteColumn().run()" title="حذف ستون">－↔</button>
+                <button type="button" class="tool" @click="editor.chain().focus().mergeOrSplit().run()" title="ادغام / تفکیک سلول">⧉</button>
+                <button type="button" class="tool" :class="{ active: editor.isActive('tableHeader') }" @click="editor.chain().focus().toggleHeaderRow().run()" title="ردیف عنوان">▤</button>
+                <button type="button" class="tool" @click="editor.chain().focus().deleteTable().run()" title="حذف کل جدول">✕▦</button>
+              </template>
+              <span class="tool-sep"></span>
               <button type="button" class="tool" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()" title="واگرد (Ctrl+Z)">↶</button>
               <button type="button" class="tool" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()" title="ازنو (Ctrl+Shift+Z)">↷</button>
             </div>
@@ -428,6 +440,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { TextStyleKit } from '@tiptap/extension-text-style'
 import TextAlign from '@tiptap/extension-text-align'
 import Highlight from '@tiptap/extension-highlight'
+import { TableKit } from '@tiptap/extension-table'
 import {
   adminGetArticle, adminCreateArticle, adminUpdateArticle,
   adminUploadArticleImage, adminLinkSearch, adminRestoreRevision, adminBotPreview,
@@ -524,6 +537,9 @@ const editor = useEditor({
     // ⭐ چینش — types پیش‌فرض خالی است، باید صریح داده شود
     TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
     Highlight.configure({ multicolor: false }),
+    // ⭐ جدول — resizable:false تا عرض ستون‌ها ثابتِ پیکسلی ذخیره نشود
+    //    و جدول در موبایل روان (fluid) بماند. renderWrapper برای اسکرول افقی.
+    TableKit.configure({ table: { resizable: false, renderWrapper: true } }),
     Placeholder.configure({ placeholder: 'نوشتن را شروع کنید…' })
   ],
   editorProps: {
@@ -1034,9 +1050,7 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 }
 .form-group input:focus, .form-group textarea:focus { border-color: rgba(197,160,89,.5); }
 
-/* ⭐ فیلدهای کشویی — «font: inherit» خط‌ارتفاع ۱٫۸ را از body می‌آورد و
-   متنِ فارسی از پایین بریده می‌شود. ارتفاع با padding ساخته می‌شود، نه line-height.
-   پنل ادمین همیشه RTL است، پس فلش در سمت چپ (انتهای خط) قرار می‌گیرد. */
+
 .form-group select {
   height: auto; min-height: 42px;
   line-height: normal;
@@ -1103,6 +1117,19 @@ watch(form, () => { if (loaded.value) touchAutosave() }, { deep: true })
 .tiptap-wrap :deep(.tiptap-content h2) { font-size: 1.35rem; margin: 1em 0 .5em; }
 .tiptap-wrap :deep(.tiptap-content h3) { font-size: 1.1rem; margin: .9em 0 .4em; }
 .tiptap-wrap :deep(.tiptap-content blockquote) { border-inline-start: 3px solid #c5a059; padding-inline-start: 14px; opacity: .85; }
+
+/* ⭐ جدول داخل ادیتور */
+.tiptap-wrap :deep(.tiptap-content .tableWrapper) { overflow-x: auto; margin: 1em 0; }
+.tiptap-wrap :deep(.tiptap-content table) { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: .88rem; }
+.tiptap-wrap :deep(.tiptap-content th),
+.tiptap-wrap :deep(.tiptap-content td) { border: 1px solid rgba(255,255,255,.14); padding: 8px 10px; text-align: start; vertical-align: top; position: relative; min-width: 60px; }
+.tiptap-wrap :deep(.tiptap-content th) { background: rgba(197,160,89,.12); color: #facc6b; font-weight: 700; }
+.tiptap-wrap :deep(.tiptap-content th p),
+.tiptap-wrap :deep(.tiptap-content td p) { margin: 0; }
+.tiptap-wrap :deep(.tiptap-content .selectedCell)::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(197,160,89,.16);
+}
 
 .google-preview { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; color: #1a0dab; }
 .gp-url { font-size: .72rem; color: #0f9d58; direction: ltr; text-align: left; }

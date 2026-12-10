@@ -302,8 +302,8 @@ const safeContent = computed(() => {
   const raw = article.value?.content || ''
   if (!raw) return ''
   const clean = DOMPurify.sanitize(raw, {
-    ALLOWED_TAGS: ['p','br','hr','strong','b','em','i','u','s','mark','small','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code','a','img','figure','figcaption','table','thead','tbody','tr','th','td','span','div'],
-    ALLOWED_ATTR: ['href','src','srcset','alt','title','class','dir','width','height','loading','sizes','target','rel','style'],
+    ALLOWED_TAGS: ['p','br','hr','strong','b','em','i','u','s','mark','small','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code','a','img','figure','figcaption','table','thead','tbody','tfoot','tr','th','td','colgroup','col','span','div'],
+    ALLOWED_ATTR: ['href','src','srcset','alt','title','class','dir','width','height','loading','sizes','target','rel','style','colspan','rowspan'],
     ALLOW_DATA_ATTR: false,
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|\/|#)/i
   })

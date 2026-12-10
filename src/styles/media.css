@@ -611,7 +611,12 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-prose a:hover { color: var(--nm-gold-light); }
 .nm-prose table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95rem; }
 .nm-prose th, .nm-prose td { border: 1px solid var(--nm-line); padding: 10px 14px; text-align: start; }
-.nm-prose th { background: var(--nm-bg-soft); }
+.nm-prose th { background: var(--nm-bg-soft); color: var(--nm-gold-light); font-weight: 700; }
+/* ⭐ جدول‌های مقاله: در موبایل داخل همین کادر اسکرول افقی می‌شوند، نه کل صفحه */
+.nm-prose .tableWrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5em 0; }
+.nm-prose .tableWrapper table { margin: 0; min-width: 420px; }
+.nm-prose td p, .nm-prose th p { margin: 0; }
+.nm-prose td p + p, .nm-prose th p + p { margin-top: .6em; }
 .nm-prose pre {
   direction: ltr; text-align: left;
   background: var(--nm-bg-soft); padding: 16px 18px;
