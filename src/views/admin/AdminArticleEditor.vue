@@ -99,6 +99,7 @@
               <button type="button" class="tool" @click="triggerImageUpload" title="تصویر (WebP خودکار)">🖼</button>
               <input ref="imgInput" type="file" accept="image/*" style="display:none" @change="uploadImage" />
               <button type="button" class="tool" @click="openEmbedPicker" title="درج کارت محصول">🛍</button>
+              <button type="button" class="tool" @click="openCategoryPicker" title="درج کارت دسته‌بندی">🗂</button>
               <span class="tool-sep"></span>
               <button type="button" class="tool" @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()" title="درج جدول">▦</button>
               <template v-if="editor.isActive('table')">
@@ -430,6 +431,26 @@
           </button>
         </div>
         <p class="url-hint">کارت وسط متن درج می‌شود. در صفحهٔ مقاله با عکس و قیمت نمایش داده خواهد شد.</p>
+      </div>
+    </div>
+    <!-- ⭐ مودال انتخاب دسته‌بندی برای درج کارت -->
+    <div v-if="showCategoryPicker" class="modal-backdrop" @click.self="showCategoryPicker = false">
+      <div class="modal url-modal">
+        <div class="modal-head">
+          <b>🗂 درج کارت دسته‌بندی</b>
+          <button class="btn small" @click="showCategoryPicker = false">بستن ✕</button>
+        </div>
+        <div class="form-group">
+          <input v-model="categoryQuery" type="text" placeholder="جستجوی دسته‌بندی…" />
+        </div>
+        <div class="link-results">
+          <button v-for="c in embedCategoryList" :key="c._id || c.slug" type="button" class="link-item" @click="insertCategoryEmbed(c)">
+            <span class="type-chip">دسته</span>
+            {{ catLabel(c) }}
+          </button>
+        </div>
+        <p v-if="!embedCategoryList.length" class="url-hint">دسته‌ای یافت نشد.</p>
+        <p class="url-hint">کارت به صفحهٔ محصولاتِ همان دسته لینک می‌شود.</p>
       </div>
     </div>
   </div>
@@ -880,6 +901,44 @@ const insertEmbed = (item) => {
     }
   }).run()
   showEmbedPicker.value = false
+}
+
+/* --------------------- ⭐ کارت دسته‌بندی داخل مقاله --------------------- */
+const showCategoryPicker = ref(false)
+const categoryQuery = ref('')
+
+const catLabel = (c) => {
+  const n = c && c.name
+  if (!n) return ''
+  return typeof n === 'string' ? n : (n.fa || n.en || '')
+}
+
+// از همان لیست دسته‌های پنل استفاده می‌شود — بدون درخواست جدید
+const embedCategoryList = computed(() => {
+  const q = categoryQuery.value.trim().toLowerCase()
+  const list = (categories.value || []).filter((c) => c && c.slug)
+  if (!q) return list
+  return list.filter((c) => catLabel(c).toLowerCase().includes(q) || String(c.slug).toLowerCase().includes(q))
+})
+
+const openCategoryPicker = () => {
+  categoryQuery.value = ''
+  showCategoryPicker.value = true
+}
+
+const insertCategoryEmbed = (c) => {
+  const slug = c && c.slug
+  if (!slug || !editor.value) return
+  const lang = activeLang.value
+  editor.value.chain().focus().insertContent({
+    type: 'embedCard',
+    attrs: {
+      kind: 'category',
+      href: `/${lang}/products?category=${encodeURIComponent(slug)}`,
+      label: catLabel(c) || slug
+    }
+  }).run()
+  showCategoryPicker.value = false
 }
 
 /* ------------------------------ لینک‌های دستی (فاز ۳) ------------------------------ */
