@@ -449,7 +449,8 @@
             {{ catLabel(c) }}
           </button>
         </div>
-        <p v-if="!embedCategoryList.length" class="url-hint">دسته‌ای یافت نشد.</p>
+        <p v-if="embedCategoriesLoading" class="url-hint">در حال بارگذاری دسته‌بندی‌ها…</p>
+        <p v-else-if="!embedCategoryList.length" class="url-hint">دسته‌ای یافت نشد.</p>
         <p class="url-hint">کارت به صفحهٔ محصولاتِ همان دسته لینک می‌شود.</p>
       </div>
     </div>
@@ -481,6 +482,7 @@ import { TextStyleKit } from '@tiptap/extension-text-style'
 import TextAlign from '@tiptap/extension-text-align'
 import Highlight from '@tiptap/extension-highlight'
 import EmbedCard from '../../components/editor/EmbedCard'
+import { getPublicCategories } from '../../services/categoryApi'
 import { TableKit } from '@tiptap/extension-table'
 import {
   adminGetArticle, adminCreateArticle, adminUpdateArticle,
@@ -906,6 +908,9 @@ const insertEmbed = (item) => {
 /* --------------------- ⭐ کارت دسته‌بندی داخل مقاله --------------------- */
 const showCategoryPicker = ref(false)
 const categoryQuery = ref('')
+// ⭐ دسته‌بندی «محصولات» — جدا از categories که دسته‌بندی مقالات است
+const embedCategories = ref([])
+const embedCategoriesLoading = ref(false)
 
 const catLabel = (c) => {
   const n = c && c.name
@@ -913,17 +918,27 @@ const catLabel = (c) => {
   return typeof n === 'string' ? n : (n.fa || n.en || '')
 }
 
-// از همان لیست دسته‌های پنل استفاده می‌شود — بدون درخواست جدید
+// ⭐ دسته‌های «محصولات» از /api/categories می‌آید (همان منبع صفحهٔ اصلی)
+//    categories در این فایل، دسته‌بندی مقالات است — برای کارت محصول به کار نمی‌آید
 const embedCategoryList = computed(() => {
   const q = categoryQuery.value.trim().toLowerCase()
-  const list = (categories.value || []).filter((c) => c && c.slug)
+  const list = (embedCategories.value || []).filter((c) => c && c.slug)
   if (!q) return list
   return list.filter((c) => catLabel(c).toLowerCase().includes(q) || String(c.slug).toLowerCase().includes(q))
 })
 
-const openCategoryPicker = () => {
+const openCategoryPicker = async () => {
   categoryQuery.value = ''
   showCategoryPicker.value = true
+  if (embedCategories.value.length) return
+  embedCategoriesLoading.value = true
+  try {
+    embedCategories.value = (await getPublicCategories()) || []
+  } catch (e) {
+    embedCategories.value = []
+  } finally {
+    embedCategoriesLoading.value = false
+  }
 }
 
 const insertCategoryEmbed = (c) => {
