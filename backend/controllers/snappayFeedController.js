@@ -19,6 +19,12 @@ const DELIVERY_DAYS = Number(process.env.SNAPPAY_FEED_DELIVERY_DAYS) || 0;
 // ارسال پس‌کرایه است (cartController: shippingCost = 0)
 const SHIPPING_COST = Number(process.env.SNAPPAY_FEED_SHIPPING_COST) || 0;
 
+/* ⭐ واحد پول خوراک — «سند رسمی» می‌گوید ریال، صفحهٔ آکادمی می‌گوید تومان.
+   پیش‌فرض ریال (سند رسمی مرجع است). اگر پشتیبانی گفت تومان، فقط env را عوض کن:
+   SNAPPAY_FEED_CURRENCY=TOMAN                                              */
+const FEED_CURRENCY = String(process.env.SNAPPAY_FEED_CURRENCY || 'IRR').trim().toUpperCase();
+const MONEY_MULT = FEED_CURRENCY === 'TOMAN' ? 1 : 10;
+
 const pick = (value, lang = 'fa') => {
   if (value == null) return '';
   if (typeof value === 'string') return value;
@@ -121,12 +127,12 @@ const formatProduct = (product, parentMap) => {
     link: `${SITE_URL}/fa/product/${product.slug || product._id}`,
     image_link: imageLinks,
     availability: inStock ? 'in stock' : 'out of stock',
-    regular_price: regularPrice,
-    sale_price: salePrice,
+    regular_price: regularPrice * MONEY_MULT,
+    sale_price: salePrice * MONEY_MULT,
     category: catPath,
     brand: BRAND,
     description,
-    cost_shipping: SHIPPING_COST,
+    shipping_cost: SHIPPING_COST * MONEY_MULT,
     date_added: product.createdAt,
     date_updated: product.updatedAt,
   };
@@ -142,7 +148,7 @@ const formatProduct = (product, parentMap) => {
 
 const envelope = (extra) => ({
   feed_version: 'snappay_search_v1',
-  currency: 'TOMAN',
+  currency: FEED_CURRENCY,
   generated_at: new Date().toISOString(),
   ...extra,
 });
