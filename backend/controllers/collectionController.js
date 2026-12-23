@@ -7,6 +7,10 @@ const { getPriceInfo, withCampaignView } = require('../utils/pricing');
 // ⭐ هم‌فیلتر با صفحهٔ محصولات: ناموجود هم دیده شود، فقط غیرفعال پنهان بماند
 const PUBLIC_PRODUCT_STATUSES = ['active', 'out_of_stock'];
 
+/* سقف ایمنی برای مرتب‌سازی قیمت در حافظه (کاتالوگ فعلی بسیار کوچک‌تر است).
+   فقط دو حالت price_asc/price_desc از این مسیر می‌روند؛ بقیه در دیتابیس سورت می‌شوند. */
+const PRICE_SORT_MAX = 2000;
+
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // قیمت سایز-آگاه: ارزان‌ترین سایزِ تخفیف‌خورده (مطابق کارت محصولات و سبد)
@@ -158,20 +162,50 @@ const getCollectionBySlugOrId = async (req, res) => {
       ];
     }
 
-    const products = await Product.find(filter)
-      .populate('category')
-      .sort(sortOption)
-      .skip(skip)
-      .limit(limitNum)
-      .lean(); // ← بدون این، ...p فیلدهای محصول را کپی نمی‌کرد و محصولات خالی برمی‌گشتند
+    /* ⭐ مرتب‌سازی قیمت باید روی «قیمت نهایی» باشد، نه قیمت خام کاتالوگ.
+       تخفیف سایز/کمپین «موقع خواندن» اعمال می‌شود، پس دیتابیس نمی‌تواند درست
+       سورت کند؛ در این دو حالت همهٔ اقلام گرفته، قیمت‌گذاری و در حافظه
+       مرتب و صفحه‌بندی می‌شوند. بقیهٔ حالت‌ها مثل قبل در دیتابیس سورت می‌شوند. */
+    const byPrice = sort === 'price_asc' || sort === 'price_desc';
 
-    const total = await Product.countDocuments(filter);
+    let items;
+    let total;
+
+    if (byPrice) {
+      const all = await Product.find(filter)
+        .populate('category')
+        .sort({ price: sort === 'price_asc' ? 1 : -1, _id: 1 })
+        .limit(PRICE_SORT_MAX)
+        .lean();
+
+      const priced = all.map(formatProduct);
+      const dir = sort === 'price_asc' ? 1 : -1;
+      priced.sort((a, b) => {
+        const av = Number(a.finalPrice) || 0;
+        const bv = Number(b.finalPrice) || 0;
+        if (av !== bv) return (av - bv) * dir;
+        return String(a._id).localeCompare(String(b._id));
+      });
+
+      total = priced.length;
+      items = priced.slice(skip, skip + limitNum);
+    } else {
+      const docs = await Product.find(filter)
+        .populate('category')
+        .sort(sortOption)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(); // ← بدون این، ...p فیلدهای محصول را کپی نمی‌کرد و محصولات خالی برمی‌گشتند
+
+      items = docs.map(formatProduct);
+      total = await Product.countDocuments(filter);
+    }
 
     res.json({
       success: true,
       data: {
         collection: withCampaignInfo(collection, campaignMap),
-        products: products.map(formatProduct),
+        products: items,
         total,
         page: pageNum,
         limit: limitNum,
