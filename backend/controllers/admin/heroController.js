@@ -6,6 +6,7 @@ const { GridFSBucket } = require('mongoose').mongo
 const Hero = require('../../models/Hero')
 const { deleteHeroImageFile } = require('../heroImageController')
 const { invalidateHeroCache } = require('../../utils/cache')
+const Campaign = require('../../models/Campaign')
 
 /* ─────────── helpers ─────────── */
 
@@ -39,6 +40,16 @@ const bilingual = (v) => ({
 
 const isHexColor = (c) => typeof c === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c)
 
+/* ⭐ اتصال اسلاید به کمپین — رشتهٔ خالی یا شناسهٔ نامعتبر → null.
+   وجود کمپین هم بررسی می‌شود؛ وگرنه اسلاید به کمپینِ ناموجود وصل می‌شد
+   و برای همیشه از هیرو پنهان می‌ماند. */
+const resolveCampaignId = async (raw) => {
+  const id = raw && typeof raw === 'object' ? raw._id : raw
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null
+  const exists = await Campaign.exists({ _id: id })
+  return exists ? String(id) : null
+}
+
 /* ─────────── read ─────────── */
 
 // GET /api/admin/hero
@@ -50,6 +61,36 @@ exports.getHero = async (req, res) => {
   } catch (err) {
     console.error('admin getHero error:', err)
     res.status(500).json({ message: 'خطا در دریافت هیرو' })
+  }
+}
+
+/* ⭐ لیست سبک کمپین‌ها برای سلکتور اسلاید — با دسترسی HERO.
+   لیست کامل /admin/campaigns دسترسی COLLECTIONS می‌خواهد و ادمینِ هیرو
+   ممکن است آن را نداشته باشد؛ این مسیر فقط فیلدهای لازم را می‌دهد. */
+exports.listCampaignsForHero = async (req, res) => {
+  try {
+    const docs = await Campaign.find({ status: { $ne: 'archived' } })
+      .select('name slug status startsAt endsAt createdAt')
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .lean()
+
+    const now = new Date()
+    const data = docs.map((d) => ({
+      _id: d._id,
+      name: d.name,
+      slug: d.slug,
+      startsAt: d.startsAt,
+      endsAt: d.endsAt,
+      // وضعیت مؤثر بر اساس زمان — همان مرجع cron و صفحهٔ عمومی
+      status: Campaign.computeStatus(d, now),
+    }))
+
+    res.set('Cache-Control', 'no-store')
+    res.json({ success: true, data })
+  } catch (err) {
+    console.error('listCampaignsForHero error:', err)
+    res.status(500).json({ message: 'خطا در دریافت لیست کمپین‌ها' })
   }
 }
 
@@ -128,6 +169,8 @@ exports.addSlide = async (req, res) => {
       bgImage: b.bgImage || '',
       themeColor: isHexColor(b.themeColor) ? b.themeColor : '#c5a059',
       bgBrightness: clamp01(b.bgBrightness, 0.35),
+      campaign: await resolveCampaignId(b.campaign),
+      hideWhenCampaignEnds: b.hideWhenCampaignEnds !== false,
       order: maxOrder + 1,
       isActive: b.isActive !== false,
     })
@@ -174,6 +217,8 @@ exports.updateSlide = async (req, res) => {
     if (b.bgBrightness !== undefined) slide.bgBrightness = clamp01(b.bgBrightness, slide.bgBrightness)
     if (b.isActive !== undefined) slide.isActive = !!b.isActive
     if (b.order !== undefined && Number.isFinite(Number(b.order))) slide.order = Number(b.order)
+    if (b.campaign !== undefined) slide.campaign = await resolveCampaignId(b.campaign)
+    if (b.hideWhenCampaignEnds !== undefined) slide.hideWhenCampaignEnds = b.hideWhenCampaignEnds !== false
 
     await saveAndInvalidate(hero)
 

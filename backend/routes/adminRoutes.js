@@ -259,6 +259,7 @@ router.put('/settings', hasPermission(PERMISSIONS.SETTINGS), updateSettings);
 
 /* ----------------------------- هیرو (اسلایدر) ------------------------------- */
 router.get('/hero', hasPermission(PERMISSIONS.HERO), heroCtrl.getHero);
+router.get('/hero/campaigns', hasPermission(PERMISSIONS.HERO), heroCtrl.listCampaignsForHero);
 router.put('/hero/settings', hasPermission(PERMISSIONS.HERO), heroCtrl.updateSettings);
 router.post(
   '/hero/upload',
