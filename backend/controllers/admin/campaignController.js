@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const Campaign = require('../../models/Campaign');
 const Product = require('../../models/Product');
-const { delByPrefix, invalidateProductCache, invalidateSeoCache } = require('../../utils/cache');
+const Collection = require('../../models/Collection');
+const Hero = require('../../models/Hero');
+const { delByPrefix, invalidateProductCache, invalidateSeoCache, invalidateHeroCache } = require('../../utils/cache');
 const { refreshCampaignRegistry } = require('../../utils/campaignRegistry');
 
 const MAX_TARGETS = 500;
@@ -20,6 +22,10 @@ const invalidateCampaignCaches = () => {
   //  تغییر ادمین فوراً در قیمت‌ها دیده شود (بدون انتظار برای cron)
   refreshCampaignRegistry().catch(() => {});
   delByPrefix('public:campaigns');
+  // ⭐ کالکشن و اسلاید هیرو هم به کمپین وصل‌اند؛ کششان باید تازه شود
+  delByPrefix('public:home-collections');
+  delByPrefix('public:collection');
+  invalidateHeroCache();
   delByPrefix('torob:v3:'); //  فید ترب هم تازه شود
   invalidateProductCache();
   invalidateSeoCache();
@@ -223,15 +229,46 @@ const updateCampaign = async (req, res) => {
 };
 
 /* -------------------------------- DELETE --------------------------------- */
+/* ⭐ جداکردن ارجاع‌ها از کمپین — اگر این کار نشود، کالکشن/اسلایدی که به
+   کمپینِ حذف‌شده وصل بود «یتیم» می‌ماند: چون کمپین فعالی برایش پیدا نمی‌شود،
+   برای همیشه از سایت پنهان می‌شود و ادمین هیچ هشداری نمی‌گیرد. */
+const detachCampaignRefs = async (campaignId) => {
+  const [colRes, heroRes] = await Promise.all([
+    Collection.updateMany({ campaign: campaignId }, { $set: { campaign: null } }),
+    Hero.updateMany(
+      { 'slides.campaign': campaignId },
+      { $set: { 'slides.$[s].campaign': null } },
+      { arrayFilters: [{ 's.campaign': campaignId }] }
+    ),
+  ]);
+  const n = (r) => Number(r?.modifiedCount ?? r?.nModified ?? 0);
+  return { collections: n(colRes), heroSlides: n(heroRes) };
+};
+
 const deleteCampaign = async (req, res) => {
   try {
     if (!isValidId(req.params.id)) {
       return res.status(400).json({ success: false, message: 'شناسه کمپین نامعتبر است' });
     }
-    const doc = await Campaign.findByIdAndDelete(req.params.id);
+
+    const doc = await Campaign.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: 'کمپین یافت نشد' });
+
+    // اول جدا کردن، بعد حذف: اگر حذف خطا داد، ارجاع‌ها یتیم نشده‌اند و
+    // ادمین می‌تواند دوباره تلاش کند (حالت امن‌تر).
+    const detached = await detachCampaignRefs(doc._id);
+
+    await Campaign.findByIdAndDelete(doc._id);
     invalidateCampaignCaches();
-    res.json({ success: true, message: 'کمپین حذف شد' });
+
+    const parts = [];
+    if (detached.collections) parts.push(`${detached.collections} کالکشن`);
+    if (detached.heroSlides) parts.push(`${detached.heroSlides} اسلاید هیرو`);
+    const message = parts.length
+      ? `کمپین حذف شد؛ ${parts.join(' و ')} از آن جدا شدند و مستقل نمایش داده می‌شوند.`
+      : 'کمپین حذف شد';
+
+    res.json({ success: true, message, detached });
   } catch (error) {
     handleError(res, error);
   }
