@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getPublicHero } from '../services/heroApi'
+import CampaignCountdown from './CampaignCountdown.vue'
 
 const { locale } = useI18n()
 
@@ -228,6 +229,51 @@ const load = async () => {
     sync()
   }
 }
+/* ───────── ⭐ تایمر کمپین زمان‌دار ───────── */
+// با کلید موجود «نمایش تایمر» در پنل کنترل می‌شود (تنظیم جدیدی اضافه نشده)
+const showCampaignTimer = computed(() =>
+  settings.value.showTimer !== false &&
+  !!active.value.campaign &&
+  active.value.campaign.showCountdown !== false
+)
+
+const campaignTimerLabel = computed(() => {
+  const l = active.value.campaign?.countdownLabel
+  if (!l) return ''
+  return typeof l === 'string' ? l : (l[locale.value] || l.fa || l.en || '')
+})
+
+/* با پایان تایمر فقط «همان اسلاید» حذف می‌شود؛ بقیهٔ اسلایدها سر جایشان می‌مانند.
+   اگر همه حذف شدند، total صفر می‌شود و کل هیرو خودکار پنهان می‌شود. */
+const onCampaignFinished = (slideId) => {
+  const i = slides.value.findIndex((s) => String(s.id) === String(slideId))
+  if (i < 0) return
+
+  slides.value = slides.value.filter((s) => String(s.id) !== String(slideId))
+
+  if (!slides.value.length) {
+    stop()
+    writeCache({ enabled: false, slides: [], settings: settings.value, version: version.value })
+    return
+  }
+
+  // ایندکس را طوری تنظیم کن که کاربر پرش ناگهانی نبیند
+  // (اول جابه‌جایی، بعد مهار — وگرنه اگر اسلاید فعال آخری باشد به صفر می‌پرید)
+  if (i < index.value) index.value -= 1
+  if (index.value >= slides.value.length) index.value = 0
+
+  // کش همین تب هم اصلاح شود تا با رفرش، اسلاید منقضی برنگردد
+  writeCache({
+    enabled: true,
+    slides: slides.value,
+    settings: settings.value,
+    version: version.value,
+  })
+
+  preload(index.value + 1)
+  sync()
+}
+
 /* ───────── lifecycle ───────── */
 const onVisibility = () => { pageVisible.value = document.visibilityState === 'visible'; sync() }
 
@@ -310,6 +356,18 @@ watch(locale, () => { stop(); seen.clear(); load() })
             <span class="rule" aria-hidden="true"></span>
 
             <p v-if="active.description" class="desc">{{ active.description }}</p>
+
+            <!-- ⭐ شمارش معکوس کمپین — بین توضیح و دکمه -->
+            <div v-if="showCampaignTimer" class="hero__cmp">
+              <CampaignCountdown
+                :ends-at="active.campaign.endsAt"
+                :starts-at="active.campaign.startsAt"
+                :server-time="active.campaign.serverTime"
+                :label="campaignTimerLabel"
+                :color="active.campaign.themeColor || accent"
+                @finished="onCampaignFinished(active.id)"
+              />
+            </div>
 
             <a
               v-if="isExternal(active.buttonLink)"
@@ -445,6 +503,11 @@ watch(locale, () => { stop(); seen.clear(); load() })
 /* ── متن ── */
 .hero__text { min-width: 0; }
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+
+/* ⭐ تایمر کمپین داخل هیرو — عرض محدود به ستون متن، بدون سرریز */
+.hero__cmp { display: flex; width: 100%; min-width: 0; }
+.hero__cmp :deep(.cmp-countdown) { max-width: 100%; flex-wrap: wrap; row-gap: 6px; }
+.hero__cmp :deep(.cmp-label) { min-width: 0; }
 
 .eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
@@ -618,6 +681,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
   .hero__text { order: 2; }
   .hero__media { order: 1; min-height: 34vh; }
   .stack { align-items: center; }
+  .hero__cmp { justify-content: center; }
   .desc { max-width: 40ch; }
   .shot { max-height: 38vh; max-width: 78%; }
   .glow { filter: blur(36px); opacity: .55; }
@@ -629,6 +693,12 @@ watch(locale, () => { stop(); seen.clear(); load() })
   .cta { width: 100%; justify-content: center; }
   .hero__nav { gap: 10px; }
   .counter { display: none; }
+  .hero__cmp :deep(.cmp-countdown) { width: 100%; justify-content: center; padding: 7px 10px; gap: 6px; }
+  .hero__cmp :deep(.cmp-label) { flex-basis: 100%; text-align: center; font-size: .68rem; }
+  .hero__cmp :deep(.cmp-box) { min-width: 30px; padding: 2px 4px; }
+  .hero__cmp :deep(.cmp-box b) { font-size: .78rem; }
+  .hero__cmp :deep(.cmp-box i) { font-size: .54rem; }
+  .hero__cmp :deep(.cmp-sep) { font-size: .8rem; }
   .arrow { width: 34px; height: 34px; }
 }
 
