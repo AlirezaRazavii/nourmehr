@@ -1,8 +1,9 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import {
   getHeroAdmin, updateHeroSettings, addHeroSlide,
   updateHeroSlide, deleteHeroSlide, reorderHeroSlides, uploadHeroImage,
+  getHeroCampaigns,
 } from '../../services/heroApi'
 
 const loading = ref(true)
@@ -28,9 +29,43 @@ const emptySlide = () => ({
   buttonLink: '/products',
   productImage: '', bgImage: '',
   themeColor: '#0db9e9', bgBrightness: 0.35, isActive: true,
+  campaign: null, hideWhenCampaignEnds: true,
 })
 
 const showToast = (msg) => { toast.value = msg; setTimeout(() => (toast.value = ''), 2500) }
+
+/* --------------------- ⭐ کمپین زمان‌دار --------------------- */
+const campaigns = ref([])
+
+const loadCampaigns = async () => {
+  try {
+    const res = await getHeroCampaigns()
+    const data = res.data ?? res
+    campaigns.value = Array.isArray(data?.data) ? data.data : (Array.isArray(data) ? data : [])
+  } catch (e) {
+    campaigns.value = []
+  }
+}
+
+const campaignLabel = (c) => (c?.name?.fa || c?.name?.en || c?.slug || 'کمپین')
+const campaignName = (id) => {
+  const c = campaigns.value.find((x) => String(x._id) === String(id))
+  return c ? campaignLabel(c) : 'کمپین'
+}
+const statusText = {
+  active: 'فعال', scheduled: 'زمان‌بندی‌شده', draft: 'پیش‌نویس',
+  expired: 'منقضی', archived: 'آرشیو',
+}
+const selectedCampaign = computed(() =>
+  campaigns.value.find((x) => String(x._id) === String(editing.value?.campaign || '')) || null
+)
+// تاریخ شمسی بدون کتابخانه — همان الگوی AdminCampaigns
+const faDate = (v) => {
+  if (!v) return ''
+  try {
+    return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v))
+  } catch (e) { return '' }
+}
 
 const load = async () => {
   loading.value = true
@@ -131,7 +166,7 @@ const saveSettings = async () => {
 
 const imgSrc = (url) => url || ''
 
-onMounted(load)
+onMounted(() => { load(); loadCampaigns() })
 </script>
 
 <template>
@@ -187,6 +222,7 @@ onMounted(load)
             <span class="badges">
               <em :style="{ background: slide.themeColor }" class="color-dot"></em>
               <span :class="['status', slide.isActive ? 'on' : 'off']">{{ slide.isActive ? 'فعال' : 'غیرفعال' }}</span>
+              <span v-if="slide.campaign" class="cmp-tag">⏱ {{ campaignName(slide.campaign) }}</span>
             </span>
           </div>
           <div class="slide-actions">
@@ -224,6 +260,39 @@ onMounted(load)
           </div>
 
           <label class="field"><span>لینک دکمه</span><input v-model="editing.buttonLink" dir="ltr" placeholder="/products" /></label>
+
+          <!-- ⭐ اتصال اسلاید به کمپین زمان‌دار -->
+          <label class="field">
+            <span>کمپین زمان‌دار (اختیاری)</span>
+            <select v-model="editing.campaign" class="cmp-select">
+              <option :value="null">— بدون کمپین —</option>
+              <option v-for="c in campaigns" :key="c._id" :value="c._id">
+                {{ campaignLabel(c) }} — {{ statusText[c.status] || c.status }}
+              </option>
+            </select>
+          </label>
+
+          <template v-if="editing.campaign">
+            <label class="switch-row">
+              <input type="checkbox" v-model="editing.hideWhenCampaignEnds" />
+              با پایان کمپین، این اسلاید خودکار از هیرو حذف شود
+            </label>
+            <p v-if="selectedCampaign" class="cmp-hint" :class="selectedCampaign.status">
+              <template v-if="selectedCampaign.status === 'active'">
+                ✅ کمپین فعال است{{ selectedCampaign.endsAt ? ' — پایان: ' + faDate(selectedCampaign.endsAt) : ' (بدون تاریخ پایان)' }}
+              </template>
+              <template v-else-if="selectedCampaign.status === 'scheduled'">
+                ⏳ زمان‌بندی‌شده — اسلاید از {{ faDate(selectedCampaign.startsAt) }} دیده می‌شود.
+              </template>
+              <template v-else-if="selectedCampaign.status === 'draft'">
+                📝 پیش‌نویس — تا فعال‌شدن کمپین، این اسلاید در سایت دیده نمی‌شود.
+              </template>
+              <template v-else>
+                ⚠️ این کمپین منقضی شده — اسلاید در سایت دیده نمی‌شود.
+              </template>
+            </p>
+            <p v-else class="cmp-hint">در حال بارگذاری اطلاعات کمپین…</p>
+          </template>
 
           <div class="two-col">
             <div class="upload-box">
@@ -275,6 +344,24 @@ onMounted(load)
 .field span { opacity: 0.75; }
 .field input, .field select, .field textarea { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 0.9rem; font-family: inherit; }
 .field input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+/* ⭐ سلکت‌ها: ارتفاع با padding ساخته شود تا متن فارسی از پایین بریده نشود */
+.field select {
+  height: auto; min-height: 42px; line-height: normal;
+  padding: 9px 12px 9px 34px; cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c5a059' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: left 12px center; background-size: 11px 8px;
+  -webkit-appearance: none; -moz-appearance: none; appearance: none;
+}
+.field select option { background: #0a0f24; color: #fff; }
+.cmp-hint { margin: 8px 0 0; font-size: 0.78rem; line-height: 1.9; opacity: 0.7; }
+.cmp-hint.active { color: #4ade80; opacity: 1; }
+.cmp-hint.scheduled { color: #38bdf8; opacity: 1; }
+.cmp-hint.expired, .cmp-hint.archived { color: #f59e0b; opacity: 1; }
+.cmp-tag {
+  font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+  background: rgba(197,160,89,0.14); border: 1px solid rgba(197,160,89,0.35); color: #facc6b;
+  white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis;
+}
 .slide-row { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; margin-bottom: 10px; }
 .thumb { width: 60px; height: 60px; border-radius: 10px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }

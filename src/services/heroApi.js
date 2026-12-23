@@ -5,6 +5,7 @@ export const getPublicHero = () => api.get('/hero')
 
 // ---- ادمین ----
 export const getHeroAdmin       = () => api.get('/admin/hero')
+export const getHeroCampaigns   = () => api.get('/admin/hero/campaigns')
 export const updateHeroSettings = (data) => api.put('/admin/hero/settings', data)
 export const addHeroSlide       = (data) => api.post('/admin/hero/slides', data)
 export const updateHeroSlide    = (id, data) => api.put(`/admin/hero/slides/${id}`, data)
