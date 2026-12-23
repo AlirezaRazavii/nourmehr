@@ -16,12 +16,9 @@ const CACHE_PREFIX = 'snappay:feed:';
 
 const BRAND = (process.env.SNAPPAY_FEED_BRAND || 'نورمهر').trim();
 const DELIVERY_DAYS = Number(process.env.SNAPPAY_FEED_DELIVERY_DAYS) || 0;
-// ارسال پس‌کرایه است (cartController: shippingCost = 0)
 const SHIPPING_COST = Number(process.env.SNAPPAY_FEED_SHIPPING_COST) || 0;
 
-/* ⭐ واحد پول خوراک — «سند رسمی» می‌گوید ریال، صفحهٔ آکادمی می‌گوید تومان.
-   پیش‌فرض ریال (سند رسمی مرجع است). اگر پشتیبانی گفت تومان، فقط env را عوض کن:
-   SNAPPAY_FEED_CURRENCY=TOMAN                                              */
+
 const FEED_CURRENCY = String(process.env.SNAPPAY_FEED_CURRENCY || 'IRR').trim().toUpperCase();
 const MONEY_MULT = FEED_CURRENCY === 'TOMAN' ? 1 : 10;
 
@@ -37,7 +34,6 @@ const fail = (res, error, code = 500) => {
   res.status(code).json({ success: false, message: IS_PROD ? 'خطای داخلی سرور' : error.message });
 };
 
-/* ------------------------- دسته‌بندی: مسیر کامل ------------------------- */
 const loadParentNames = async (docs) => {
   const ids = new Set();
   for (const d of docs || []) {
@@ -57,11 +53,8 @@ const categoryPath = (product, parentMap) => {
   return [...parents, pick(cat.name)].filter(Boolean).join(' > ');
 };
 
-/* ---------------------- تبدیل محصول به فرمت اسنپ‌پی ---------------------- */
 const formatProduct = (product, parentMap) => {
-  /* قیمت — همان قرارداد فید ترب:
-     سایزدار: ارزان‌ترین سایزِ «موجود» (اگر هیچ سایزی موجود نبود: ارزان‌ترین همه)
-     بدون سایز: منطق سطح محصول. تخفیف کمپین هم داخل resolveWithSize اعمال شده. */
+
   const sizes = (Array.isArray(product.sizes) ? product.sizes : []).filter(
     (s) => s && toNum(s.price) > 0
   );
@@ -87,8 +80,7 @@ const formatProduct = (product, parentMap) => {
   }
   if (regularPrice < salePrice) regularPrice = salePrice;
 
-  /* موجودی — بزرگ‌ترینِ موجودی سطح محصول و جمع موجودی سایزها
-     (ادمین ممکن است فقط یکی را پر کرده باشد) */
+
   const stockQty = Math.max(toNum(product.stock), sizeStockSum);
   const inStock = product.status === 'active' && stockQty > 0;
 
@@ -100,7 +92,6 @@ const formatProduct = (product, parentMap) => {
   const colorNames = (product.colors || []).map((c) => pick(c.name)).filter(Boolean);
   const catPath = categoryPath(product, parentMap);
 
-  /* description باید آبجکتِ «ویژگی-مقدار» باشد (مستندات) */
   const description = {};
   const put = (k, v) => {
     const s = String(v == null ? '' : v).trim();
@@ -137,7 +128,6 @@ const formatProduct = (product, parentMap) => {
     date_updated: product.updatedAt,
   };
 
-  // فیلدهای اختیاری — فقط وقتی مقدار دارند ارسال شوند
   if (product.gtin) out.GTIN = String(product.gtin);
   if (colorNames.length) out.color = colorNames;
   if (sizeNames.length) out.size = sizeNames;
@@ -157,7 +147,6 @@ const FEED_FIELDS = 'name slug price oldPrice discountPercent stock status mainI
   'shortDesc material weight dimensions craftsman warranty sku features colors sizes ' +
   'category createdAt updatedAt';
 
-/* ------------------------------ لیست فید ------------------------------ */
 const getSnappayFeed = async (req, res) => {
   try {
     const page = Number(req.query.page ?? 1);
@@ -169,8 +158,7 @@ const getSnappayFeed = async (req, res) => {
       return res.status(400).json({ success: false, message: `size must be between 1 and ${MAX_PAGE_SIZE}` });
     }
 
-    // ⭐ فقط دادهٔ خام کش می‌شود؛ قیمت بیرون از کش محاسبه می‌شود
-    // تا شروع/پایان کمپین فوراً در فید دیده شود (نه ۵ دقیقه بعد)
+
     const payload = await getOrSet(`${CACHE_PREFIX}list:${page}:${size}`, CACHE_TTL, async () => {
       const filter = { status: { $in: PUBLIC_PRODUCT_STATUSES } };
       const [docs, total] = await Promise.all([
@@ -202,7 +190,6 @@ const getSnappayFeed = async (req, res) => {
   }
 };
 
-/* --------------------------- تک‌محصول (id/slug) --------------------------- */
 const getSnappayFeedItem = async (req, res) => {
   try {
     let key = String(req.params.idOrSlug || '').trim();

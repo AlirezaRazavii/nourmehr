@@ -1,4 +1,5 @@
 const Hero = require('../models/Hero');
+const Campaign = require('../models/Campaign');
 const { getOrSet, KEYS } = require('../utils/cache');
 
 const HERO_CACHE_TTL = 600;   // ۱۰ دقیقه — با invalidate از پنل ادمین فوراً باطل می‌شود
@@ -20,22 +21,61 @@ const clamp01 = (v, def = 0.35) => {
   return Math.min(1, Math.max(0, n));
 };
 
-const buildPayload = (hero, lang) => {
+/* ---------------------- اتصال اسلاید به کمپین ----------------------
+ * وضعیت کمپین «موقع خواندن» سنجیده می‌شود (دقیقاً مثل کالکشن)؛ پس حتی اگر
+ * cron عقب بیفتد، اسلایدِ کمپینِ منقضی فوراً از دید کاربر خارج می‌شود.
+ */
+const publicCampaign = (d) => ({
+  _id: d._id,
+  name: d.name,
+  slug: d.slug,
+  startsAt: d.startsAt,
+  endsAt: d.endsAt,
+  showCountdown: d.showCountdown !== false,
+  countdownLabel: d.countdownLabel,
+  themeColor: d.themeColor,
+  serverTime: Date.now(),
+});
+
+const loadActiveCampaigns = async (slides) => {
+  const ids = [...new Set(
+    (slides || []).map((s) => (s && s.campaign ? String(s.campaign) : null)).filter(Boolean)
+  )];
+  if (!ids.length) return new Map();
+  const docs = await Campaign.find({ _id: { $in: ids } }).lean();
+  const now = new Date();
+  const map = new Map();
+  for (const d of docs) {
+    if (Campaign.computeStatus(d, now) === 'active') map.set(String(d._id), publicCampaign(d));
+  }
+  return map;
+};
+
+const isHiddenByCampaign = (s, map) =>
+  Boolean(s.campaign) &&
+  s.hideWhenCampaignEnds !== false &&
+  !map.has(String(s.campaign));
+
+const buildPayload = (hero, lang, campaignMap) => {
   if (!hero) {
     return { enabled: false, slides: [], settings: {}, version: null };
   }
 
   const settings = hero.settings || {};
-  const version = hero.updatedAt ? new Date(hero.updatedAt).getTime() : null;
+  const base = hero.updatedAt ? new Date(hero.updatedAt).getTime() : null;
+  const map = campaignMap || new Map();
 
   if (settings.isEnabled === false) {
-    return { enabled: false, slides: [], settings, version };
+    return { enabled: false, slides: [], settings, version: base };
   }
 
-  const slides = (hero.slides || [])
+  const active = (hero.slides || [])
     .filter((s) => s && s.isActive !== false)
+    .filter((s) => !isHiddenByCampaign(s, map))
     .slice()
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+  const slides = active
     .map((s) => ({
       id: String(s._id),
       title: pick(s.title, lang),
@@ -47,9 +87,18 @@ const buildPayload = (hero, lang) => {
       bgImage: s.bgImage || '',
       themeColor: s.themeColor || '#c5a059',
       bgBrightness: clamp01(s.bgBrightness, 0.35),
+      campaign: s.campaign ? (map.get(String(s.campaign)) || null) : null,
     }))
     // اسلایدی که نه تصویر دارد نه متن، عملاً خالی است و نباید رندر شود
     .filter((s) => s.image || s.bgImage || s.title || s.subtitle);
+
+  /* ⭐ امضای وضعیت کمپین‌ها داخل version:
+     وقتی کمپینی تمام/شروع می‌شود updatedAt هیرو تکان نمی‌خورد؛ بدون این امضا
+     مرورگر (ETag) و کش sessionStorage فرانت اصلاً متوجه تغییر نمی‌شدند. */
+  const sig = active
+    .map((s) => (s.campaign ? (map.has(String(s.campaign)) ? '1' : '0') : '-'))
+    .join('');
+  const version = base === null ? null : `${base}-${sig}`;
 
   return {
     enabled: slides.length > 0,
@@ -66,14 +115,18 @@ const buildPayload = (hero, lang) => {
 exports.getPublicHero = async (req, res) => {
   try {
     const lang = req.language === 'en' ? 'en' : 'fa';
-    const cacheKey = `${KEYS.HERO}${lang}`;
-
-    const data = await getOrSet(cacheKey, HERO_CACHE_TTL, async () => {
+    /* ⭐ کش فقط «اسلایدهای خام» را نگه می‌دارد (مستقل از زبان).
+       حل کمپین و محلی‌سازی بیرون از کش انجام می‌شود تا انقضای کمپین
+       فوراً دیده شود، نه ۱۰ دقیقه بعد. */
+    const raw = await getOrSet(`${KEYS.HERO}raw`, HERO_CACHE_TTL, async () => {
       const hero = await Hero.findOne({ key: 'main' })
         .select('slides settings updatedAt')
         .lean();
-      return buildPayload(hero, lang);
-    });
+      return hero || null;
+    }, { negativeTtl: HERO_EMPTY_TTL });
+
+    const campaignMap = await loadActiveCampaigns(raw?.slides || []);
+    const data = buildPayload(raw, lang, campaignMap);
 
     const isEmpty = !data || data.enabled === false || !data.slides?.length;
 

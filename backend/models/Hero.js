@@ -15,6 +15,9 @@ const slideSchema = new mongoose.Schema(
     themeColor:   { type: String, default: '#0db9e9' },
     bgBrightness: { type: Number, default: 0.35, min: 0, max: 1 },
 
+    campaign: { type: mongoose.Schema.Types.ObjectId, ref: 'Campaign', default: null },
+    hideWhenCampaignEnds: { type: Boolean, default: true },
+
     order:    { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },
