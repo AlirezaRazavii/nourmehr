@@ -1,6 +1,7 @@
 const express = require('express');
 
 const { protect, admin } = require('../middleware/authMiddleware');
+const agentOrProtect = require('../middleware/agentAuth');
 const { hasPermission, superAdminOnly } = require('../middleware/permissionMiddleware');
 const { PERMISSIONS, PERMISSION_LIST } = require('../config/permissions');
 const { upload, blogUpload, handleUploadError } = require('../middleware/upload');
@@ -166,7 +167,7 @@ const normalizeSeo = (req, res, next) => {
 
 const router = express.Router();
 
-router.use(protect, admin);
+router.use(agentOrProtect, admin);
 
 // هیچ پاسخ پنل ادمین نباید کش شود
 router.use((req, res, next) => {
