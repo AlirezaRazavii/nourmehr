@@ -371,9 +371,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
     >
       <!-- متن -->
       <div class="hero__text">
-      <div class="hero__media" :class="{ floating: settings.enableFloat !== false }">
-        <span class="glow" aria-hidden="true"></span>
-        <Transition :name="mediaTransition" mode="out-in">
+        <Transition :name="textTransition" mode="out-in">
           <div :key="index" class="stack">
             <span v-if="active.title" class="eyebrow" :class="{ fa: isFa(active.title) }">
               <i class="dot"></i>{{ active.title }}
@@ -418,9 +416,9 @@ watch(locale, () => { stop(); seen.clear(); load() })
       </div>
 
       <!-- تصویر -->
-      <div class="hero__media">
+      <div class="hero__media" :class="{ floating: settings.enableFloat !== false }">
         <span class="glow" aria-hidden="true"></span>
-        <Transition name="pop" mode="out-in">
+        <Transition :name="mediaTransition" mode="out-in">
           <img
             v-if="active.image"
             :key="`img-${index}`"
