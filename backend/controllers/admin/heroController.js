@@ -40,14 +40,24 @@ const bilingual = (v) => ({
 
 const isHexColor = (c) => typeof c === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c)
 
-/* ⭐ اتصال اسلاید به کمپین — رشتهٔ خالی یا شناسهٔ نامعتبر → null.
-   وجود کمپین هم بررسی می‌شود؛ وگرنه اسلاید به کمپینِ ناموجود وصل می‌شد
-   و برای همیشه از هیرو پنهان می‌ماند. */
+
 const resolveCampaignId = async (raw) => {
   const id = raw && typeof raw === 'object' ? raw._id : raw
   if (!id || !mongoose.Types.ObjectId.isValid(id)) return null
   const exists = await Campaign.exists({ _id: id })
   return exists ? String(id) : null
+}
+
+
+const pruneUnusedImages = async (hero, candidates) => {
+  const used = new Set()
+  for (const s of hero.slides || []) {
+    if (s.productImage) used.add(s.productImage)
+    if (s.bgImage) used.add(s.bgImage)
+  }
+  for (const url of new Set(candidates.filter(Boolean))) {
+    if (!used.has(url)) await deleteHeroImageFile(url)
+  }
 }
 
 /* ─────────── read ─────────── */
@@ -198,12 +208,12 @@ exports.updateSlide = async (req, res) => {
 
     const b = req.body || {}
 
-    // اگر تصویر عوض شد، فایل قدیمی از GridFS حذف شود تا فضا هدر نرود
+    const staleImages = []
     if (b.productImage !== undefined && slide.productImage && b.productImage !== slide.productImage) {
-      await deleteHeroImageFile(slide.productImage)
+      staleImages.push(slide.productImage)
     }
     if (b.bgImage !== undefined && slide.bgImage && b.bgImage !== slide.bgImage) {
-      await deleteHeroImageFile(slide.bgImage)
+      staleImages.push(slide.bgImage)
     }
 
     if (b.title !== undefined) slide.title = bilingual(b.title)
@@ -221,6 +231,8 @@ exports.updateSlide = async (req, res) => {
     if (b.hideWhenCampaignEnds !== undefined) slide.hideWhenCampaignEnds = b.hideWhenCampaignEnds !== false
 
     await saveAndInvalidate(hero)
+
+    await pruneUnusedImages(hero, staleImages)
 
     res.json(slide)
   } catch (err) {
@@ -254,9 +266,8 @@ exports.deleteSlide = async (req, res) => {
 
     await saveAndInvalidate(hero)
 
-    // حذف فایل‌ها بعد از موفقیت ذخیره
-    if (oldProduct) await deleteHeroImageFile(oldProduct)
-    if (oldBg) await deleteHeroImageFile(oldBg)
+    // حذف فایل‌ها بعد از موفقیت ذخیره — و فقط اگر اسلاید دیگری از آن‌ها استفاده نکند
+    await pruneUnusedImages(hero, [oldProduct, oldBg])
 
     res.json({ message: 'اسلاید حذف شد', slideId })
   } catch (err) {
