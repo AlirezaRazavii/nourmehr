@@ -13,3 +13,13 @@ export const deleteMedia = (keys, reason = 'manual') =>
 
 // پاک‌سازی یتیم‌ها — dryRun فقط پیش‌نمایش می‌دهد
 export const purgeOrphans = (payload = {}) => api.post('/admin/media/purge-orphans', payload)
+
+
+// ---------------- سطل زباله ----------------
+export const getTrash = (params = {}) => api.get('/admin/media/trash', { params })
+export const restoreTrash = (keys) => api.post('/admin/media/trash/restore', { keys })
+// payload: { keys: [...] } یا { all: true }
+export const purgeTrash = (payload) => api.post('/admin/media/trash/purge', payload)
+// تامبنیل سطل — فایل‌های سطل سرو عمومی ندارند و توکن در هدر است، پس blob می‌گیریم
+export const getTrashThumb = (key) =>
+  api.get('/admin/media/trash/preview', { params: { key }, responseType: 'blob' })

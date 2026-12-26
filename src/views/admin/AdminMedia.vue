@@ -174,6 +174,7 @@ onMounted(() => load())
       <div class="head-actions">
         <button class="btn ghost" :disabled="loading || busy" @click="load(true)">↻ بازبینی</button>
         <button class="btn warn" :disabled="loading || busy" @click="previewOrphans">🧹 پاک‌سازی یتیم‌ها</button>
+        <router-link to="/admin/media/trash" class="btn ghost">🗑 سطل زباله</router-link>
       </div>
     </div>
 
@@ -391,7 +392,7 @@ onMounted(() => load())
 .page-subtitle { font-size: .9rem; opacity: .5; margin: 4px 0 0; }
 .head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.btn { padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.btn { padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: .85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.1); }
 .btn.warn { border-color: rgba(245,158,11,.45); color: #fbbf24; }
