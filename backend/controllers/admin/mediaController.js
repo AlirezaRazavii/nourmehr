@@ -280,3 +280,155 @@ exports.purgeOrphans = async (req, res) => {
     return fail(res, 500, 'خطا در پاک‌سازی یتیم‌ها');
   }
 };
+
+
+/* ============================ سطل زباله ============================ */
+
+// GET /api/admin/media/trash
+exports.listTrash = async (req, res) => {
+  try {
+    const page = clampInt(req.query.page, 1, 1, 100000);
+    const size = clampInt(req.query.size, 60, 1, 200);
+    const storeFilter = String(req.query.store || '').trim();
+    const q = String(req.query.q || '').trim().toLowerCase();
+
+    const filter = {};
+    if (store.STORES.includes(storeFilter)) filter.store = storeFilter;
+    if (q) filter.filename = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+
+    const total = await MediaTrash.countDocuments(filter);
+    const docs = await MediaTrash.find(filter)
+      .sort({ deletedAt: -1 })
+      .skip((page - 1) * size)
+      .limit(size)
+      .lean();
+
+    const now = Date.now();
+    // وجود واقعی فایل روی دیسک — اگر نبود، بازگردانی ممکن نیست
+    const presence = await Promise.all(docs.map((d) => store.trashExists(d.store, d.filename)));
+    const data = docs.map((d, i) => ({
+      key: d.key,
+      store: d.store,
+      filename: d.filename,
+      originalUrl: d.originalUrl,
+      size: d.size,
+      reason: d.reason,
+      deletedBy: d.deletedBy,
+      deletedAt: d.deletedAt,
+      expiresAt: d.expiresAt,
+      daysLeft: Math.max(0, Math.ceil((new Date(d.expiresAt).getTime() - now) / DAY)),
+      filePresent: presence[i],
+    }));
+
+    return ok(res, {
+      data, total, page, size,
+      totalPages: Math.max(1, Math.ceil(total / size)),
+      retentionDays: TRASH_DAYS,
+    });
+  } catch (e) {
+    console.error('[media] trash list error:', e.message);
+    return fail(res, 500, 'خطا در خواندن سطل زباله');
+  }
+};
+
+const restoreOne = async (key) => {
+  const doc = await MediaTrash.findOne({ key });
+  if (!doc) return { key, status: 'missing', message: 'در سطل زباله نیست' };
+
+  let buffer;
+  try { buffer = await store.readTrash(doc.store, doc.filename); } catch (e) {
+    return { key, status: 'read-error', message: 'فایل سطل پیدا نشد' };
+  }
+
+  let result;
+  try { result = await store.restoreOriginal(key, buffer, doc.contentType); } catch (e) {
+    return { key, status: 'restore-error', message: 'بازگردانی ممکن نشد' };
+  }
+  if (!result.restored) {
+    return { key, status: 'conflict', message: 'فایل هم‌نام در کتابخانه موجود است؛ اول آن را حذف کنید' };
+  }
+
+  await MediaTrash.deleteOne({ _id: doc._id });
+  return { key, status: 'restored', bytes: doc.size };
+};
+
+// POST /api/admin/media/trash/restore   { keys: [...] }
+exports.restoreTrash = async (req, res) => {
+  try {
+    const keys = Array.isArray(req.body && req.body.keys) ? req.body.keys : [];
+    if (!keys.length) return fail(res, 400, 'هیچ فایلی انتخاب نشده است');
+    if (keys.length > MAX_BULK) return fail(res, 400, `حداکثر ${MAX_BULK} فایل در هر درخواست`);
+
+    const results = [];
+    for (const key of keys.slice(0, MAX_BULK)) results.push(await restoreOne(String(key)));
+    refs.invalidate();
+    const done = results.filter((r) => r.status === 'restored');
+    return ok(res, {
+      results,
+      restoredCount: done.length,
+      restoredBytes: done.reduce((n, r) => n + (r.bytes || 0), 0),
+    });
+  } catch (e) {
+    console.error('[media] restore error:', e.message);
+    return fail(res, 500, 'خطا در بازگردانی رسانه');
+  }
+};
+
+const purgeOne = async (key) => {
+  const doc = await MediaTrash.findOne({ key });
+  if (!doc) return { key, status: 'missing', message: 'در سطل زباله نیست' };
+  await store.removeTrash(doc.store, doc.filename);
+  await MediaTrash.deleteOne({ _id: doc._id });
+  return { key, status: 'purged', bytes: doc.size };
+};
+
+// POST /api/admin/media/trash/purge   { keys: [...] } | { all: true }
+exports.purgeTrash = async (req, res) => {
+  try {
+    const body = req.body || {};
+    let keys = Array.isArray(body.keys) ? body.keys.map(String) : [];
+    if (body.all === true) {
+      const docs = await MediaTrash.find({}).select('key').limit(MAX_BULK).lean();
+      keys = docs.map((d) => d.key);
+    }
+    if (!keys.length) return fail(res, 400, 'هیچ فایلی انتخاب نشده است');
+    if (keys.length > MAX_BULK) return fail(res, 400, `حداکثر ${MAX_BULK} فایل در هر درخواست`);
+
+    const results = [];
+    for (const key of keys) results.push(await purgeOne(key));
+    const done = results.filter((r) => r.status === 'purged');
+    return ok(res, {
+      results,
+      purgedCount: done.length,
+      freedBytes: done.reduce((n, r) => n + (r.bytes || 0), 0),
+    });
+  } catch (e) {
+    console.error('[media] purge trash error:', e.message);
+    return fail(res, 500, 'خطا در حذف قطعی از سطل');
+  }
+};
+
+// GET /api/admin/media/trash/preview?key=...
+// پیش‌نمایش تصویرِ داخل سطل. فایل‌های سطل عمداً از وب سرو نمی‌شوند،
+// پس فقط از همین مسیرِ محافظت‌شدهٔ ادمین قابل دیدن‌اند.
+exports.previewTrash = async (req, res) => {
+  try {
+    const key = String(req.query.key || '');
+    const parsed = store.parseKey(key);
+    if (!parsed) return fail(res, 400, 'کلید رسانه نامعتبر است');
+    const doc = await MediaTrash.findOne({ key }).select('store filename contentType').lean();
+    if (!doc) return fail(res, 404, 'در سطل زباله نیست');
+    let buffer;
+    try { buffer = await store.readTrash(doc.store, doc.filename); } catch (e) {
+      return fail(res, 404, 'فایل سطل پیدا نشد');
+    }
+    res.set('Content-Type', doc.contentType || store.contentTypeOf(doc.filename));
+    res.set('Cache-Control', 'private, max-age=300');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Content-Security-Policy', "default-src 'none'; img-src 'self'; sandbox");
+    return res.send(buffer);
+  } catch (e) {
+    console.error('[media] trash preview error:', e.message);
+    return fail(res, 500, 'خطا در پیش‌نمایش');
+  }
+};

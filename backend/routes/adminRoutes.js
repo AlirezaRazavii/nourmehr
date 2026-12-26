@@ -283,6 +283,10 @@ router.get('/media/stats', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.mediaStat
 router.get('/media/usage', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.mediaUsage);
 router.post('/media/delete', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.deleteMedia);
 router.post('/media/purge-orphans', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.purgeOrphans);
+router.get('/media/trash', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.listTrash);
+router.get('/media/trash/preview', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.previewTrash);
+router.post('/media/trash/restore', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.restoreTrash);
+router.post('/media/trash/purge', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.purgeTrash);
 
 /* -------------------------------- کالکشن‌ها -------------------------------- */
 router.get('/collections', hasPermission(PERMISSIONS.COLLECTIONS), getCollections);

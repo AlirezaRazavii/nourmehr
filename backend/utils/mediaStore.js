@@ -179,9 +179,32 @@ const readTrash = async (store, filename) => {
   return fsp.readFile(trashPath(store, filename));
 };
 
+/* وجود فایل در «سطل» (نه در کتابخانه) — برای فعال/غیرفعال‌کردن دکمهٔ بازگردانی */
+const trashExists = async (store, filename) => {
+  if (!STORES.includes(store) || !isSafeName(filename)) return false;
+  try { await fsp.access(trashPath(store, filename)); return true; } catch (e) { return false; }
+};
+
 const removeTrash = async (store, filename) => {
   if (!STORES.includes(store) || !isSafeName(filename)) return false;
   try { await fsp.unlink(trashPath(store, filename)); return true; } catch (e) { return false; }
+};
+
+/* فهرست فایل‌های داخل سطل با زمان تغییر — برای جاروی فایل‌های بی‌سند */
+const listTrashFiles = async () => {
+  const out = [];
+  for (const s of STORES) {
+    let names = [];
+    try { names = await fsp.readdir(path.join(TRASH_DIR, s)); } catch (e) { continue; }
+    for (const n of names) {
+      if (!isSafeName(n)) continue;
+      try {
+        const st = await fsp.stat(trashPath(s, n));
+        if (st.isFile()) out.push({ store: s, filename: n, size: st.size, mtime: st.mtime });
+      } catch (e) { /* ignore */ }
+    }
+  }
+  return out;
 };
 
 const trashStat = async () => {
@@ -251,6 +274,6 @@ module.exports = {
   isDiskStore, isSafeName, keyOf, parseKey, publicUrl, contentTypeOf,
   diskPath, trashPath, relTrash,
   listStore, listAll, statAll, exists, readBuffer,
-  writeTrash, readTrash, removeTrash, trashStat,
+  writeTrash, readTrash, trashExists, removeTrash, trashStat, listTrashFiles,
   removeOriginal, restoreOriginal, bustHeroCache,
 };

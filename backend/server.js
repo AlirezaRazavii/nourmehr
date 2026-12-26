@@ -43,6 +43,7 @@ const { startTorobPayRecovery } = require('./services/torobpayRecovery');
 const { initSnappayRecovery } = require('./jobs/snappayRecovery');
 const { startOrderExpiryCron } = require('./services/orderExpiry');
 const { startCampaignScheduler } = require('./services/campaignScheduler');
+const { startMediaTrashPurge } = require('./services/mediaTrashPurge');
 const discountRoutes = require('./routes/discountRoutes');
 const seoController = require('./controllers/seoController');
 
@@ -87,6 +88,8 @@ mongoose.connection.once('open', async () => {
   } catch (err) {
     console.error('🔴 Seeding error:', err);
   }
+
+  startMediaTrashPurge();
 });
 
 mongoose.connection.on('error', (err) => console.error('🔴 MongoDB connection error:', err));
