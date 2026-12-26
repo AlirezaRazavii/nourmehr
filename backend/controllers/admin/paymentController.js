@@ -5,9 +5,9 @@ const { sendAdminOrderSms } = require('../../services/smsService');
 
 const getPayments = async (req, res) => {
   try {
-    let { status, search, page = 1, limit = 10 } = req.query;
+    let { status, search, page = 1, limit = 20 } = req.query;
     page = Math.max(1, parseInt(page) || 1);
-    limit = Math.min(100, Math.max(1, parseInt(limit) || 10)); // سقف امن برای limit
+    limit = Math.min(100, Math.max(1, parseInt(limit) || 20)); // سقف امن برای limit
 
     const filter = {};
     if (status && status !== 'all') filter.status = status;
@@ -35,7 +35,16 @@ const getPayments = async (req, res) => {
       .limit(limit);
     const total = await Payment.countDocuments(filter);
 
-    res.json({ success: true, data: payments, total });
+    // ⭐ page/limit/totalPages هم برگردانده می‌شود تا پنل بتواند صفحه‌بندی کند
+    //    (قبلاً فقط total بود و پنل همیشه ۵۰ تراکنش آخر را نشان می‌داد)
+    res.json({
+      success: true,
+      data: payments,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    });
   } catch (error) {
     console.error('[admin getPayments] error:', error);
     res.status(500).json({ success: false, message: 'خطا در دریافت پرداخت‌ها' });

@@ -96,6 +96,15 @@ const statusColors = {
   blocked: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', text: 'مسدود' },
 }
 
+/* خیلی از کاربران با پیامک ثبت شده‌اند و User.name خالی است؛
+   نامِ ثبت‌شده در آدرس را نشان بده تا ردیف بی‌نام نماند. */
+const displayName = (u) => {
+  const n = String(u?.name || '').trim()
+  if (n) return n
+  const a = Array.isArray(u?.addresses) ? u.addresses.find((x) => x?.fullName) : null
+  return a?.fullName || 'بدون نام'
+}
+
 const roleLabels = {
   user: 'کاربر',
   admin: 'مدیر',
@@ -236,8 +245,8 @@ const revokeAll = async () => {
             <tr v-for="user in users" :key="user._id">
               <td>
                 <div class="user-cell">
-                  <div class="user-avatar-sm">{{ (user.name || '?').charAt(0) }}</div>
-                  <span class="user-name-cell">{{ user.name }}</span>
+                  <div class="user-avatar-sm">{{ displayName(user).charAt(0) }}</div>
+                  <span class="user-name-cell">{{ displayName(user) }}</span>
                 </div>
               </td>
               <td class="text-muted">{{ user.email }}</td>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch, onUnmounted } from 'vue'
 import { adminApi } from '../../services/adminApi'
 
 const loading = ref(true)
@@ -22,25 +22,35 @@ const methodLabels = {
   online: 'آنلاین',
   cod: 'پرداخت در محل',
   wallet: 'کیف پول',
+  snappay: 'اسنپ‌پی',
+  torobpay: 'ترب‌پی',
+  digipay: 'دیجی‌پی',
 }
 
 const tabs = [
   { label: 'همه', value: 'all' },
   { label: 'پرداخت شده', value: 'paid' },
   { label: 'در انتظار', value: 'pending' },
+  { label: 'در حال پردازش', value: 'processing' },
+  { label: 'ناموفق', value: 'failed' },
   { label: 'بازگشت وجه', value: 'refunded' },
 ]
+
+const page = ref(1)
+const pageSize = 20
+const totalPages = ref(1)
 
 const fetchPayments = async () => {
   loading.value = true
   try {
-    const params = { limit: 50 }
+    const params = { page: page.value, limit: pageSize }
     if (statusFilter.value !== 'all') params.status = statusFilter.value
     if (searchQuery.value.trim()) params.search = searchQuery.value.trim()
     const res = await adminApi.getPayments(params)
     if (res.success) {
-      payments.value = res.data
-      total.value = res.total ?? res.data.length
+      payments.value = res.data || []
+      total.value = res.total ?? payments.value.length
+      totalPages.value = res.totalPages || Math.max(1, Math.ceil(total.value / pageSize))
     }
   } catch (err) {
     console.error('خطا در دریافت پرداخت‌ها:', err)
@@ -49,6 +59,36 @@ const fetchPayments = async () => {
   }
 }
 
+/* ---------- صفحه‌بندی ---------- */
+const goToPage = (p) => {
+  const target = Math.min(Math.max(1, p), totalPages.value)
+  if (target === page.value) return
+  page.value = target
+  fetchPayments()
+}
+const visiblePages = computed(() => {
+  const t = totalPages.value
+  const c = page.value
+  if (t <= 7) return Array.from({ length: t }, (_, i) => i + 1)
+  const list = [1]
+  if (c > 3) list.push('...')
+  for (let i = Math.max(2, c - 1); i <= Math.min(t - 1, c + 1); i++) list.push(i)
+  if (c < t - 2) list.push('...')
+  list.push(t)
+  return list
+})
+const rangeStart = computed(() => (total.value === 0 ? 0 : (page.value - 1) * pageSize + 1))
+const rangeEnd = computed(() => Math.min(page.value * pageSize, total.value))
+
+/* فیلتر و جستجو سمت سرور انجام می‌شود؛ با تغییرشان به صفحهٔ اول برگرد */
+let searchTimer = null
+watch(searchQuery, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => { page.value = 1; fetchPayments() }, 400)
+})
+watch(statusFilter, () => { page.value = 1; fetchPayments() })
+onUnmounted(() => clearTimeout(searchTimer))
+
 const clearSearch = () => {
   searchQuery.value = ''
   fetchPayments()
@@ -56,10 +96,9 @@ const clearSearch = () => {
 
 onMounted(fetchPayments)
 
-const filteredPayments = computed(() => {
-  if (statusFilter.value === 'all') return payments.value
-  return payments.value.filter(p => p.status === statusFilter.value)
-})
+// فیلتر وضعیت سمت سرور اعمال شده؛ دیگر فیلتر سمت کلاینت لازم نیست
+// (قبلاً روی همان ۵۰ رکوردِ لودشده دوباره فیلتر می‌شد و رکوردها گم می‌شدند)
+const filteredPayments = computed(() => payments.value)
 
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('fa-IR') : '-'
 
@@ -185,6 +224,23 @@ const doRefund = async () => {
           </tbody>
         </table>
       </div>
+
+      <!-- صفحه‌بندی -->
+      <div v-if="total > pageSize" class="pagination-bar">
+        <span class="pagination-info">
+          نمایش {{ rangeStart.toLocaleString('fa-IR') }} تا {{ rangeEnd.toLocaleString('fa-IR') }} از {{ total.toLocaleString('fa-IR') }} تراکنش
+        </span>
+        <div class="pagination-btns">
+          <button class="page-btn" :disabled="page <= 1 || loading" @click="goToPage(page - 1)">قبلی</button>
+          <template v-for="(p, idx) in visiblePages" :key="idx">
+            <span v-if="p === '...'" class="page-dots">…</span>
+            <button v-else class="page-btn" :class="{ active: p === page }" :disabled="loading" @click="goToPage(p)">
+              {{ p.toLocaleString('fa-IR') }}
+            </button>
+          </template>
+          <button class="page-btn" :disabled="page >= totalPages || loading" @click="goToPage(page + 1)">بعدی</button>
+        </div>
+      </div>
     </div>
 
     <!-- پاپ‌آپ تأیید دو مرحله‌ای بازگشت وجه (الزام اسنپ‌پی) -->
@@ -232,6 +288,14 @@ const doRefund = async () => {
 </template>
 
 <style scoped>
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+.pagination-info { font-size: 0.82rem; opacity: 0.65; }
+.pagination-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-btn { min-width: 34px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #fff; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.page-btn:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
+.page-btn.active { background: rgba(197,160,89,0.2); border-color: rgba(197,160,89,0.5); color: #facc6b; }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-dots { padding: 0 4px; opacity: 0.4; }
 .admin-payments {
   display: flex;
   flex-direction: column;

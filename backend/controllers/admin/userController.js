@@ -6,6 +6,37 @@ const VALID_PERMISSIONS = Object.values(PERMISSIONS);
 
 const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/* ⭐ جستجوی فارسی‌ tolerant:
+   «ي/ى» عربی با «ی» فارسی یکی حساب می‌شود، «ك» با «ک»، الفِ آ/أ/إ با ا،
+   ارقام فارسی/عربی با لاتین، و نیم‌فاصله/فاصله اختیاری می‌شود.
+   بدون این، جستجوی «علیرضا» کاربرِ «علی‌رضا» را پیدا نمی‌کرد. */
+const FA_CLASSES = {
+  'ی': '[یيى]', 'ي': '[یيى]', 'ى': '[یيى]',
+  'ک': '[کك]', 'ك': '[کك]',
+  'ه': '[هة]', 'ة': '[هة]',
+  'ا': '[اأإآ]', 'أ': '[اأإآ]', 'إ': '[اأإآ]', 'آ': '[اأإآ]',
+};
+const DIGIT_GROUPS = [
+  ['0', '۰', '٠'], ['1', '۱', '١'], ['2', '۲', '٢'], ['3', '۳', '٣'], ['4', '۴', '٤'],
+  ['5', '۵', '٥'], ['6', '۶', '٦'], ['7', '۷', '٧'], ['8', '۸', '٨'], ['9', '۹', '٩'],
+];
+const digitClass = (ch) => {
+  const g = DIGIT_GROUPS.find((arr) => arr.includes(ch));
+  return g ? '[' + g.join('') + ']' : escapeRegex(ch);
+};
+const faSearchSource = (raw) => {
+  const tokens = [];
+  for (const ch of String(raw || '').trim()) {
+    // فاصله و نیم‌فاصله در کوئری نادیده گرفته می‌شوند؛ جداکنندهٔ اختیاری
+    // بین همهٔ حروف گذاشته می‌شود تا «علیرضا» با «علی‌رضا» هم مچ شود.
+    if (/[\s\u200c]/.test(ch)) continue;
+    if (FA_CLASSES[ch]) { tokens.push(FA_CLASSES[ch]); continue; }
+    if (/[0-9۰-۹٠-٩]/.test(ch)) { tokens.push(digitClass(ch)); continue; }
+    tokens.push(escapeRegex(ch));
+  }
+  return tokens.join('[\\s\\u200c]*');
+};
+
 const getUsers = async (req, res) => {
   try {
     const { search, role, status } = req.query;
@@ -13,11 +44,13 @@ const getUsers = async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20)); // حداکثر ۱۰۰
     const filter = {};
     if (search) {
-      const safe = escapeRegex(search);
+      const safe = faSearchSource(search);
       filter.$or = [
         { name: { $regex: safe, $options: 'i' } },
         { email: { $regex: safe, $options: 'i' } },
-        { phone: { $regex: safe, $options: 'i' } }
+        { phone: { $regex: safe, $options: 'i' } },
+        // ⭐ نامی که کاربر در سفارش/آدرس ثبت کرده — خیلی‌ها User.name خالی است
+        { 'addresses.fullName': { $regex: safe, $options: 'i' } }
       ];
     }
     if (role && role !== 'all') filter.role = role;
