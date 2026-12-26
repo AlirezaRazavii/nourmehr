@@ -40,6 +40,7 @@ const blogController = require('../controllers/admin/blogController');
 const reviewController = require('../controllers/admin/reviewController');
 const notificationController = require('../controllers/admin/notificationController');
 const heroCtrl = require('../controllers/admin/heroController');
+const mediaCtrl = require('../controllers/admin/mediaController');
 
 const { CHANGEFREQS } = require('../models/shared/seoSchema');
 const Blog = require('../models/Blog');
@@ -273,6 +274,15 @@ router.post('/hero/slides', hasPermission(PERMISSIONS.HERO), heroCtrl.addSlide);
 router.put('/hero/slides-order', hasPermission(PERMISSIONS.HERO), heroCtrl.reorderSlides);
 router.put('/hero/slides/:slideId', hasPermission(PERMISSIONS.HERO), heroCtrl.updateSlide);
 router.delete('/hero/slides/:slideId', hasPermission(PERMISSIONS.HERO), heroCtrl.deleteSlide);
+
+/* ---------------------- رسانه (کتابخانه + سطل زباله) ----------------------
+   دسترسی مستقل «media» — چون حذف فایل عملیات پرخطری است و نباید با
+   دسترسی محصولات/مقالات به‌صورت ضمنی داده شود. */
+router.get('/media', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.listMedia);
+router.get('/media/stats', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.mediaStats);
+router.get('/media/usage', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.mediaUsage);
+router.post('/media/delete', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.deleteMedia);
+router.post('/media/purge-orphans', hasPermission(PERMISSIONS.MEDIA), mediaCtrl.purgeOrphans);
 
 /* -------------------------------- کالکشن‌ها -------------------------------- */
 router.get('/collections', hasPermission(PERMISSIONS.COLLECTIONS), getCollections);

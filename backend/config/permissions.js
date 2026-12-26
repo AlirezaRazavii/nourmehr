@@ -13,6 +13,7 @@ const PERMISSIONS = {
   BLOGS: 'blogs',
   SETTINGS: 'settings',
   HERO: 'hero',
+  MEDIA: 'media',
 };
 
 // لیست برای نمایش در پنل (با برچسب فارسی) — برای ساخت/ویرایش ادمین در فرانت
@@ -30,6 +31,7 @@ const PERMISSION_LIST = [
   { key: PERMISSIONS.BLOGS, label: 'اخبار و مقالات' },
   { key: PERMISSIONS.SETTINGS, label: 'تنظیمات' },
   { key: PERMISSIONS.HERO, label: 'مدیریت هیرو (اسلایدر اصلی)' },
+  { key: PERMISSIONS.MEDIA, label: 'مدیریت رسانه (تصاویر و سطل زباله)' },
 ];
 
 module.exports = { PERMISSIONS, PERMISSION_LIST };
