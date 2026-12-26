@@ -124,10 +124,22 @@ let sx = 0, sy = 0, swiping = false
 const swipePaused = ref(false) // حین کشیدن، اتوپلی مکث شود
 const dragOffset = ref(0)      // فیدبک بصری: محتوا کمی همراه انگشت بیاید
 
+const bindGlobalSwipeEnd = () => {
+  window.addEventListener('pointerup', onUp, { passive: true })
+  window.addEventListener('pointercancel', onCancel, { passive: true })
+}
+const unbindGlobalSwipeEnd = () => {
+  window.removeEventListener('pointerup', onUp)
+  window.removeEventListener('pointercancel', onCancel)
+}
+
 const onDown = (e) => {
+  // فقط دکمهٔ اصلی ماوس (لمس و قلم همیشه مجاز)
+  if (e.pointerType === 'mouse' && e.button !== 0) return
   sx = e.clientX
   sy = e.clientY
   swiping = true
+  bindGlobalSwipeEnd()
   if (!swipePaused.value) {
     swipePaused.value = true
     sync()
@@ -160,6 +172,7 @@ const onCancel = () => endSwipe()
 const endSwipe = () => {
   swiping = false
   dragOffset.value = 0
+  unbindGlobalSwipeEnd()
   if (swipePaused.value) {
     swipePaused.value = false
     sync()
@@ -299,6 +312,7 @@ onMounted(async () => {
 onUnmounted(() => {
   stop()
   observer?.disconnect()
+  unbindGlobalSwipeEnd()
   document.removeEventListener('visibilitychange', onVisibility)
   window.removeEventListener('keydown', onKey)
 })
