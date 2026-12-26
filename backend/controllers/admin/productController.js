@@ -60,9 +60,10 @@ const deleteImageFile = async (imagePath) => {
   if (full !== PRODUCTS_UPLOAD_DIR && !full.startsWith(PRODUCTS_UPLOAD_DIR + path.sep)) return;
 
   try {
-    await fsp.unlink(full);
+    const { trashKey } = require('../../utils/mediaTrashService');
+    await trashKey(`products:${filename}`, { reason: 'auto', maxAge: 10_000 });
   } catch (err) {
-    if (err.code !== 'ENOENT') console.error('[AdminProduct:unlink]', full, err.message);
+    if (err.code !== 'ENOENT') console.error('[AdminProduct:trash]', full, err.message);
   }
 };
 

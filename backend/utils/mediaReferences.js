@@ -174,8 +174,10 @@ const buildIndex = async () => {
   return { index, stats };
 };
 
-const getIndex = async ({ force = false } = {}) => {
-  if (!force && cache.index && Date.now() - cache.at < CACHE_TTL) return cache;
+
+const getIndex = async ({ force = false, maxAge = CACHE_TTL } = {}) => {
+  const ttl = Math.min(Math.max(0, Number(maxAge) || 0), CACHE_TTL);
+  if (!force && cache.index && Date.now() - cache.at < ttl) return cache;
   if (inflight) return inflight;
   inflight = (async () => {
     try {

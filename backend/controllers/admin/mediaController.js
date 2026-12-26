@@ -12,6 +12,7 @@
 const MediaTrash = require('../../models/MediaTrash');
 const store = require('../../utils/mediaStore');
 const refs = require('../../utils/mediaReferences');
+const { trashKey } = require('../../utils/mediaTrashService');
 
 const TRASH_DAYS = 30;
 const ORPHAN_MIN_AGE_DAYS = 7;
@@ -162,58 +163,7 @@ exports.mediaUsage = async (req, res) => {
   }
 };
 
-/* ------------------------- حذف یک فایل به سطل ------------------------- */
-const trashOne = async (key, { reason, by }) => {
-  const parsed = store.parseKey(key);
-  if (!parsed) return { key, status: 'invalid', message: 'کلید نامعتبر' };
-
-  const check = await refs.checkKey(key);
-  if (check.protectedRef) {
-    return { key, status: 'protected', message: 'اسنپ‌شات تاریخی سفارش است و حذف نمی‌شود', usages: check.usages };
-  }
-  if (check.referenced) {
-    return { key, status: 'in-use', message: 'این فایل در حال استفاده است', usages: check.usages };
-  }
-  if (!(await store.exists(key))) return { key, status: 'missing', message: 'فایل پیدا نشد' };
-
-  const already = await MediaTrash.findOne({ key }).select('_id').lean();
-  if (already) return { key, status: 'conflict', message: 'هم‌نام آن در سطل هست؛ اول سطل را خالی کنید' };
-
-  let buffer;
-  try { buffer = await store.readBuffer(key); } catch (e) {
-    return { key, status: 'read-error', message: 'خواندن فایل ممکن نشد' };
-  }
-
-  let rel;
-  try { rel = await store.writeTrash(parsed.store, parsed.filename, buffer); } catch (e) {
-    return { key, status: 'trash-error', message: 'نوشتن در سطل ممکن نشد' };
-  }
-
-  try {
-    await MediaTrash.create({
-      key,
-      store: parsed.store,
-      filename: parsed.filename,
-      originalUrl: store.publicUrl(parsed.store, parsed.filename),
-      trashPath: rel,
-      size: buffer.length,
-      contentType: store.contentTypeOf(parsed.filename),
-      deletedBy: by,
-      reason,
-      deletedAt: new Date(),
-      expiresAt: new Date(Date.now() + TRASH_DAYS * DAY),
-    });
-  } catch (e) {
-    // سند ثبت نشد → فایل سطل را بردار تا یتیم نشود؛ اصل دست‌نخورده می‌ماند
-    await store.removeTrash(parsed.store, parsed.filename);
-    return { key, status: 'doc-error', message: 'ثبت در سطل ممکن نشد' };
-  }
-
-  const removed = await store.removeOriginal(key);
-  if (!removed) return { key, status: 'remove-error', message: 'حذف اصل ممکن نشد (در سطل موجود است)' };
-
-  return { key, status: 'trashed', bytes: buffer.length };
-};
+const trashOne = (key, { reason, by }) => trashKey(key, { reason, by });
 
 // POST /api/admin/media/delete   { keys: [...], reason?: 'manual'|'orphan' }
 exports.deleteMedia = async (req, res) => {

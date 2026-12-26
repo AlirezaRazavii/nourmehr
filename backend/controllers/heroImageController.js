@@ -141,8 +141,8 @@ exports.deleteHeroImageFile = async (filenameOrUrl) => {
     invalidateMeta(file, key)
     if (!file) return
 
-    const bucket = getBucket()
-    await bucket.delete(file._id)
+    const { trashKey } = require('../utils/mediaTrashService')
+    await trashKey(`hero:${file.filename}`, { reason: 'auto', maxAge: 10_000 })
   } catch (err) {
     console.error('deleteHeroImageFile error:', err)
   }
