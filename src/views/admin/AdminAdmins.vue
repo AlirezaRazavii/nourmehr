@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch, onUnmounted } from 'vue'
 import { adminApi } from '../../services/adminApi'
 
 const loading = ref(true)
@@ -11,15 +11,33 @@ const selectedUser = ref(null)
 const editPermissions = ref([])
 const saving = ref(false)
 
+const page = ref(1)
+const pageSize = 20
+const total = ref(0)
+const totalPages = ref(1)
+const onlyAdmins = ref(false)
+
+/* ⭐ جستجو و صفحه‌بندی «سمت سرور».
+   قبلاً getUsers() بدون پارامتر صدا زده می‌شد → فقط ۲۰ کاربر اول می‌آمد و
+   جستجو هم روی همان ۲۰ نفر انجام می‌شد؛ برای همین بقیهٔ کاربران هرگز
+   دیده نمی‌شدند و با جستجوی اسم هم پیدا نمی‌شدند. */
 const fetchData = async () => {
   loading.value = true
   try {
+    const params = { page: page.value, limit: pageSize }
+    const q = searchQuery.value.trim()
+    if (q) params.search = q
+    if (onlyAdmins.value) params.role = 'admin'
     const [usersRes, permRes] = await Promise.all([
-      adminApi.getUsers(),
-      adminApi.getPermissionList()
+      adminApi.getUsers(params),
+      permissionList.value.length ? Promise.resolve(null) : adminApi.getPermissionList()
     ])
-    if (usersRes.success) users.value = usersRes.data
-    if (permRes.success) permissionList.value = permRes.data
+    if (usersRes.success) {
+      users.value = usersRes.data || []
+      total.value = usersRes.total ?? users.value.length
+      totalPages.value = usersRes.totalPages || Math.max(1, Math.ceil(total.value / pageSize))
+    }
+    if (permRes && permRes.success) permissionList.value = permRes.data
   } catch (err) {
     console.error('خطا در دریافت اطلاعات:', err)
     alert('خطا در دریافت اطلاعات: ' + (err.response?.data?.message || err.message))
@@ -28,15 +46,45 @@ const fetchData = async () => {
   }
 }
 
+const goToPage = (p) => {
+  const t = Math.min(Math.max(1, p), totalPages.value)
+  if (t === page.value) return
+  page.value = t
+  fetchData()
+}
+const visiblePages = computed(() => {
+  const t = totalPages.value
+  const c = page.value
+  if (t <= 7) return Array.from({ length: t }, (_, i) => i + 1)
+  const list = [1]
+  if (c > 3) list.push('...')
+  for (let i = Math.max(2, c - 1); i <= Math.min(t - 1, c + 1); i++) list.push(i)
+  if (c < t - 2) list.push('...')
+  list.push(t)
+  return list
+})
+const rangeStart = computed(() => (total.value === 0 ? 0 : (page.value - 1) * pageSize + 1))
+const rangeEnd = computed(() => Math.min(page.value * pageSize, total.value))
+
+const displayName = (u) => {
+  const n = String(u?.name || '').trim()
+  if (n) return n
+  const a = Array.isArray(u?.addresses) ? u.addresses.find((x) => x?.fullName) : null
+  return a?.fullName || 'بدون نام'
+}
+
+let searchTimer = null
+watch(searchQuery, () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => { page.value = 1; fetchData() }, 400)
+})
+watch(onlyAdmins, () => { page.value = 1; fetchData() })
+onUnmounted(() => clearTimeout(searchTimer))
+
 onMounted(fetchData)
 
-const filteredUsers = computed(() => {
-  const q = searchQuery.value.trim()
-  if (!q) return users.value
-  return users.value.filter(u =>
-    u.name?.includes(q) || u.email?.includes(q) || u.phone?.includes(q)
-  )
-})
+// فیلتر سمت سرور انجام شده؛ دیگر فیلتر کلاینت لازم نیست
+const filteredUsers = computed(() => users.value)
 
 const openModal = (user) => {
   selectedUser.value = user
@@ -86,6 +134,11 @@ const permLabel = (key) => permissionList.value.find(p => p.key === key)?.label 
       <input v-model="searchQuery" type="text" placeholder="جستجوی نام، ایمیل یا شماره..." />
     </div>
 
+    <label class="only-admins">
+      <input type="checkbox" v-model="onlyAdmins" />
+      <span>فقط ادمین‌ها</span>
+    </label>
+
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
       <span>در حال بارگذاری...</span>
@@ -93,10 +146,10 @@ const permLabel = (key) => permissionList.value.find(p => p.key === key)?.label 
 
     <div v-else class="users-list">
       <div v-for="user in filteredUsers" :key="user._id" class="user-card">
-        <div class="user-avatar">{{ (user.name || '?').charAt(0) }}</div>
+        <div class="user-avatar">{{ displayName(user).charAt(0) }}</div>
         <div class="user-info">
           <span class="user-name">
-            {{ user.name }}
+            {{ displayName(user) }}
             <span v-if="user.isSuperAdmin" class="super-badge">مدیر کل</span>
             <span v-else-if="user.role === 'admin'" class="admin-badge">ادمین</span>
           </span>
@@ -114,6 +167,23 @@ const permLabel = (key) => permissionList.value.find(p => p.key === key)?.label 
       <div v-if="filteredUsers.length === 0" class="empty-state">
         <span class="empty-icon">👥</span>
         <span>کاربری یافت نشد</span>
+      </div>
+
+      <!-- صفحه‌بندی -->
+      <div v-if="total > pageSize" class="pagination-bar">
+        <span class="pagination-info">
+          نمایش {{ rangeStart.toLocaleString('fa-IR') }} تا {{ rangeEnd.toLocaleString('fa-IR') }} از {{ total.toLocaleString('fa-IR') }} کاربر
+        </span>
+        <div class="pagination-btns">
+          <button class="page-btn" :disabled="page <= 1 || loading" @click="goToPage(page - 1)">قبلی</button>
+          <template v-for="(p, idx) in visiblePages" :key="idx">
+            <span v-if="p === '...'" class="page-dots">…</span>
+            <button v-else class="page-btn" :class="{ active: p === page }" :disabled="loading" @click="goToPage(p)">
+              {{ p.toLocaleString('fa-IR') }}
+            </button>
+          </template>
+          <button class="page-btn" :disabled="page >= totalPages || loading" @click="goToPage(page + 1)">بعدی</button>
+        </div>
       </div>
     </div>
 
@@ -150,6 +220,16 @@ const permLabel = (key) => permissionList.value.find(p => p.key === key)?.label 
 </template>
 
 <style scoped>
+.only-admins { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 0.85rem; cursor: pointer; opacity: 0.8; }
+.only-admins input { width: 16px; height: 16px; accent-color: #c5a059; cursor: pointer; }
+.pagination-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+.pagination-info { font-size: 0.82rem; opacity: 0.65; }
+.pagination-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-btn { min-width: 34px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #fff; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.page-btn:hover:not(:disabled) { background: rgba(255,255,255,0.1); }
+.page-btn.active { background: rgba(197,160,89,0.2); border-color: rgba(197,160,89,0.5); color: #facc6b; }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-dots { padding: 0 4px; opacity: 0.4; }
 .admin-admins { display: flex; flex-direction: column; gap: 20px; }
 .page-title { font-size: 1.5rem; font-weight: 700; margin: 0; }
 .page-subtitle { font-size: 0.9rem; opacity: 0.5; margin: 4px 0 0; }

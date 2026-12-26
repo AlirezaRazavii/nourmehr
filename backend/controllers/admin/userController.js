@@ -34,7 +34,10 @@ const faSearchSource = (raw) => {
     if (/[0-9۰-۹٠-٩]/.test(ch)) { tokens.push(digitClass(ch)); continue; }
     tokens.push(escapeRegex(ch));
   }
-  return tokens.join('[\\s\\u200c]*');
+  // ⚠️ مونگو از PCRE استفاده می‌کند و \uXXXX را نمی‌فهمد (خطا می‌دهد).
+  //    پس کاراکتر واقعیِ نیم‌فاصله داخل کلاس می‌آید، نه escape.
+  if (!tokens.length) return null;
+  return tokens.join('[\\s‌]*');
 };
 
 const getUsers = async (req, res) => {
@@ -45,7 +48,7 @@ const getUsers = async (req, res) => {
     const filter = {};
     if (search) {
       const safe = faSearchSource(search);
-      filter.$or = [
+      if (safe) filter.$or = [
         { name: { $regex: safe, $options: 'i' } },
         { email: { $regex: safe, $options: 'i' } },
         { phone: { $regex: safe, $options: 'i' } },
