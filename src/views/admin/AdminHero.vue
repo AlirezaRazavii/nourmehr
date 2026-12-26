@@ -190,8 +190,6 @@ onMounted(() => { load(); loadCampaigns() })
           <label class="switch-row"><input type="checkbox" v-model="settings.pauseOnHover" /> توقف با نگه‌داشتن ماوس</label>
           <label class="switch-row"><input type="checkbox" v-model="settings.showTimer" /> نمایش تایمر</label>
           <label class="switch-row"><input type="checkbox" v-model="settings.showCounter" /> نمایش شمارنده</label>
-          <label class="switch-row"><input type="checkbox" v-model="settings.showBgTypography" /> نمایش متن بزرگ پس‌زمینه</label>
-          <label class="switch-row"><input type="checkbox" v-model="settings.showCornerDeco" /> نمایش دکور گوشه‌ها</label>
           <label class="switch-row"><input type="checkbox" v-model="settings.enableFloat" /> انیمیشن شناور تصویر</label>
 
           <label class="field"><span>سرعت تعویض (میلی‌ثانیه)</span><input type="number" min="1000" step="500" v-model.number="settings.autoplayDelay" /></label>

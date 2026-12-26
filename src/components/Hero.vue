@@ -77,6 +77,20 @@ const bgStyle = computed(() => {
   return { filter: `brightness(${Number.isFinite(b) ? b : 0.38})` }
 })
 
+/* ───────── ⭐ نوع ترنزیشن (کلید موجود پنل، حالا واقعاً کار می‌کند) ─────────
+   slide = حالت فعلی و پیش‌فرض (rise برای متن، pop برای تصویر)
+   fade  = فقط محو‌شدن، بدون جابه‌جایی
+   zoom  = محو + بزرگ‌نمایی نرم
+   نام‌ها با پیشوند h ساخته شده‌اند تا با کلاس‌های فعلی تداخل نکنند. */
+const textTransition = computed(() => {
+  const t = settings.value.transitionType
+  return t === 'fade' ? 'hfade' : t === 'zoom' ? 'hzoom' : 'rise'
+})
+const mediaTransition = computed(() => {
+  const t = settings.value.transitionType
+  return t === 'fade' ? 'hfade' : t === 'zoom' ? 'hzoom' : 'pop'
+})
+
 /* ───────── links ───────── */
 const isExternal = (l) => /^(https?:)?\/\//i.test(String(l || ''))
 
@@ -357,7 +371,9 @@ watch(locale, () => { stop(); seen.clear(); load() })
     >
       <!-- متن -->
       <div class="hero__text">
-        <Transition name="rise" mode="out-in">
+      <div class="hero__media" :class="{ floating: settings.enableFloat !== false }">
+        <span class="glow" aria-hidden="true"></span>
+        <Transition :name="mediaTransition" mode="out-in">
           <div :key="index" class="stack">
             <span v-if="active.title" class="eyebrow" :class="{ fa: isFa(active.title) }">
               <i class="dot"></i>{{ active.title }}
@@ -676,6 +692,26 @@ watch(locale, () => { stop(); seen.clear(); load() })
 .pop-enter-from { opacity: 0; transform: translateY(18px) scale(.965); }
 .pop-leave-to   { opacity: 0; transform: translateY(-10px) scale(.985); }
 
+/* ⭐ حالت fade — فقط opacity */
+.hfade-enter-active { transition: opacity .45s ease; }
+.hfade-leave-active { transition: opacity .25s ease; }
+.hfade-enter-from, .hfade-leave-to { opacity: 0; }
+
+/* ⭐ حالت zoom — محو + بزرگ‌نمایی نرم */
+.hzoom-enter-active { transition: opacity .5s ease, transform .65s cubic-bezier(.16,1,.3,1); }
+.hzoom-leave-active { transition: opacity .28s ease, transform .28s ease; }
+.hzoom-enter-from { opacity: 0; transform: scale(.92); }
+.hzoom-leave-to   { opacity: 0; transform: scale(1.04); }
+
+/* ⭐ شناور شدن ملایم ستون تصویر (کلید enableFloat پنل).
+   روی «hero__media» اعمال می‌شود نه روی خودِ img، چون انیمیشنِ transform
+   ترنزیشن‌های ورود/خروج عکس را خنثی می‌کرد. */
+.hero__media.floating { animation: heroFloat 7s ease-in-out infinite; }
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
 /* ── hover فقط روی دسکتاپ ── */
 @media (hover: hover) and (pointer: fine) {
   .cta:hover { background: var(--accent); color: #08090d; gap: 15px; box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 32%, transparent); }
@@ -731,9 +767,12 @@ watch(locale, () => { stop(); seen.clear(); load() })
   .bg-enter-active, .bg-leave-active,
   .rise-enter-active, .rise-leave-active,
   .pop-enter-active, .pop-leave-active,
+  .hfade-enter-active, .hfade-leave-active,
+  .hzoom-enter-active, .hzoom-leave-active,
   .cta, .arrow, .dot-btn, .hero__inner { transition-duration: .01ms !important; }
-  .rise-enter-from, .pop-enter-from { transform: none; }
+  .rise-enter-from, .pop-enter-from, .hzoom-enter-from, .hzoom-leave-to { transform: none; }
   .dot-btn.on .fill { animation: none; transform: scaleX(1); }
+  .hero__media.floating { animation: none; }
   .sk-ring { animation: none; }
 }
 </style>
