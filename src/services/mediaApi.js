@@ -1,0 +1,15 @@
+// src/services/mediaApi.js
+import api from './api'
+
+// کتابخانهٔ رسانه
+export const getMedia = (params = {}) => api.get('/admin/media', { params })
+export const getMediaStats = (refresh = false) =>
+  api.get('/admin/media/stats', { params: refresh ? { refresh: 1 } : {} })
+export const getMediaUsage = (key) => api.get('/admin/media/usage', { params: { key } })
+
+// حذف به سطل زباله (سرور فایل‌های در‌استفاده را رد می‌کند)
+export const deleteMedia = (keys, reason = 'manual') =>
+  api.post('/admin/media/delete', { keys, reason })
+
+// پاک‌سازی یتیم‌ها — dryRun فقط پیش‌نمایش می‌دهد
+export const purgeOrphans = (payload = {}) => api.post('/admin/media/purge-orphans', payload)

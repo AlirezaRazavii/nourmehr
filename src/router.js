@@ -117,6 +117,7 @@ const routes = [
       { path: 'reviews', name: 'AdminReviews', component: () => import('./views/admin/AdminReviews.vue') },
       { path: 'admins', name: 'AdminAdmins', component: () => import('./views/admin/AdminAdmins.vue') },
       { path: 'hero', name: 'AdminHero', component: AdminHero, meta: { title: 'مدیریت هیرو' } },
+      { path: 'media', name: 'AdminMedia', component: () => import('./views/admin/AdminMedia.vue'), meta: { title: 'مدیریت رسانه' } },
     ]
   },
 
