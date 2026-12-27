@@ -81,6 +81,7 @@ let searchTimer = null
 let suppressWatch = false
 
 const SORT_MAP = {
+  manual: 'manual',
   newest: 'newest',
   'price-low': 'price_asc',
   'price-high': 'price_desc',
@@ -96,7 +97,7 @@ const fetchProducts = async (slug, targetPage = 1) => {
   const params = {
     page: targetPage,
     limit: PAGE_SIZE,
-    sort: SORT_MAP[selectedSort.value] || 'newest',
+    sort: SORT_MAP[selectedSort.value] || 'manual',
   }
   const q = searchQuery.value.trim()
   if (q) params.search = q
@@ -212,13 +213,14 @@ const isSearchFocused = ref(false)
 const searchInput = ref(null)
 
 const sortOptions = [
+  { value: 'manual', label: 'چیدمان ما' },
   { value: 'newest', label: 'جدیدترین' },
   { value: 'price-low', label: 'ارزان‌ترین' },
   { value: 'price-high', label: 'گران‌ترین' },
   { value: 'popular', label: 'محبوب‌ترین' }
 ]
 
-const selectedSort = ref('newest')
+const selectedSort = ref('manual')
 
 // ⭐ جست‌وجو/مرتب‌سازی حالا سمت سرور انجام می‌شود؛ این فقط لیست صفحهٔ جاری است
 const filteredProducts = computed(() => apiProducts.value)
@@ -265,7 +267,7 @@ watch(() => route.params.slug, (slug) => {
   // تعویض کالکشن → جست‌وجو/مرتب‌سازی ریست شود (بدون درخواست اضافه)
   suppressWatch = true
   searchQuery.value = ''
-  selectedSort.value = 'newest'
+  selectedSort.value = 'manual'
   nextTick(() => { suppressWatch = false })
   fetchProducts(slug, 1)
 }, { immediate: false })

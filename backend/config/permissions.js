@@ -14,6 +14,7 @@ const PERMISSIONS = {
   SETTINGS: 'settings',
   HERO: 'hero',
   MEDIA: 'media',
+  ORDERING: 'ordering',
 };
 
 // لیست برای نمایش در پنل (با برچسب فارسی) — برای ساخت/ویرایش ادمین در فرانت
@@ -32,6 +33,7 @@ const PERMISSION_LIST = [
   { key: PERMISSIONS.SETTINGS, label: 'تنظیمات' },
   { key: PERMISSIONS.HERO, label: 'مدیریت هیرو (اسلایدر اصلی)' },
   { key: PERMISSIONS.MEDIA, label: 'مدیریت رسانه (تصاویر و سطل زباله)' },
+  { key: PERMISSIONS.ORDERING, label: 'چیدمان محصولات (ترتیب نمایش)' },
 ];
 
 module.exports = { PERMISSIONS, PERMISSION_LIST };

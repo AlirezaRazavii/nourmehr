@@ -243,10 +243,10 @@ router.delete('/products/:id', hasPermission(PERMISSIONS.PRODUCTS), deleteProduc
    دسترسی همان PRODUCTS — کسی که محصول را مدیریت می‌کند، چیدمانش را هم می‌چیند.
    مسیرها قبل از '/products/:id' تعریف نشده‌اند ولی چون پیشوندشان
    '/ordering' است هیچ تداخلی با پارامتر ندارند. */
-router.get('/ordering/scopes', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.listScopes);
-router.get('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.getOrder);
-router.put('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.saveOrder);
-router.delete('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.resetOrder);
+router.get('/ordering/scopes', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.listScopes);
+router.get('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.getOrder);
+router.put('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.saveOrder);
+router.delete('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.resetOrder);
 
 /* ------------------------------ دسته‌بندی‌ها -------------------------------- */
 router.post(
