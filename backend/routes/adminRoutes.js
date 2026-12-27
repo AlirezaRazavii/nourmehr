@@ -41,6 +41,7 @@ const reviewController = require('../controllers/admin/reviewController');
 const notificationController = require('../controllers/admin/notificationController');
 const heroCtrl = require('../controllers/admin/heroController');
 const mediaCtrl = require('../controllers/admin/mediaController');
+const orderingCtrl = require('../controllers/admin/orderingController');
 
 const { CHANGEFREQS } = require('../models/shared/seoSchema');
 const Blog = require('../models/Blog');
@@ -237,6 +238,15 @@ router.post('/products', hasPermission(PERMISSIONS.PRODUCTS), createProduct);
 router.get('/products/:id', hasPermission(PERMISSIONS.PRODUCTS), getProductById);
 router.put('/products/:id', hasPermission(PERMISSIONS.PRODUCTS), updateProduct);
 router.delete('/products/:id', hasPermission(PERMISSIONS.PRODUCTS), deleteProduct);
+
+/* ---------------------- چیدمان دستی محصولات ----------------------
+   دسترسی همان PRODUCTS — کسی که محصول را مدیریت می‌کند، چیدمانش را هم می‌چیند.
+   مسیرها قبل از '/products/:id' تعریف نشده‌اند ولی چون پیشوندشان
+   '/ordering' است هیچ تداخلی با پارامتر ندارند. */
+router.get('/ordering/scopes', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.listScopes);
+router.get('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.getOrder);
+router.put('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.saveOrder);
+router.delete('/ordering', hasPermission(PERMISSIONS.PRODUCTS), orderingCtrl.resetOrder);
 
 /* ------------------------------ دسته‌بندی‌ها -------------------------------- */
 router.post(
