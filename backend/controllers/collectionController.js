@@ -3,6 +3,7 @@ const Campaign = require('../models/Campaign');
 const Product = require('../models/Product');
 const { getOrSet } = require('../utils/cache');
 const { getPriceInfo, withCampaignView } = require('../utils/pricing');
+const { orderDocs, collectionScope } = require('../utils/productOrdering');
 
 // ⭐ هم‌فیلتر با صفحهٔ محصولات: ناموجود هم دیده شود، فقط غیرفعال پنهان بماند
 const PUBLIC_PRODUCT_STATUSES = ['active', 'out_of_stock'];
@@ -125,7 +126,7 @@ const getCollectionBySlugOrId = async (req, res) => {
   try {
     const mongoose = require('mongoose');
     const { id } = req.params;
-    const { page = 1, limit = 24, sort = 'newest', search = '' } = req.query;
+    const { page = 1, limit = 24, sort = 'manual', search = '' } = req.query;
 
     const or = [{ slug: id }];
     if (mongoose.Types.ObjectId.isValid(id)) or.push({ _id: id });
@@ -167,11 +168,25 @@ const getCollectionBySlugOrId = async (req, res) => {
        سورت کند؛ در این دو حالت همهٔ اقلام گرفته، قیمت‌گذاری و در حافظه
        مرتب و صفحه‌بندی می‌شوند. بقیهٔ حالت‌ها مثل قبل در دیتابیس سورت می‌شوند. */
     const byPrice = sort === 'price_asc' || sort === 'price_desc';
+    // ⭐ manual = چیدمان دستی ادمین؛ حالت پیش‌فرض. مثل سورت قیمت باید
+    //    در حافظه انجام شود چون ترتیب در یک لیست بیرونی است، نه در کاتالوگ.
+    const byManual = !byPrice && sort !== 'popular' && sort !== 'newest';
 
     let items;
     let total;
 
-    if (byPrice) {
+    if (byManual) {
+      const all = await Product.find(filter)
+        .populate('category')
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(PRICE_SORT_MAX)
+        .lean();
+
+      const ordered = await orderDocs(all, collectionScope(collection._id));
+      const priced = ordered.map(formatProduct);
+      total = await Product.countDocuments(filter);
+      items = priced.slice(skip, skip + limitNum);
+    } else if (byPrice) {
       const all = await Product.find(filter)
         .populate('category')
         .sort({ price: sort === 'price_asc' ? 1 : -1, _id: 1 })

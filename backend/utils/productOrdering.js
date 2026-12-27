@@ -102,21 +102,30 @@ const applyOrder = (docs, ids) => {
   return placed.map((x) => x.d).concat(rest);
 };
 
+/* اگر این حوزه چیدمان اختصاصی نداشت، چیدمان «سراسری» پایه است.
+   یعنی یک‌بار global را بچین، همه‌جا همان ترتیب دیده می‌شود؛ بعد اگر
+   خواستی، برای یک دسته/کالکشن ترتیب اختصاصی بگذار. */
+const resolveIds = async (scope) => {
+  const ids = await loadIds(scope);
+  if (ids.length || scope === GLOBAL_SCOPE) return ids;
+  return loadIds(GLOBAL_SCOPE);
+};
+
 /** میان‌بر: چیدمان یک حوزه را بخوان و روی آرایه اعمال کن */
 const orderDocs = async (docs, scope) => {
   if (!isValidScope(scope)) return Array.isArray(docs) ? docs.slice() : [];
-  const ids = await loadIds(scope);
+  const ids = await resolveIds(scope);
   return applyOrder(docs, ids);
 };
 
-/** آیا این حوزه چیدمان دستی دارد؟ (برای اینکه بدانیم سورت پیش‌فرض را عوض کنیم) */
+/** آیا این حوزه چیدمان دستی دارد؟ (اختصاصی یا ارثی از global) */
 const hasOrder = async (scope) => {
   if (!isValidScope(scope)) return false;
-  return (await loadIds(scope)).length > 0;
+  return (await resolveIds(scope)).length > 0;
 };
 
 module.exports = {
   SCOPE_RE, GLOBAL_SCOPE, CACHE_TTL, MAX_IDS,
   isValidScope, parseScope, categoryScope, collectionScope,
-  loadIds, invalidateOrdering, applyOrder, orderDocs, hasOrder,
+  loadIds, resolveIds, invalidateOrdering, applyOrder, orderDocs, hasOrder,
 };

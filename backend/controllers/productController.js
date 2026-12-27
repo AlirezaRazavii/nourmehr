@@ -5,6 +5,7 @@ const { getOrSet, KEYS } = require('../utils/cache');
 const { countView } = require('../utils/viewCounter');
 const { applyPercent, withCampaignView } = require('../utils/pricing');
 const { buildCampaignOffers } = require('../utils/campaignRegistry');
+const { orderDocs, categoryScope, GLOBAL_SCOPE } = require('../utils/productOrdering');
 
 const LIST_FIELDS =
   'name slug mainImage price oldPrice discountPercent stock status category ' +
@@ -42,7 +43,14 @@ const fail = (res, error, code = 500) => {
   });
 };
 
+/* ⭐ manual = چیدمان دستی ادمین (حالت پیش‌فرض سایت).
+   دیتابیس نمی‌تواند بر اساس لیست بیرونی سورت کند، پس در این حالت کل
+   مجموعهٔ فیلترشده گرفته، در حافظه مرتب و بعد صفحه‌بندی می‌شود.
+   ترتیب پایهٔ دیتابیس همان «جدیدترین» است تا محصولاتِ چیده‌نشده ته صف بیایند. */
+const MANUAL_MAX = 2000;
+
 const SORTS = {
+  manual: { createdAt: -1, _id: -1 },
   price_asc: { price: 1, _id: 1 },
   price_desc: { price: -1, _id: 1 },
   newest: { createdAt: -1, _id: -1 },
@@ -51,12 +59,12 @@ const SORTS = {
 
 const getProducts = async (req, res) => {
   try {
-    const { category, search, sort = 'newest' } = req.query;
+    const { category, search, sort = 'manual' } = req.query;
     const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
     // باگ ۳: سقف ۶۰ → ۲۰۰ تا صفحه‌ی محصولات بتواند کل کاتالوگ را برای فیلتر سمت کلاینت بگیرد
     const limitNum = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 12));
     const q = String(search || '').trim().slice(0, 80);
-    const sortKey = SORTS[sort] ? sort : 'newest';
+    const sortKey = SORTS[sort] ? sort : 'manual';
     const cat = String(category || 'all').trim().slice(0, 80);
 
     const cacheKey =
@@ -89,19 +97,30 @@ const getProducts = async (req, res) => {
         ];
       }
 
+      const manual = sortKey === 'manual';
+      const base = Product.find(filter)
+        .select(LIST_FIELDS)
+        .populate('category', 'name slug icon parents')
+        .sort(SORTS[sortKey]);
+
       const [docs, total] = await Promise.all([
-        Product.find(filter)
-          .select(LIST_FIELDS)
-          .populate('category', 'name slug icon parents')
-          .sort(SORTS[sortKey])
-          .skip((pageNum - 1) * limitNum)
-          .limit(limitNum)
-          .lean(),
+        (manual
+          ? base.limit(MANUAL_MAX)
+          : base.skip((pageNum - 1) * limitNum).limit(limitNum)
+        ).lean(),
         Product.countDocuments(filter),
       ]);
 
       // ⭐ فقط دادهٔ خام کش می‌شود؛ قیمت بیرون از کش محاسبه می‌شود
-      return { data: docs, total };
+      if (!manual) return { data: docs, total };
+
+      // چیدمان دستی: حوزه = دستهٔ انتخاب‌شده، وگرن «همهٔ محصولات»
+      const scope = filter.category ? categoryScope(filter.category) : GLOBAL_SCOPE;
+      const ordered = await orderDocs(docs, scope);
+      return {
+        data: ordered.slice((pageNum - 1) * limitNum, pageNum * limitNum),
+        total,
+      };
     });
 
     res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
