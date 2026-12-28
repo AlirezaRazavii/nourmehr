@@ -6,7 +6,7 @@
  * ذخیره فقط لیست شناسه‌ها را می‌فرستد؛ کاتالوگ دست‌نخورده می‌ماند.
  */
 import { ref, computed, onMounted } from 'vue'
-import { getOrderingScopes, getOrdering, saveOrdering, resetOrdering } from '../../services/orderingApi'
+import { getOrderingScopes, getOrdering, saveOrdering, resetOrdering, copyOrdering } from '../../services/orderingApi'
 import { getImageUrl } from '../../utils/imageUrl'
 
 const loading = ref(true)
@@ -20,6 +20,24 @@ const toast = ref('')
 const dragIndex = ref(-1)
 const overIndex = ref(-1)
 const q = ref('')
+
+const selected = ref([])          // انتخاب چندتایی برای جابه‌جایی گروهی
+const pins = ref([])              // سنجاق‌شده‌ها (همیشه اول)
+const categoryOrder = ref([])     // ترتیب بلوک دسته‌ها
+const blocks = ref([])            // دسته‌های حاضر در این حوزه
+const showCopy = ref(false)
+const copyFrom = ref('')
+const MAX_PINS = 100
+
+const AUTO_SORTS = [
+  { key: 'price_asc', label: 'ارزان‌ترین' },
+  { key: 'price_desc', label: 'گران‌ترین' },
+  { key: 'newest', label: 'جدیدترین' },
+  { key: 'sold', label: 'پرفروش‌ترین' },
+  { key: 'views', label: 'پربازدیدترین' },
+  { key: 'rating', label: 'بهترین امتیاز' },
+  { key: 'stock', label: 'موجودها اول' },
+]
 
 const KIND_LABEL = { global: 'سراسری', category: 'دسته', collection: 'کالکشن' }
 
@@ -50,6 +68,10 @@ const loadOrder = async () => {
     const d = res.data ?? res
     rows.value = Array.isArray(d.data) ? d.data : []
     meta.value = { hasCustom: !!d.hasCustom, inheritsGlobal: !!d.inheritsGlobal, total: d.total || 0 }
+    pins.value = Array.isArray(d.pins) ? d.pins.map(String) : []
+    categoryOrder.value = Array.isArray(d.categoryOrder) ? d.categoryOrder.map(String) : []
+    blocks.value = Array.isArray(d.blocks) ? d.blocks : []
+    selected.value = []
     dirty.value = false
   } catch (e) {
     showToast('خطا در خواندن چیدمان')
@@ -99,11 +121,107 @@ const onDrop = (i, e) => {
 }
 const onDragEnd = () => { dragIndex.value = -1; overIndex.value = -1 }
 
+/* ---------- الف) مرتب‌سازی خودکار ---------- */
+const metric = (r, key) => {
+  if (key === 'price_asc' || key === 'price_desc') return Number(r.price) || 0
+  if (key === 'newest') return new Date(r.createdAt || 0).getTime() || 0
+  if (key === 'sold') return Number(r.sold) || 0
+  if (key === 'views') return Number(r.viewsCount) || 0
+  if (key === 'rating') return (Number(r.ratingAverage) || 0) * 1000 + (Number(r.ratingCount) || 0)
+  if (key === 'stock') return (r.status === 'out_of_stock' ? 0 : 1) * 1e12 + (Number(r.stock) || 0)
+  return 0
+}
+const autoSort = (key) => {
+  const asc = key === 'price_asc'
+  rows.value = rows.value.slice().sort((a, b) => {
+    const d = metric(a, key) - metric(b, key)
+    return asc ? d : -d
+  })
+  dirty.value = true
+  showToast('مرتب شد — حالا دستی ریزتنظیم کن و ذخیره کن')
+}
+
+/* ---------- ج) انتخاب چندتایی + جابه‌جایی گروهی ---------- */
+const isSelected = (id) => selected.value.includes(String(id))
+const toggleSelect = (id) => {
+  const k = String(id)
+  const i = selected.value.indexOf(k)
+  if (i >= 0) selected.value.splice(i, 1)
+  else selected.value.push(k)
+}
+const selectableIds = computed(() => filtered.value.map((r) => String(r._id)))
+const allSelected = computed(() =>
+  selectableIds.value.length > 0 && selectableIds.value.every((id) => selected.value.includes(id))
+)
+const toggleSelectAll = () => {
+  if (allSelected.value) selected.value = []
+  else selected.value = selectableIds.value.slice()
+}
+const bulkMove = (where) => {
+  if (!selected.value.length) return
+  const set = new Set(selected.value)
+  const picked = rows.value.filter((r) => set.has(String(r._id)))
+  const rest = rows.value.filter((r) => !set.has(String(r._id)))
+  rows.value = where === 'top' ? picked.concat(rest) : rest.concat(picked)
+  dirty.value = true
+}
+
+/* ---------- د) سنجاق ---------- */
+const isPinned = (id) => pins.value.includes(String(id))
+const togglePin = (id) => {
+  const k = String(id)
+  const i = pins.value.indexOf(k)
+  if (i >= 0) pins.value.splice(i, 1)
+  else {
+    if (pins.value.length >= MAX_PINS) { showToast('حداکثر ' + MAX_PINS + ' سنجاق'); return }
+    pins.value.push(k)
+  }
+  dirty.value = true
+}
+
+/* ---------- ز) پیش‌نمایش در سایت ---------- */
+const previewUrl = computed(() => {
+  const s = currentScope.value
+  if (!s) return '/fa/products'
+  if (s.kind === 'collection') return '/fa/collection/' + s.slug
+  if (s.kind === 'category') return '/fa/products?category=' + s.slug
+  return '/fa/products'
+})
+const openPreview = () => {
+  if (dirty.value) { showToast('اول ذخیره کن، بعد پیش‌نمایش را ببین'); return }
+  window.open(previewUrl.value, '_blank', 'noopener')
+}
+
+/* ---------- هـ) کپی چیدمان از حوزهٔ دیگر ---------- */
+const copySources = computed(() =>
+  scopes.value.filter((s) => s.scope !== scope.value && s.customCount > 0)
+)
+const doCopy = async () => {
+  if (!copyFrom.value) return
+  saving.value = true
+  try {
+    const res = await copyOrdering(copyFrom.value, scope.value)
+    const d = res.data ?? res
+    showCopy.value = false
+    copyFrom.value = ''
+    showToast('کپی شد ✓ (' + num(d.count) + ' محصول)')
+    await loadScopes()
+    await loadOrder()
+  } catch (e) {
+    showToast((e && e.response && e.response.data && e.response.data.message) || 'خطا در کپی چیدمان')
+  } finally {
+    saving.value = false
+  }
+}
+
 /* ---------- ذخیره / بازنشانی ---------- */
 const save = async () => {
   saving.value = true
   try {
-    await saveOrdering(scope.value, rows.value.map((r) => r._id))
+    await saveOrdering(scope.value, rows.value.map((r) => r._id), {
+      pins: pins.value,
+      categoryOrder: categoryOrder.value,
+    })
     showToast('چیدمان ذخیره شد ✓')
     await loadScopes()
     await loadOrder()
@@ -186,6 +304,33 @@ onMounted(async () => {
       <span v-if="q.trim()" class="hint">درگ در حالت جستجو غیرفعال است — از ↑↓ استفاده کنید.</span>
     </div>
 
+    <!-- الف) مرتب‌سازی خودکار + ز) پیش‌نمایش + هـ) کپی -->
+    <div class="auto-bar">
+      <span class="auto-label">مرتب‌سازی سریع:</span>
+      <button
+        v-for="a in AUTO_SORTS"
+        :key="a.key"
+        class="chip-btn"
+        :disabled="loading || saving || !rows.length"
+        @click="autoSort(a.key)"
+      >{{ a.label }}</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" :disabled="loading || saving" @click="openPreview">👁 پیش‌نمایش</button>
+      <button class="btn ghost" :disabled="loading || saving || !copySources.length" @click="showCopy = true">⧉ کپی چیدمان</button>
+    </div>
+
+    <!-- ج) انتخاب گروهی -->
+    <div class="sel-bar">
+      <label class="check">
+        <input type="checkbox" :checked="allSelected" :disabled="!selectableIds.length" @change="toggleSelectAll" />
+        <span>انتخاب همهٔ این نما</span>
+      </label>
+      <span class="sel-info">{{ num(selected.length) }} انتخاب</span>
+      <button class="btn ghost" :disabled="!selected.length || saving" @click="bulkMove('top')">⤒ ببر اول</button>
+      <button class="btn ghost" :disabled="!selected.length || saving" @click="bulkMove('bottom')">⤓ ببر آخر</button>
+      <span class="pin-info">📌 {{ num(pins.length) }} سنجاق</span>
+    </div>
+
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
       <span>در حال بارگذاری…</span>
@@ -206,6 +351,9 @@ onMounted(async () => {
           @drop="onDrop(rows.indexOf(r), $event)"
           @dragend="onDragEnd"
         >
+          <label class="row-check">
+            <input type="checkbox" :checked="isSelected(r._id)" @change="toggleSelect(r._id)" />
+          </label>
           <span class="pos">{{ num(rows.indexOf(r) + 1) }}</span>
           <span class="grip" :class="{ off: !canDrag }" aria-hidden="true">⠿</span>
           <img v-if="r.mainImage" class="thumb" :src="getImageUrl(r.mainImage)" :alt="pick(r.name)" loading="lazy" />
@@ -216,9 +364,13 @@ onMounted(async () => {
               {{ price(r.price) }} تومان
               <span v-if="r.status === 'out_of_stock'" class="tag oos">ناموجود</span>
               <span v-if="!r.placed && meta.hasCustom" class="tag unplaced">چیده‌نشده</span>
+              <span class="tag cat">{{ r.categoryName }}</span>
+              <span v-if="r.sold" class="tag metric">فروش {{ num(r.sold) }}</span>
+              <span v-if="isPinned(r._id)" class="tag pin">سنجاق</span>
             </span>
           </span>
           <span class="moves">
+            <button class="mv pin-btn" :class="{ on: isPinned(r._id) }" @click="togglePin(r._id)" title="سنجاق">📌</button>
             <button class="mv" :disabled="rows.indexOf(r) === 0" @click="toTop(rows.indexOf(r))" title="اول">⤒</button>
             <button class="mv" :disabled="rows.indexOf(r) === 0" @click="up(rows.indexOf(r))" title="بالا">↑</button>
             <button class="mv" :disabled="rows.indexOf(r) === rows.length - 1" @click="down(rows.indexOf(r))" title="پایین">↓</button>
@@ -227,6 +379,33 @@ onMounted(async () => {
         </li>
       </ul>
     </template>
+
+    <!-- هـ) مودال کپی چیدمان -->
+    <div v-if="showCopy" class="modal-backdrop" @click.self="showCopy = false">
+      <div class="modal">
+        <div class="modal-head">
+          <b>کپی چیدمان از حوزهٔ دیگر</b>
+          <button class="btn tiny" @click="showCopy = false">بستن ✕</button>
+        </div>
+        <p class="hint">
+          چیدمان مبدأ در «{{ currentScope ? currentScope.label : '' }}» کپی می‌شود.
+          فقط محصولاتی که در این حوزه هم هستند منتقل می‌شوند.
+        </p>
+        <label class="field">
+          <span>مبدأ</span>
+          <select v-model="copyFrom">
+            <option value="">— انتخاب کنید —</option>
+            <option v-for="s in copySources" :key="s.scope" :value="s.scope">
+              {{ KIND_LABEL[s.kind] || s.kind }} · {{ s.label }} ({{ num(s.customCount) }})
+            </option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button class="btn primary" :disabled="!copyFrom || saving" @click="doCopy">کپی کن</button>
+          <button class="btn ghost" :disabled="saving" @click="showCopy = false">انصراف</button>
+        </div>
+      </div>
+    </div>
 
     <transition name="fade">
       <div v-if="toast" class="toast">{{ toast }}</div>
@@ -291,6 +470,32 @@ onMounted(async () => {
 .mv:hover:not(:disabled) { background: rgba(197,160,89,.2); border-color: rgba(197,160,89,.45); }
 .mv:disabled { opacity: .3; cursor: not-allowed; }
 
+.auto-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+.auto-label { font-size: .78rem; opacity: .6; }
+.chip-btn { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .76rem; cursor: pointer; }
+.chip-btn:hover:not(:disabled) { background: rgba(197,160,89,.18); border-color: rgba(197,160,89,.45); color: #facc6b; }
+.chip-btn:disabled { opacity: .4; cursor: not-allowed; }
+.auto-bar .spacer { flex: 1; }
+.sel-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: rgba(197,160,89,.06); border: 1px solid rgba(197,160,89,.22); }
+.check { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; cursor: pointer; }
+.check input, .row-check input { width: 16px; height: 16px; accent-color: #c5a059; cursor: pointer; }
+.sel-info { font-size: .78rem; opacity: .7; }
+.pin-info { font-size: .78rem; color: #facc6b; margin-inline-start: auto; }
+.row-check { display: flex; align-items: center; flex-shrink: 0; }
+.tag.cat { color: #93c5fd; border-color: rgba(96,165,250,.35); }
+.tag.metric { color: #4ade80; border-color: rgba(34,197,94,.35); }
+.tag.pin { color: #facc6b; border-color: rgba(197,160,89,.5); background: rgba(197,160,89,.12); }
+.mv.pin-btn.on { background: rgba(197,160,89,.25); border-color: rgba(197,160,89,.6); }
+.btn.tiny { padding: 5px 10px; font-size: .74rem; }
+.hint { font-size: .82rem; line-height: 1.9; opacity: .7; margin: 0 0 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; }
+.field span { opacity: .6; }
+.field select { min-height: 40px; line-height: normal; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.12); color: #fff; font-family: inherit; font-size: .85rem; }
+.field select option { background: #0a0f24; color: #fff; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { width: min(520px, 94vw); padding: 20px; border-radius: 16px; background: #0a0f24; border: 1px solid rgba(255,255,255,.12); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .toast { position: fixed; bottom: 24px; inset-inline-start: 24px; z-index: 3000; padding: 12px 18px; border-radius: 12px; background: #0a0f24; border: 1px solid rgba(197,160,89,.4); color: #facc6b; font-size: .85rem; }
 .fade-enter-active, .fade-leave-active { transition: opacity .25s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
