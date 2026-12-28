@@ -94,11 +94,6 @@ const getHomeCollections = async (req, res) => {
         .lean();
 
       return Promise.all(collections.map(async (col) => {
-        /* ⭐ چیدمان دستی باید مثل صفحهٔ خودِ کالکشن اعمال شود.
-           نکتهٔ حیاتی: اول «کل» مجموعه گرفته و مرتب می‌شود، بعد بریده می‌شود؛
-           اگر مثل قبل اول limit می‌خورد، فقط ۱۰ محصولِ جدیدتر مرتب می‌شدند،
-           نه ۱۰ محصولی که ادمین چیده است.
-           PRICE_SORT_MAX همان سقفِ مرتب‌سازی در حافظه است (کاتالوگ کوچک است). */
         const all = await Product.find({ collections: col._id, status: { $in: PUBLIC_PRODUCT_STATUSES } })
           .populate('category')
           .sort({ createdAt: -1, _id: -1 })

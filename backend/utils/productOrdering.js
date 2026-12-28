@@ -33,20 +33,30 @@ const parseScope = (scope) => {
 const cache = new Map();   // scope -> { at, ids: [String] }
 const inflight = new Map();
 
-const loadIds = async (scope) => {
+const EMPTY = { ids: [], cats: [], pins: [] };
+
+/* یک سند حوزه → سه آرایهٔ تمیزِ رشته‌ای */
+const readConfig = async (scope) => {
   const hit = cache.get(scope);
-  if (hit && Date.now() - hit.at < CACHE_TTL) return hit.ids;
+  if (hit && Date.now() - hit.at < CACHE_TTL) return hit.cfg;
   if (inflight.has(scope)) return inflight.get(scope);
 
   const p = (async () => {
     try {
-      const doc = await ProductOrder.findOne({ scope }).select('productIds').lean();
-      const ids = (doc && Array.isArray(doc.productIds) ? doc.productIds : []).map(String);
-      cache.set(scope, { at: Date.now(), ids });
-      return ids;
+      const doc = await ProductOrder.findOne({ scope })
+        .select('productIds categoryOrder pins')
+        .lean();
+      const arr = (v) => (Array.isArray(v) ? v.map(String) : []);
+      const cfg = {
+        ids: arr(doc && doc.productIds),
+        cats: arr(doc && doc.categoryOrder),
+        pins: arr(doc && doc.pins),
+      };
+      cache.set(scope, { at: Date.now(), cfg });
+      return cfg;
     } catch (e) {
       // خطای دیتابیس نباید لیست محصولات را بشکند؛ ترتیب پیش‌فرض برمی‌گردد
-      return [];
+      return EMPTY;
     } finally {
       inflight.delete(scope);
     }
@@ -54,6 +64,11 @@ const loadIds = async (scope) => {
   inflight.set(scope, p);
   return p;
 };
+
+const isCustom = (cfg) => Boolean(cfg && (cfg.ids.length || cfg.cats.length || cfg.pins.length));
+
+/* سازگاری با کد قبلی */
+const loadIds = async (scope) => (await readConfig(scope)).ids;
 
 const invalidateOrdering = (scope) => {
   if (scope) cache.delete(String(scope));
@@ -105,27 +120,87 @@ const applyOrder = (docs, ids) => {
 /* اگر این حوزه چیدمان اختصاصی نداشت، چیدمان «سراسری» پایه است.
    یعنی یک‌بار global را بچین، همه‌جا همان ترتیب دیده می‌شود؛ بعد اگر
    خواستی، برای یک دسته/کالکشن ترتیب اختصاصی بگذار. */
-const resolveIds = async (scope) => {
-  const ids = await loadIds(scope);
-  if (ids.length || scope === GLOBAL_SCOPE) return ids;
-  return loadIds(GLOBAL_SCOPE);
+const resolveConfig = async (scope) => {
+  const own = await readConfig(scope);
+  if (isCustom(own) || scope === GLOBAL_SCOPE) return own;
+  return readConfig(GLOBAL_SCOPE);
+};
+
+const resolveIds = async (scope) => (await resolveConfig(scope)).ids;
+
+/* ---------------------- بلوک دسته‌بندی + سنجاق ----------------------
+ * ترتیب نهایی:
+ *   ۱) سنجاق‌شده‌ها به ترتیب pins
+ *   ۲) بقیه گروه‌بندی بر اساس دسته؛ بلوک‌ها به ترتیب categoryOrder
+ *   ۳) داخل هر بلوک همان applyOrder (چیده‌شده‌ها، بعد جدیدترین‌ها)
+ *   ۴) دسته‌های خارج از categoryOrder ته صف، به ترتیب اولین ظهور
+ * اگر categoryOrder خالی باشد، بلوک‌بندی خاموش است و رفتار قبلی حفظ می‌شود. */
+const catIdOf = (d) => {
+  const c = d && d.category;
+  if (!c) return '';
+  return String(c._id || c.id || c);
+};
+
+const applyBlocks = (docs, cfg) => {
+  const list = Array.isArray(docs) ? docs.slice() : [];
+  const conf = cfg || EMPTY;
+  const pins = conf.pins || [];
+  const cats = conf.cats || [];
+  const ids = conf.ids || [];
+
+  if (!pins.length && !cats.length) return applyOrder(list, ids);
+
+  const byId = new Map(list.map((d) => [idOf(d), d]));
+  const taken = new Set();
+  const out = [];
+
+  for (const pid of pins) {
+    const k = String(pid);
+    const d = byId.get(k);
+    if (d && !taken.has(k)) { out.push(d); taken.add(k); }
+  }
+
+  const rest = list.filter((d) => !taken.has(idOf(d)));
+  if (!cats.length) return out.concat(applyOrder(rest, ids));
+
+  const groups = new Map();
+  const appearance = [];
+  for (const d of rest) {
+    const c = catIdOf(d);
+    if (!groups.has(c)) { groups.set(c, []); appearance.push(c); }
+    groups.get(c).push(d);
+  }
+
+  const rank = new Map();
+  cats.forEach((c, i) => { const k = String(c); if (!rank.has(k)) rank.set(k, i); });
+
+  const ordered = appearance.slice().sort((a, b) => {
+    const ra = rank.has(a) ? rank.get(a) : Number.MAX_SAFE_INTEGER;
+    const rb = rank.has(b) ? rank.get(b) : Number.MAX_SAFE_INTEGER;
+    if (ra !== rb) return ra - rb;
+    return appearance.indexOf(a) - appearance.indexOf(b);
+  });
+
+  for (const c of ordered) out.push(...applyOrder(groups.get(c), ids));
+  return out;
 };
 
 /** میان‌بر: چیدمان یک حوزه را بخوان و روی آرایه اعمال کن */
 const orderDocs = async (docs, scope) => {
   if (!isValidScope(scope)) return Array.isArray(docs) ? docs.slice() : [];
-  const ids = await resolveIds(scope);
-  return applyOrder(docs, ids);
+  const cfg = await resolveConfig(scope);
+  return applyBlocks(docs, cfg);
 };
 
 /** آیا این حوزه چیدمان دستی دارد؟ (اختصاصی یا ارثی از global) */
 const hasOrder = async (scope) => {
   if (!isValidScope(scope)) return false;
-  return (await resolveIds(scope)).length > 0;
+  return isCustom(await resolveConfig(scope));
 };
 
 module.exports = {
   SCOPE_RE, GLOBAL_SCOPE, CACHE_TTL, MAX_IDS,
   isValidScope, parseScope, categoryScope, collectionScope,
-  loadIds, resolveIds, invalidateOrdering, applyOrder, orderDocs, hasOrder,
+  loadIds, readConfig, resolveConfig, resolveIds, isCustom,
+  invalidateOrdering, applyOrder, applyBlocks, catIdOf, orderDocs, hasOrder,
 };

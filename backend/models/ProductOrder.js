@@ -29,13 +29,29 @@ const productOrderSchema = new mongoose.Schema(
         message: 'حوزهٔ چیدمان نامعتبر است',
       },
     },
-    // آرایهٔ مرتب‌شده؛ ایندکس آرایه = جایگاه نمایش
+    // آرایهٔ مرتب‌شده؛ ایندکس آرایه = جایگاه نمایش (ترتیب داخل هر بلوک)
     productIds: {
       type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
       default: [],
       validate: {
         validator: (arr) => arr.length <= 2000,
         message: 'حداکثر ۲۰۰۰ محصول در هر چیدمان مجاز است',
+      },
+    },
+    categoryOrder: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
+      default: [],
+      validate: {
+        validator: (arr) => arr.length <= 500,
+        message: 'حداکثر ۵۰۰ دسته در ترتیب بلوک‌ها مجاز است',
+      },
+    },
+    pins: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+      default: [],
+      validate: {
+        validator: (arr) => arr.length <= 100,
+        message: 'حداکثر ۱۰۰ محصول سنجاق‌شده مجاز است',
       },
     },
     updatedBy: { type: String, default: '' },
