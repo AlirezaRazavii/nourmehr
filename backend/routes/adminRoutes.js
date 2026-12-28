@@ -247,6 +247,7 @@ router.get('/ordering/scopes', hasPermission(PERMISSIONS.ORDERING), orderingCtrl
 router.get('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.getOrder);
 router.put('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.saveOrder);
 router.delete('/ordering', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.resetOrder);
+router.post('/ordering/copy', hasPermission(PERMISSIONS.ORDERING), orderingCtrl.copyOrder);
 
 /* ------------------------------ دسته‌بندی‌ها -------------------------------- */
 router.post(
