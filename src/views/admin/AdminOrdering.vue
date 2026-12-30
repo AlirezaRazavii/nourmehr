@@ -29,8 +29,7 @@ const showCopy = ref(false)
 const copyFrom = ref('')
 const MAX_PINS = 100
 
-/* حالت نمایش: محصولات یا بلوک دسته‌بندی */
-const viewMode = ref('products')
+/* یک لیست واحد: دسته‌بندی «دکمهٔ چیدن» است نه قید. */
 const touchDrag = ref(false)
 
 const AUTO_SORTS = [
@@ -76,7 +75,38 @@ const clearBlocks = () => {
   if (!categoryOrder.value.length) return
   categoryOrder.value = []
   dirty.value = true
-  showToast('بلوک‌بندی خاموش شد — ترتیب تخت محصولات اعمال می‌شود')
+  showToast('ترتیب دسته‌ها پاک شد')
+}
+
+/* «اعمال ترتیب دسته‌ها»: یک‌بار لیست تخت را بر اساس ترتیب دسته‌ها
+   می‌چیند و در rows می‌نویسد. بعد از آن همه‌چیز آزاد است. */
+const applyBlockOrder = () => {
+  if (!blockRows.value.length || !rows.value.length) return
+  if (!confirm('لیست بر اساس ترتیب دسته‌ها چیده شود؟ چیدمان دستی فعلی بازنویسی می‌شود.')) return
+  const rank = new Map()
+  blockRows.value.forEach((b, i) => rank.set(String(b.id), i))
+  const pinSet = new Set(pins.value.map(String))
+  const pinned = rows.value.filter((r) => pinSet.has(String(r._id)))
+  const rest = rows.value.filter((r) => !pinSet.has(String(r._id)))
+  const groups = new Map()
+  const appearance = []
+  for (const r of rest) {
+    const c = String(r.categoryId || '')
+    if (!groups.has(c)) { groups.set(c, []); appearance.push(c) }
+    groups.get(c).push(r)
+  }
+  const BIG = Number.MAX_SAFE_INTEGER
+  const orderedCats = appearance.slice().sort((a, b) => {
+    const ra = rank.has(a) ? rank.get(a) : BIG
+    const rb = rank.has(b) ? rank.get(b) : BIG
+    if (ra !== rb) return ra - rb
+    return appearance.indexOf(a) - appearance.indexOf(b)
+  })
+  const out = pinned.slice()
+  for (const c of orderedCats) out.push(...groups.get(c))
+  rows.value = out
+  dirty.value = true
+  showToast('بر اساس دسته‌ها چیده شد — حالا آزادانه ریزتنظیم کن')
 }
 const blockDragIndex = ref(-1)
 const blockOverIndex = ref(-1)
@@ -424,56 +454,35 @@ onMounted(async () => {
       <span class="pin-info">📌 {{ num(pins.length) }} سنجاق</span>
     </div>
 
-    <!-- ب) کلید حالت نمایش -->
-    <div class="mode-bar">
-      <button class="mode-btn" :class="{ on: viewMode === 'products' }" @click="viewMode = 'products'">محصولات</button>
-      <button class="mode-btn" :class="{ on: viewMode === 'blocks' }" @click="viewMode = 'blocks'">
-        بلوک دسته‌بندی
-        <span v-if="categoryOrder.length" class="mode-dot"></span>
-      </button>
-      <span v-if="viewMode === 'blocks'" class="mode-hint">
-        ترتیب دسته‌ها را جابه‌جا کن؛ داخل هر دسته همان ترتیب محصولات اعمال می‌شود.
+    <!-- ب) نوار ترتیب دسته‌ها — فقط نقطهٔ شروع، نه قید -->
+    <div class="cat-bar">
+      <span class="cat-label">ترتیب دسته‌ها:</span>
+      <span
+        v-for="(b, bi) in blockRows"
+        :key="b.id"
+        class="cat-chip"
+        :class="{ dragging: blockDragIndex === bi, over: blockOverIndex === bi }"
+        draggable="true"
+        @dragstart="onBlockDragStart(bi, $event)"
+        @dragover="onBlockDragOver(bi, $event)"
+        @drop="onBlockDrop(bi, $event)"
+        @dragend="onBlockDragEnd"
+      >
+        <span class="cat-grip" aria-hidden="true">⠿</span>
+        <span class="cat-name">{{ b.label }}</span>
+        <span class="cat-count">{{ num(b.count) }}</span>
+        <button class="cat-mv" :disabled="bi === 0" @click="blockUp(bi)" title="جلوتر">‹</button>
+        <button class="cat-mv" :disabled="bi === blockRows.length - 1" @click="blockDown(bi)" title="عقب‌تر">›</button>
       </span>
-      <button v-if="viewMode === 'blocks' && categoryOrder.length" class="btn ghost" :disabled="saving" @click="clearBlocks">خاموش‌کردن بلوک‌بندی</button>
+      <button class="btn primary sm" :disabled="loading || saving || !blockRows.length" @click="applyBlockOrder">اعمال ترتیب دسته‌ها</button>
+      <button v-if="categoryOrder.length" class="btn ghost sm" :disabled="saving" @click="clearBlocks">پاک‌کردن ترتیب دسته‌ها</button>
+      <span class="cat-hint">این دکمه یک‌بار لیست را می‌چیند؛ بعدش هر محصول را هرجا خواستی ببر.</span>
     </div>
 
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
       <span>در حال بارگذاری…</span>
     </div>
-
-    <template v-else-if="viewMode === 'blocks'">
-      <div v-if="!blockRows.length" class="empty-state">دسته‌ای در این حوزه نیست.</div>
-      <ul v-else class="order-list">
-        <li
-          v-for="(b, bi) in blockRows"
-          :key="b.id"
-          class="order-row block-row"
-          :class="{ dragging: blockDragIndex === bi, over: blockOverIndex === bi }"
-          draggable="true"
-          @dragstart="onBlockDragStart(bi, $event)"
-          @dragover="onBlockDragOver(bi, $event)"
-          @drop="onBlockDrop(bi, $event)"
-          @dragend="onBlockDragEnd"
-        >
-          <span class="pos">{{ num(bi + 1) }}</span>
-          <span class="grip" aria-hidden="true">⠿</span>
-          <span class="body">
-            <span class="name">{{ b.label }}</span>
-            <span class="sub">
-              {{ num(b.count) }} محصول
-              <span v-if="!b.ranked" class="tag unplaced">بی‌ترتیب</span>
-            </span>
-          </span>
-          <span class="moves">
-            <button class="mv" :disabled="bi === 0" @click="blockTop(bi)" title="اول">⤒</button>
-            <button class="mv" :disabled="bi === 0" @click="blockUp(bi)" title="بالا">↑</button>
-            <button class="mv" :disabled="bi === blockRows.length - 1" @click="blockDown(bi)" title="پایین">↓</button>
-            <button class="mv" :disabled="bi === blockRows.length - 1" @click="blockBottom(bi)" title="آخر">⤓</button>
-          </span>
-        </li>
-      </ul>
-    </template>
 
     <template v-else>
       <div v-if="!rows.length" class="empty-state">محصولی در این حوزه نیست.</div>
@@ -610,6 +619,19 @@ onMounted(async () => {
 .mode-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; margin-inline-start: 6px; }
 .mode-hint { font-size: .76rem; opacity: .55; }
 .block-row .name { font-weight: 700; color: #facc6b; }
+.btn.sm { padding: 6px 12px; font-size: .78rem; }
+.cat-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; border-radius: 12px; background: rgba(197,160,89,.06); border: 1px solid rgba(197,160,89,.22); }
+.cat-label { font-size: .78rem; opacity: .65; }
+.cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); font-size: .78rem; cursor: grab; }
+.cat-chip.dragging { opacity: .45; }
+.cat-chip.over { border-color: rgba(197,160,89,.8); background: rgba(197,160,89,.14); }
+.cat-grip { opacity: .4; }
+.cat-name { color: #facc6b; font-weight: 700; }
+.cat-count { opacity: .55; font-size: .7rem; }
+.cat-mv { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: .8rem; line-height: 1; cursor: pointer; }
+.cat-mv:disabled { opacity: .3; cursor: not-allowed; }
+.cat-hint { flex-basis: 100%; font-size: .74rem; opacity: .5; line-height: 1.9; }
+.tag.cat { font-weight: 700; }
 .grip.off { cursor: not-allowed; opacity: .15; }
 .thumb { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; background: #05070d; flex-shrink: 0; }
 .thumb.ph { display: flex; align-items: center; justify-content: center; color: #c5a059; }
