@@ -108,10 +108,20 @@ const arm = () => {
   if (trig.type === 'scroll') {
     const threshold = Math.min(100, Math.max(5, Number(trig.scrollPercent) || 50))
     let ticking = false
+    let lastY = -1
     const check = () => {
       const doc = document.documentElement
-      const total = doc.scrollHeight - window.innerHeight
-      const pct = total <= 0 ? 100 : (window.scrollY / total) * 100
+      const y = window.scrollY || window.pageYOffset || 0
+      const total = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0) - window.innerHeight
+      // اسکرول نکرده‌ایم: فقط اگر صفحه کوتاه‌تر از یک ویوپورت باشد (بدون امکان اسکرول) باز شود
+      if (y <= 0) {
+        if (total <= 0) {
+          cleanupTriggers()
+          openPopup(candidate)
+        }
+        return
+      }
+      const pct = total <= 0 ? 100 : (y / total) * 100
       if (pct >= threshold) {
         cleanupTriggers()
         openPopup(candidate)
@@ -122,11 +132,14 @@ const arm = () => {
       ticking = true
       window.requestAnimationFrame(() => {
         ticking = false
-        if (mounted && !visible.value) check()
+        const y = window.scrollY || window.pageYOffset || 0
+        if (!mounted || visible.value || y === lastY) return
+        lastY = y
+        check()
       })
     }
     window.addEventListener('scroll', scrollHandler, { passive: true })
-    check()
+    scrollHandler()
     return
   }
 
@@ -218,6 +231,8 @@ watch(
   () => {
     if (visible.value) close(false)
     cleanupTriggers()
+    // هنگام جابه‌جایی بین صفحات، پوزیشن ذخیره‌شدهٔ صفحهٔ قبلی در محرک اسکرول حساب نشود
+    window.scrollTo(0, 0)
     if (suppressNextRoute) {
       suppressNextRoute = false
       closedThisPage = true
