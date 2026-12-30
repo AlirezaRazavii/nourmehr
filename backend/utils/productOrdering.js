@@ -128,44 +128,40 @@ const resolveConfig = async (scope) => {
 
 const resolveIds = async (scope) => (await resolveConfig(scope)).ids;
 
-/* ---------------------- بلوک دسته‌بندی + سنجاق ----------------------
+/* ---------------------- چیدمان آزاد + سنجاق + دسته‌بندی ----------------------
+ * ⭐ productIds «مرجع مطلق» است: هر محصولی که در آن هست، دقیقاً همان‌جا
+ *    می‌نشیند — حتی اگر وسط دستهٔ دیگری باشد. این همان چیزی است که اجازه
+ *    می‌دهد «بشقاب الماس‌تراش» قبل «قندان الماس‌تراش» بیاید و یک محصول
+ *    فیروزه‌کوبی را وسط الماس‌تراش‌ها بگذاری.
+ *
  * ترتیب نهایی:
  *   ۱) سنجاق‌شده‌ها به ترتیب pins
- *   ۲) بقیه گروه‌بندی بر اساس دسته؛ بلوک‌ها به ترتیب categoryOrder
- *   ۳) داخل هر بلوک همان applyOrder (چیده‌شده‌ها، بعد جدیدترین‌ها)
- *   ۴) دسته‌های خارج از categoryOrder ته صف، به ترتیب اولین ظهور
- * اگر categoryOrder خالی باشد، بلوک‌بندی خاموش است و رفتار قبلی حفظ می‌شود. */
+ *   ۲) چیده‌شده‌ها به ترتیب productIds (آزاد، بدون قید دسته)
+ *   ۳) چیده‌نشده‌ها (محصول تازه) ته صف: اگر categoryOrder هست، بلوک‌بندی
+ *      دسته‌ای اعمال می‌شود؛ وگرنه فقط جدیدترین‌ها.
+ *
+ * categoryOrder دیگر «قید دائمی» نیست؛ فقط نقطهٔ شروع/ته‌صف را می‌سازد.
+ * دکمهٔ «اعمال ترتیب دسته‌ها» در پنل، یک‌بار لیست تخت را بر اساس آن می‌چیند. */
 const catIdOf = (d) => {
   const c = d && d.category;
   if (!c) return '';
   return String(c._id || c.id || c);
 };
 
-const applyBlocks = (docs, cfg) => {
+/* چیده‌نشده‌ها را بلوک‌بندی دسته‌ای می‌کند (فقط برای ته صف) */
+const groupTail = (docs, cats) => {
   const list = Array.isArray(docs) ? docs.slice() : [];
-  const conf = cfg || EMPTY;
-  const pins = conf.pins || [];
-  const cats = conf.cats || [];
-  const ids = conf.ids || [];
-
-  if (!pins.length && !cats.length) return applyOrder(list, ids);
-
-  const byId = new Map(list.map((d) => [idOf(d), d]));
-  const taken = new Set();
-  const out = [];
-
-  for (const pid of pins) {
-    const k = String(pid);
-    const d = byId.get(k);
-    if (d && !taken.has(k)) { out.push(d); taken.add(k); }
-  }
-
-  const rest = list.filter((d) => !taken.has(idOf(d)));
-  if (!cats.length) return out.concat(applyOrder(rest, ids));
+  if (!list.length) return [];
+  const byNewest = (a, b) => {
+    const dt = timeOf(b) - timeOf(a);
+    if (dt !== 0) return dt;
+    return idOf(a).localeCompare(idOf(b));
+  };
+  if (!cats || !cats.length) return list.sort(byNewest);
 
   const groups = new Map();
   const appearance = [];
-  for (const d of rest) {
+  for (const d of list) {
     const c = catIdOf(d);
     if (!groups.has(c)) { groups.set(c, []); appearance.push(c); }
     groups.get(c).push(d);
@@ -181,8 +177,41 @@ const applyBlocks = (docs, cfg) => {
     return appearance.indexOf(a) - appearance.indexOf(b);
   });
 
-  for (const c of ordered) out.push(...applyOrder(groups.get(c), ids));
+  const out = [];
+  for (const c of ordered) out.push(...groups.get(c).slice().sort(byNewest));
   return out;
+};
+
+const applyBlocks = (docs, cfg) => {
+  const list = Array.isArray(docs) ? docs.slice() : [];
+  const conf = cfg || EMPTY;
+  const pins = conf.pins || [];
+  const cats = conf.cats || [];
+  const ids = conf.ids || [];
+
+  if (!pins.length && !cats.length && !ids.length) return list;
+
+  const byId = new Map(list.map((d) => [idOf(d), d]));
+  const taken = new Set();
+  const out = [];
+
+  // ۱) سنجاق‌شده‌ها
+  for (const pid of pins) {
+    const k = String(pid);
+    const d = byId.get(k);
+    if (d && !taken.has(k)) { out.push(d); taken.add(k); }
+  }
+
+  // ۲) چیده‌شده‌ها — مرجع مطلق، بدون قید دسته
+  for (const pid of ids) {
+    const k = String(pid);
+    const d = byId.get(k);
+    if (d && !taken.has(k)) { out.push(d); taken.add(k); }
+  }
+
+  // ۳) چیده‌نشده‌ها ته صف
+  const rest = list.filter((d) => !taken.has(idOf(d)));
+  return out.concat(groupTail(rest, cats));
 };
 
 /** میان‌بر: چیدمان یک حوزه را بخوان و روی آرایه اعمال کن */
