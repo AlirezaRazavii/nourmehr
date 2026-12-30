@@ -29,6 +29,10 @@ const showCopy = ref(false)
 const copyFrom = ref('')
 const MAX_PINS = 100
 
+/* حالت نمایش: محصولات یا بلوک دسته‌بندی */
+const viewMode = ref('products')
+const touchDrag = ref(false)
+
 const AUTO_SORTS = [
   { key: 'price_asc', label: 'ارزان‌ترین' },
   { key: 'price_desc', label: 'گران‌ترین' },
@@ -40,6 +44,58 @@ const AUTO_SORTS = [
 ]
 
 const KIND_LABEL = { global: 'سراسری', category: 'دسته', collection: 'کالکشن' }
+
+/* ---------- ب) بلوک دسته‌بندی ---------- */
+const blockRows = computed(() => {
+  const rank = new Map()
+  categoryOrder.value.forEach((id, i) => { const k = String(id); if (!rank.has(k)) rank.set(k, i) })
+  const list = blocks.value.slice()
+  return list.sort((a, b) => {
+    const ra = rank.has(String(a.id)) ? rank.get(String(a.id)) : Number.MAX_SAFE_INTEGER
+    const rb = rank.has(String(b.id)) ? rank.get(String(b.id)) : Number.MAX_SAFE_INTEGER
+    if (ra !== rb) return ra - rb
+    return blocks.value.indexOf(a) - blocks.value.indexOf(b)
+  })
+})
+const writeBlockOrder = (arr) => {
+  categoryOrder.value = arr.map((b) => String(b.id))
+  dirty.value = true
+}
+const moveBlock = (from, to) => {
+  const arr = blockRows.value.slice()
+  if (from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return
+  const [item] = arr.splice(from, 1)
+  arr.splice(to, 0, item)
+  writeBlockOrder(arr)
+}
+const blockUp = (i) => moveBlock(i, i - 1)
+const blockDown = (i) => moveBlock(i, i + 1)
+const blockTop = (i) => moveBlock(i, 0)
+const blockBottom = (i) => moveBlock(i, blockRows.value.length - 1)
+const clearBlocks = () => {
+  if (!categoryOrder.value.length) return
+  categoryOrder.value = []
+  dirty.value = true
+  showToast('بلوک‌بندی خاموش شد — ترتیب تخت محصولات اعمال می‌شود')
+}
+const blockDragIndex = ref(-1)
+const blockOverIndex = ref(-1)
+const onBlockDragStart = (i, e) => {
+  blockDragIndex.value = i
+  try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)) } catch (err) { /* ignore */ }
+}
+const onBlockDragOver = (i, e) => {
+  if (blockDragIndex.value < 0) return
+  e.preventDefault()
+  blockOverIndex.value = i
+}
+const onBlockDrop = (i, e) => {
+  e.preventDefault()
+  moveBlock(blockDragIndex.value, i)
+  blockDragIndex.value = -1
+  blockOverIndex.value = -1
+}
+const onBlockDragEnd = () => { blockDragIndex.value = -1; blockOverIndex.value = -1 }
 
 const showToast = (m) => { toast.value = m; setTimeout(() => { toast.value = '' }, 3000) }
 const num = (n) => Number(n || 0).toLocaleString('fa-IR')
@@ -120,6 +176,43 @@ const onDrop = (i, e) => {
   overIndex.value = -1
 }
 const onDragEnd = () => { dragIndex.value = -1; overIndex.value = -1 }
+
+/* ---------- و) درگ لمسی واقعی ----------
+ * درگ بومی HTML5 روی لمس کار نمی‌کند. اینجا با Pointer Events و
+ * elementFromPoint ردیف زیر انگشت را پیدا می‌کنیم. فقط روی دستهٔ ⠿
+ * فعال می‌شود تا اسکرول صفحه خراب نشود (touch-action: none روی همان).
+ * ماوس دست‌نخورده می‌ماند و همان درگ بومی خودش را دارد. */
+const rowIndexOfPoint = (x, y) => {
+  const el = document.elementFromPoint(x, y)
+  const row = el && el.closest ? el.closest('[data-order-idx]') : null
+  if (!row) return -1
+  const n = Number(row.getAttribute('data-order-idx'))
+  return Number.isFinite(n) ? n : -1
+}
+const onGripDown = (i, e) => {
+  if (e.pointerType === 'mouse') return
+  if (!canDrag.value) return
+  touchDrag.value = true
+  dragIndex.value = i
+  overIndex.value = i
+  try { e.currentTarget.setPointerCapture(e.pointerId) } catch (err) { /* ignore */ }
+  e.preventDefault()
+}
+const onGripMove = (e) => {
+  if (!touchDrag.value) return
+  const i = rowIndexOfPoint(e.clientX, e.clientY)
+  if (i >= 0) overIndex.value = i
+  e.preventDefault()
+}
+const onGripUp = (e) => {
+  if (!touchDrag.value) return
+  const to = rowIndexOfPoint(e.clientX, e.clientY)
+  if (to >= 0) moveTo(dragIndex.value, to)
+  touchDrag.value = false
+  dragIndex.value = -1
+  overIndex.value = -1
+  try { e.currentTarget.releasePointerCapture(e.pointerId) } catch (err) { /* ignore */ }
+}
 
 /* ---------- الف) مرتب‌سازی خودکار ---------- */
 const metric = (r, key) => {
@@ -331,10 +424,56 @@ onMounted(async () => {
       <span class="pin-info">📌 {{ num(pins.length) }} سنجاق</span>
     </div>
 
+    <!-- ب) کلید حالت نمایش -->
+    <div class="mode-bar">
+      <button class="mode-btn" :class="{ on: viewMode === 'products' }" @click="viewMode = 'products'">محصولات</button>
+      <button class="mode-btn" :class="{ on: viewMode === 'blocks' }" @click="viewMode = 'blocks'">
+        بلوک دسته‌بندی
+        <span v-if="categoryOrder.length" class="mode-dot"></span>
+      </button>
+      <span v-if="viewMode === 'blocks'" class="mode-hint">
+        ترتیب دسته‌ها را جابه‌جا کن؛ داخل هر دسته همان ترتیب محصولات اعمال می‌شود.
+      </span>
+      <button v-if="viewMode === 'blocks' && categoryOrder.length" class="btn ghost" :disabled="saving" @click="clearBlocks">خاموش‌کردن بلوک‌بندی</button>
+    </div>
+
     <div v-if="loading" class="loading-state">
       <div class="spinner"></div>
       <span>در حال بارگذاری…</span>
     </div>
+
+    <template v-else-if="viewMode === 'blocks'">
+      <div v-if="!blockRows.length" class="empty-state">دسته‌ای در این حوزه نیست.</div>
+      <ul v-else class="order-list">
+        <li
+          v-for="(b, bi) in blockRows"
+          :key="b.id"
+          class="order-row block-row"
+          :class="{ dragging: blockDragIndex === bi, over: blockOverIndex === bi }"
+          draggable="true"
+          @dragstart="onBlockDragStart(bi, $event)"
+          @dragover="onBlockDragOver(bi, $event)"
+          @drop="onBlockDrop(bi, $event)"
+          @dragend="onBlockDragEnd"
+        >
+          <span class="pos">{{ num(bi + 1) }}</span>
+          <span class="grip" aria-hidden="true">⠿</span>
+          <span class="body">
+            <span class="name">{{ b.label }}</span>
+            <span class="sub">
+              {{ num(b.count) }} محصول
+              <span v-if="!b.ranked" class="tag unplaced">بی‌ترتیب</span>
+            </span>
+          </span>
+          <span class="moves">
+            <button class="mv" :disabled="bi === 0" @click="blockTop(bi)" title="اول">⤒</button>
+            <button class="mv" :disabled="bi === 0" @click="blockUp(bi)" title="بالا">↑</button>
+            <button class="mv" :disabled="bi === blockRows.length - 1" @click="blockDown(bi)" title="پایین">↓</button>
+            <button class="mv" :disabled="bi === blockRows.length - 1" @click="blockBottom(bi)" title="آخر">⤓</button>
+          </span>
+        </li>
+      </ul>
+    </template>
 
     <template v-else>
       <div v-if="!rows.length" class="empty-state">محصولی در این حوزه نیست.</div>
@@ -345,7 +484,8 @@ onMounted(async () => {
           :key="r._id"
           class="order-row"
           :class="{ dragging: dragIndex === rows.indexOf(r), over: overIndex === rows.indexOf(r) }"
-          :draggable="canDrag"
+          :data-order-idx="rows.indexOf(r)"
+          :draggable="canDrag && !touchDrag"
           @dragstart="onDragStart(rows.indexOf(r), $event)"
           @dragover="onDragOver(rows.indexOf(r), $event)"
           @drop="onDrop(rows.indexOf(r), $event)"
@@ -355,7 +495,15 @@ onMounted(async () => {
             <input type="checkbox" :checked="isSelected(r._id)" @change="toggleSelect(r._id)" />
           </label>
           <span class="pos">{{ num(rows.indexOf(r) + 1) }}</span>
-          <span class="grip" :class="{ off: !canDrag }" aria-hidden="true">⠿</span>
+          <span
+            class="grip"
+            :class="{ off: !canDrag }"
+            aria-hidden="true"
+            @pointerdown="onGripDown(rows.indexOf(r), $event)"
+            @pointermove="onGripMove"
+            @pointerup="onGripUp"
+            @pointercancel="onGripUp"
+          >⠿</span>
           <img v-if="r.mainImage" class="thumb" :src="getImageUrl(r.mainImage)" :alt="pick(r.name)" loading="lazy" />
           <span v-else class="thumb ph">◆</span>
           <span class="body">
@@ -455,7 +603,13 @@ onMounted(async () => {
 .order-row.dragging { opacity: .45; }
 .order-row.over { border-color: rgba(197,160,89,.75); background: rgba(197,160,89,.08); }
 .pos { min-width: 30px; text-align: center; font-size: .8rem; font-weight: 700; color: #facc6b; }
-.grip { cursor: grab; opacity: .4; font-size: 1rem; }
+.grip { cursor: grab; opacity: .4; font-size: 1rem; touch-action: none; user-select: none; }
+.mode-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+.mode-btn { position: relative; padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: .82rem; cursor: pointer; }
+.mode-btn.on { border-color: rgba(197,160,89,.65); background: rgba(197,160,89,.16); color: #facc6b; font-weight: 700; }
+.mode-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; margin-inline-start: 6px; }
+.mode-hint { font-size: .76rem; opacity: .55; }
+.block-row .name { font-weight: 700; color: #facc6b; }
 .grip.off { cursor: not-allowed; opacity: .15; }
 .thumb { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; background: #05070d; flex-shrink: 0; }
 .thumb.ph { display: flex; align-items: center; justify-content: center; color: #c5a059; }
@@ -502,7 +656,7 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .order-row { gap: 8px; padding: 8px 10px; }
-  .grip { display: none; }
+  .grip { display: inline-flex; align-items: center; padding: 6px 4px; opacity: .55; font-size: 1.15rem; }
   .thumb { width: 38px; height: 38px; }
   .name { font-size: .8rem; }
   .mv { width: 28px; height: 28px; }
