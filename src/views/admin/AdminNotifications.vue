@@ -112,6 +112,8 @@ const rangeEnd = computed(() => Math.min(page.value * limit.value, total.value))
 
 /* ───────── چرخه عمر و به‌روزرسانی خودکار ───────── */
 let pollTimer = null
+let clockTimer = null
+const clockTick = ref(Date.now())
 onMounted(() => {
   notifStore.initList()
   pollTimer = window.setInterval(() => {
@@ -119,6 +121,7 @@ onMounted(() => {
       notifStore.fetchList({ silent: true })
     }
   }, 60000)
+  clockTimer = window.setInterval(() => { clockTick.value = Date.now() }, 30000)
 })
 
 onUnmounted(() => {
@@ -126,6 +129,7 @@ onUnmounted(() => {
   clearTimeout(confirmDeleteTimer)
   clearTimeout(confirmClearTimer)
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null }
 })
 </script>
 
@@ -235,7 +239,7 @@ onUnmounted(() => {
               <span class="row-type" :style="{ color: notifMeta(n.type).color, background: notifMeta(n.type).bg }">
                 {{ notifMeta(n.type).singular }}
               </span>
-              <span class="row-time" :title="formatDateTime(n.createdAt)">{{ timeAgo(n.createdAt) }}</span>
+              <span class="row-time" :title="formatDateTime(n.createdAt)">{{ timeAgo(n.createdAt, clockTick + notifStore.serverOffset) }}</span>
             </div>
             <p class="row-message">{{ n.message }}</p>
             <span class="row-date">{{ formatDateTime(n.createdAt) }}</span>

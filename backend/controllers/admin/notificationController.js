@@ -59,6 +59,7 @@ const emptyPage = (limit, unreadCount, counts, totalAll = 0) => ({
   unreadCount,
   counts,
   totalAll,
+  serverTime: Date.now(),
 });
 
 // GET /api/admin/notifications
@@ -111,6 +112,7 @@ exports.getNotifications = async (req, res) => {
       unreadCount,
       counts,
       totalAll,
+      serverTime: Date.now(),
     });
   } catch (error) {
     console.error('[notification] getNotifications error:', error);

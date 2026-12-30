@@ -19,6 +19,8 @@ const myPermissions = computed(() => user.value?.permissions || [])
 const canSeeNotifications = computed(() => isSuperAdmin.value || myPermissions.value.includes('notifications'))
 
 let notifTimer = null
+let clockTimer = null
+const clockTick = ref(Date.now())
 onMounted(() => {
   if (!canSeeNotifications.value) return
   notifStore.fetchRecent()
@@ -26,9 +28,11 @@ onMounted(() => {
   notifTimer = window.setInterval(() => {
     if (document.visibilityState === 'visible') notifStore.fetchRecent({ silent: true })
   }, 60000)
+  clockTimer = window.setInterval(() => { clockTick.value = Date.now() }, 30000)
 })
 onUnmounted(() => {
   if (notifTimer) { clearInterval(notifTimer); notifTimer = null }
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null }
 })
 
 const handleNotifClick = (notif) => {
@@ -281,7 +285,7 @@ const handleLogout = async () => {
                       <div class="notif-topline">
                         <span class="notif-title">{{ notif.title }}</span>
                         <span v-if="!notif.isRead" class="notif-unread-dot" aria-label="خوانده‌نشده"></span>
-                        <span class="notif-time" :title="formatDateTime(notif.createdAt)">{{ timeAgo(notif.createdAt) }}</span>
+                        <span class="notif-time" :title="formatDateTime(notif.createdAt)">{{ timeAgo(notif.createdAt, clockTick + notifStore.serverOffset) }}</span>
                       </div>
                       <span class="notif-message">{{ notif.message }}</span>
                     </div>

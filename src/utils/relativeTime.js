@@ -20,12 +20,13 @@ const formatRelative = (value, unit) => {
   }
 };
 
-export const timeAgo = (date) => {
+export const timeAgo = (date, now = Date.now()) => {
   if (!date) return '';
   const ts = new Date(date).getTime();
   if (Number.isNaN(ts)) return '';
 
-  const diffMs = ts - Date.now();
+  // «now» باید ساعت معتبر سرور باشد تا اختلاف ساعت/تایم‌زون دستگاه کاربر روی نمایش اثر نگذارد
+  const diffMs = ts - now;
   const abs = Math.abs(diffMs);
   if (abs < MINUTE) return 'همین الان';
 
@@ -43,6 +44,7 @@ export const formatDateTime = (date) => {
   if (Number.isNaN(d.getTime())) return '';
   try {
     return d.toLocaleString('fa-IR', {
+      timeZone: 'Asia/Tehran',
       year: 'numeric',
       month: 'long',
       day: 'numeric',

@@ -14,6 +14,8 @@ export const useNotifications = defineStore('notifications', {
     unreadCount: 0,
     counts: {},
     totalAll: 0,
+    // اختلاف ساعت سرور با ساعت دستگاه کاربر (برای محاسبهٔ درست «چند وقت پیش»)
+    serverOffset: 0,
 
     // صفحهٔ اعلان‌ها
     list: [],
@@ -37,6 +39,7 @@ export const useNotifications = defineStore('notifications', {
       if (typeof res.unreadCount === 'number') this.unreadCount = res.unreadCount;
       if (res.counts && typeof res.counts === 'object') this.counts = res.counts;
       if (typeof res.totalAll === 'number') this.totalAll = res.totalAll;
+      if (typeof res.serverTime === 'number') this.serverOffset = res.serverTime - Date.now();
     },
 
     async fetchRecent({ silent = false } = {}) {
