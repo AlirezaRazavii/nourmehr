@@ -19,10 +19,9 @@ export const useWishlist = defineStore('wishlist', () => {
   const totalItems = computed(() => ids.value.length)
   const isEmpty = computed(() => ids.value.length === 0)
 
-  // آیا کاربر لاگین کرده؟
+  // آیا کاربر لاگین کرده؟ (توکن در کوکی HttpOnly است؛ auth_user نشانه‌ی سشن است)
   const hasToken = () => {
-    const t = localStorage.getItem('auth_token')
-    return t && t !== 'null' && t !== 'undefined'
+    try { return !!localStorage.getItem('auth_user') } catch { return false }
   }
 
   // دریافت فقط شناسه‌ها (سبک و سریع - هنگام لود اپ)

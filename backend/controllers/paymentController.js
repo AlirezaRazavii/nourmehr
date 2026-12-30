@@ -76,9 +76,11 @@ const verifyOnlinePayment = async (req, res) => {
     res.redirect(`${baseUrl}/payment/callback?status=success&refId=${encodeURIComponent(refId)}&orderRef=${encodeURIComponent(orderRef)}`);
 
   try {
-    const { Authority, Status } = req.query;
+    // فقط رشته‌ی ساده پذیرفته می‌شود؛ آبجکت (مثل Authority[$ne]) باید رد شود
+    const Authority = typeof req.query.Authority === 'string' ? req.query.Authority.trim() : '';
+    const Status = typeof req.query.Status === 'string' ? req.query.Status : '';
 
-    if (!Authority) return fail('AuthorityNotFound');
+    if (!Authority || !/^[A-Za-z0-9]{6,64}$/.test(Authority)) return fail('AuthorityNotFound');
     if (Status !== 'OK') return fail('PaymentCanceled');
 
     const payment = await Payment.findOne({ authority: Authority });

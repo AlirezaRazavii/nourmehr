@@ -100,7 +100,7 @@ const getDiscounts = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, data: discounts });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -121,7 +121,7 @@ const createDiscount = async (req, res) => {
     if (error.statusCode) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -145,7 +145,7 @@ const updateDiscount = async (req, res) => {
     if (error.statusCode) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -161,7 +161,7 @@ const deleteDiscount = async (req, res) => {
     invalidatePopupsCache();
     res.json({ success: true, message: 'کد تخفیف حذف شد' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -243,7 +243,7 @@ const createDiscountsBulk = async (req, res) => {
     if (error.statusCode) {
       return res.status(error.statusCode).json({ success: false, message: error.message });
     }
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

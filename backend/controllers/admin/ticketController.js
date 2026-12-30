@@ -10,7 +10,7 @@ const getTickets = async (req, res) => {
     const total = await Ticket.countDocuments(filter);
     res.json({ success: true, data: tickets, total });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -20,7 +20,7 @@ const getTicketById = async (req, res) => {
     if (!ticket) return res.status(404).json({ success: false, message: 'Ticket not found' });
     res.json({ success: true, data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -36,7 +36,7 @@ const replyToTicket = async (req, res) => {
     await ticket.save();
     res.json({ success: true, message: 'Reply sent', data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -49,7 +49,7 @@ const updateTicketStatus = async (req, res) => {
     if (!ticket) return res.status(404).json({ success: false, message: 'Ticket not found' });
     res.json({ success: true, message: 'Ticket status updated', data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

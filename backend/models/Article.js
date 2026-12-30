@@ -138,20 +138,18 @@ const computeReadingTime = (html) => {
   const words = text ? text.split(' ').length : 0;
   return Math.max(words ? 1 : 0, Math.ceil(words / 180));
 };
-articleSchema.pre('validate', function (next) {
+articleSchema.pre('validate', async function () {
   this.readingTime = Math.max(
     computeReadingTime(this.content?.fa?.html),
     computeReadingTime(this.content?.en?.html)
   );
-  next();
 });
 
 // سقف ۲۰ نسخه در تاریخچه — قدیمی‌ها حذف می‌شوند
-articleSchema.pre('save', function (next) {
+articleSchema.pre('save', async function () {
   if (this.revisions && this.revisions.length > 20) {
     this.revisions = this.revisions.slice(-20);
   }
-  next();
 });
 
 module.exports = mongoose.model('Article', mongoose.models.Article || articleSchema);

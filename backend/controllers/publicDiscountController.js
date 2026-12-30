@@ -69,7 +69,7 @@ const getActiveDiscounts = async (req, res) => {
 
     res.json({ success: true, data });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

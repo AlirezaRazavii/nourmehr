@@ -38,7 +38,7 @@ const handleError = (res, error) => {
     return res.status(400).json({ success: false, message: 'شناسه ارسال‌شده نامعتبر است' });
   }
   console.error('[AdminCollection]', error);
-  return res.status(500).json({ success: false, message: error.message });
+  return res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
 };
 
 const getCollections = async (req, res) => {

@@ -2,8 +2,9 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '../services/api'
 
-const TOKEN_KEY = 'auth_token'
 const USER_KEY = 'auth_user'
+// نسخه‌های قدیمی توکن را در localStorage نگه می‌داشتند؛ فقط برای پاک‌سازی مهاجرت
+const LEGACY_TOKEN_KEY = 'auth_token'
 
 /** خواندن امن از localStorage — هرگز نباید اپ را کرش کند */
 const safeGet = (key) => {
@@ -26,63 +27,46 @@ const safeSet = (key, value) => {
   } catch { /* حالت Private Mode یا پر بودن حافظه */ }
 }
 
-/** بررسی انقضای JWT بدون کتابخانه‌ی اضافه */
-const isTokenExpired = (token) => {
-  try {
-    const part = token.split('.')[1]
-    if (!part) return false
-    const json = decodeURIComponent(
-      atob(part.replace(/-/g, '+').replace(/_/g, '/'))
-        .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    )
-    const payload = JSON.parse(json)
-    if (!payload.exp) return false
-    return payload.exp * 1000 <= Date.now() + 5000 // ۵ ثانیه حاشیه‌ی امن
-  } catch {
-    return false // اگر توکن JWT استاندارد نبود، قضاوت نمی‌کنیم
-  }
-}
-
 let listenerAttached = false
 
 export const useAuth = defineStore('auth', () => {
   const user = ref(null)
+  // توکن فقط در حافظه (در صورت نیاز برای هدر Authorization)؛ توکن اصلی در کوکی HttpOnly است
   const token = ref(null)
   const isLoading = ref(false)
   const isReady = ref(false)
   const error = ref(null)
 
-  const isAuthenticated = computed(() => !!token.value && !!user.value)
+  // اعتبار واقعی سشن را سرور با کوکی HttpOnly بررسی می‌کند؛ اینجا فقط وضعیت نمایشی است
+  const isAuthenticated = computed(() => !!user.value)
   const userName = computed(() => user.value?.name || '')
   const isAdmin = computed(() => user.value?.role === 'admin')
   const needsProfile = computed(() => !!user.value && !user.value.isProfileComplete)
 
   const setAuthData = (newToken, newUser) => {
-    token.value = newToken || null
+    if (newToken !== undefined) token.value = newToken || null
     user.value = newUser || null
-    safeSet(TOKEN_KEY, newToken || null)
     safeSet(USER_KEY, newUser ? JSON.stringify(newUser) : null)
   }
 
-  const clearAuth = () => setAuthData(null, null)
+  const clearAuth = () => {
+    token.value = null
+    user.value = null
+    safeSet(USER_KEY, null)
+  }
 
   const loadFromStorage = () => {
-    const storedToken = safeGet(TOKEN_KEY)
+    // توکن دیگر در localStorage نگه داشته نمی‌شود؛ اگر از قبل مانده پاک شود
+    safeSet(LEGACY_TOKEN_KEY, null)
     const storedUser = safeParse(safeGet(USER_KEY))
-
-    if (!storedToken || !storedUser) { clearAuth(); return }
-    if (isTokenExpired(storedToken)) { clearAuth(); return }
-
-    token.value = storedToken
+    if (!storedUser) { user.value = null; return }
     user.value = storedUser
   }
 
   /** یک بار در شروع اپ صدا زده می‌شود (در main.js قبل از mount) */
   const initialize = async () => {
     loadFromStorage()
-    if (token.value) await fetchProfile()
+    if (user.value) await fetchProfile()
     isReady.value = true
     return user.value
   }
@@ -127,7 +111,7 @@ export const useAuth = defineStore('auth', () => {
     error.value = null
     try {
       const { data } = await api.post('/auth/complete-profile', { name })
-      setAuthData(token.value, data.user)
+      setAuthData(undefined, data.user)
       return { success: true, user: data.user }
     } catch (err) {
       return handleError(err, 'خطا در تکمیل پروفایل')
@@ -140,16 +124,16 @@ export const useAuth = defineStore('auth', () => {
   let profileInflight = null
 
   const fetchProfile = async () => {
-    if (!token.value) return null
     if (profileInflight) return profileInflight // جلوگیری از درخواست‌های موازی تکراری
 
     profileInflight = (async () => {
       try {
+        // کوکی HttpOnly به‌صورت خودکار همراه درخواست ارسال می‌شود
         const { data } = await api.get('/auth/me')
-        setAuthData(token.value, data.user)
+        setAuthData(undefined, data.user || null)
         return user.value
       } catch (err) {
-        // فقط اگر واقعاً توکن رد شد، سشن را پاک کن؛ خطای شبکه نباید کاربر را بیرون بیندازد
+        // فقط اگر واقعاً سشن رد شد، پاک کن؛ خطای شبکه نباید کاربر را بیرون بیندازد
         if (err?.response?.status === 401 || err?.response?.status === 403) clearAuth()
         return null
       } finally {
@@ -165,7 +149,7 @@ export const useAuth = defineStore('auth', () => {
     error.value = null
     try {
       const { data } = await api.put('/user/profile', payload)
-      setAuthData(token.value, data.user)
+      setAuthData(undefined, data.user)
       return { success: true, user: data.user }
     } catch (err) {
       return handleError(err, 'خطا در بروزرسانی پروفایل')
@@ -188,7 +172,7 @@ export const useAuth = defineStore('auth', () => {
 
   const logout = async ({ callApi = true } = {}) => {
     try {
-      if (callApi && token.value) await api.post('/auth/logout')
+      if (callApi && (user.value || token.value)) await api.post('/auth/logout')
     } catch { /* حتی اگر سرور جواب نداد، سمت کلاینت خارج می‌شویم */ }
     finally {
       clearAuth()
@@ -200,15 +184,17 @@ export const useAuth = defineStore('auth', () => {
   if (typeof window !== 'undefined' && !listenerAttached) {
     listenerAttached = true
     window.addEventListener('auth:unauthorized', () => {
-      if (token.value) logout({ callApi: false })
+      if (user.value) logout({ callApi: false })
     })
     // همگام‌سازی بین تب‌های باز مرورگر
     window.addEventListener('storage', (e) => {
-      if (e.key === TOKEN_KEY) loadFromStorage()
+      if (e.key === USER_KEY) loadFromStorage()
     })
   }
 
   loadFromStorage()
+  // سشن کوکی را در پس‌زمینه با سرور تازه‌سازی/اعتبارسنجی کن
+  if (user.value) fetchProfile()
 
   return {
     user, token, isLoading, isReady, error,
@@ -216,7 +202,7 @@ export const useAuth = defineStore('auth', () => {
     initialize, loadFromStorage,
     requestSmsCode, verifySmsCode, completeProfile,
     logout, fetchProfile, updateProfile,
-    setUser: (u) => setAuthData(token.value, u),
+    setUser: (u) => setAuthData(undefined, u),
     setToken: (t) => setAuthData(t, user.value)
   }
 })

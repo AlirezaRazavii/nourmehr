@@ -57,18 +57,17 @@ const computeReadingTime = (html) => {
   return Math.max(words ? 1 : 0, Math.ceil(words / 180));
 };
 
-blogSchema.pre('validate', function (next) {
+blogSchema.pre('validate', async function () {
   const faTime = computeReadingTime(this.content?.fa);
   const enTime = computeReadingTime(this.content?.en);
   this.readingTime = Math.max(faTime, enTime);
-  next();
 });
 
 /* ---- مهاجرت خودکار سئوی قدیمی به ساختار جدید ----
    ساختار قدیمی: seo.title.fa / seo.keywords ...
    ساختار جدید:  seo.fa.title / seo.fa.focusKeyword ...
    یک بار برای هر سند اجرا می‌شود (با فلگ داخلی). */
-blogSchema.pre('save', function (next) {
+blogSchema.pre('save', async function () {
   const seo = this.seo;
   // تشخیص ساختار قدیمی: seo.title آبجکت زبانی است (در ساختار جدید seo.title وجود ندارد)
   if (seo && typeof seo.title === 'object' && seo.title !== null && !Array.isArray(seo.title)) {
@@ -97,7 +96,6 @@ blogSchema.pre('save', function (next) {
       sitemap: { include: true, priority: 0.8, changefreq: 'weekly' }
     };
   }
-  next();
 });
 
 blogSchema.index({ status: 1, publishedAt: -1 });

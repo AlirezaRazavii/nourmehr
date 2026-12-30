@@ -1,5 +1,6 @@
 const express = require('express');
 const { protect } = require('../middleware/authMiddleware');
+const { userContentLimiter } = require('../middleware/rateLimiter');
 const {
   createTicket,
   getMyTickets,
@@ -13,10 +14,10 @@ const router = express.Router();
 // همه مسیرها نیازمند احراز هویت هستند
 router.use(protect);
 
-router.post('/', createTicket);
+router.post('/', userContentLimiter, createTicket);
 router.get('/', getMyTickets);
 router.get('/:id', getMyTicketById);
-router.post('/:id/reply', replyToMyTicket);
+router.post('/:id/reply', userContentLimiter, replyToMyTicket);
 router.put('/:id/close', closeMyTicket);
 
 module.exports = router;

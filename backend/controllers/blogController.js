@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
 const BlogCategory = require('../models/BlogCategory');
 const BlogComment = require('../models/BlogComment');
@@ -104,9 +105,10 @@ exports.getBlogs = async (req, res) => {
       query['tags.slug'] = String(req.query.tag).toLowerCase();
     }
     if (req.query.category) {
-      const cat = await BlogCategory.findOne({
-        $or: [{ slug: req.query.category }, { _id: req.query.category }]
-      }).lean();
+      const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+      const or = [{ slug: category }];
+      if (mongoose.Types.ObjectId.isValid(category)) or.push({ _id: category });
+      const cat = category ? await BlogCategory.findOne({ $or: or }).lean() : null;
       query.category = cat ? cat._id : null;
     }
     if (req.query.search) {
@@ -334,7 +336,7 @@ exports.getAdjacentBlogs = async (req, res) => {
 // GET /api/blogs/:slug/comments — فقط تاییدشده‌ها
 exports.getComments = async (req, res) => {
   try {
-    const blog = await Blog.findOne({ slug: req.params.slug }).select('_id').lean();
+    const blog = await Blog.findOne({ slug: req.params.slug, ...publishedFilter() }).select('_id').lean();
     if (!blog) return res.status(404).json({ success: false, message: 'Blog not found' });
 
     const comments = await BlogComment.find({ blog: blog._id, isApproved: true })
@@ -359,6 +361,9 @@ exports.createComment = async (req, res) => {
     const text = String(req.body.comment || '').trim();
     if (text.length < 3) {
       return res.status(400).json({ success: false, message: 'متن نظر خیلی کوتاه است' });
+    }
+    if (text.length > 2000) {
+      return res.status(400).json({ success: false, message: 'متن نظر بیش از حد طولانی است' });
     }
 
     const blog = await Blog.findOne({ slug: req.params.slug, ...publishedFilter() }).select('_id title').lean();

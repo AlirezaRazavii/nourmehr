@@ -58,7 +58,7 @@ const getCart = async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -83,7 +83,7 @@ const addToCart = async (req, res) => {
     await cart.save();
     res.json({ success: true, message: 'Item added to cart' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -102,7 +102,7 @@ const updateCartItem = async (req, res) => {
     await cart.save();
     res.json({ success: true, message: 'Cart updated' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -116,7 +116,7 @@ const removeCartItem = async (req, res) => {
     await cart.save();
     res.json({ success: true, message: 'Item removed' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -126,7 +126,7 @@ const clearCart = async (req, res) => {
     await Cart.findOneAndDelete({ user: req.user._id });
     res.json({ success: true, message: 'Cart cleared' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

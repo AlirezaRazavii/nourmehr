@@ -72,7 +72,7 @@ const getOrders = async (req, res) => {
     const totalPages = Math.ceil(total / limit);
     res.json({ success: true, data: orders, total, page, limit, totalPages });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -82,7 +82,7 @@ const getOrderById = async (req, res) => {
     if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
     res.json({ success: true, data: order });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

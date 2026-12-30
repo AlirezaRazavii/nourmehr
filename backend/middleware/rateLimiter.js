@@ -109,6 +109,29 @@ const globalLimiter = rateLimit({
   message: msg('درخواست‌های بیش از حد. لطفاً صبر کنید.'),
 });
 
+/* ============ ۶) فرم تماس عمومی — ضد اسپم تیکت ============
+   بدون این، هر IP تا ۳۰۰ تیکت در دقیقه می‌ساخت و پنل ادمین و دیتابیس را پر می‌کرد. */
+const contactLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: num(process.env.CONTACT_MAX, IS_PROD ? 5 : 100),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: msg('تعداد پیام‌های ارسالی بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.'),
+});
+
+/* ============ ۷) ثبت محتوای کاربر (نظر، کامنت، تیکت) — سقف به ازای کاربر ============
+   بعد از protect اجرا می‌شود تا req.user در دسترس باشد. */
+const userWriteKey = (req) => (req.user?._id ? `u:${req.user._id}` : `ip:${req.ip}`);
+
+const userContentLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: num(process.env.USER_CONTENT_MAX, IS_PROD ? 10 : 200),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: userWriteKey,
+  message: msg('تعداد ثبت‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.'),
+});
+
 /* ---- نام‌های قدیمی برای سازگاری ---- */
 const smsRequestLimiter = smsRequestByIp;
 const smsVerifyLimiter = smsVerifyByIp;
@@ -120,6 +143,8 @@ module.exports = {
   smsVerifyByIp,
   smsVerifyByPhone,
   globalLimiter,
+  contactLimiter,
+  userContentLimiter,
   smsRequestLimiter,
   smsVerifyLimiter,
 };

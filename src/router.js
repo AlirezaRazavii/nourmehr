@@ -184,29 +184,13 @@ const getStoredUser = () => {
   return cachedUser
 }
 
-const getStoredToken = () => {
-  const fromCookie = document.cookie
-    .split('; ')
-    .find(row => row.startsWith('auth_token='))
-    ?.split('=')[1]
-  if (fromCookie) return fromCookie
-  try {
-    return localStorage.getItem('auth_token')
-  } catch (e) {
-    return null
-  }
-}
-
-const isAuthenticated = () => {
-  const user = getStoredUser()
-  const token = getStoredToken()
-  return !!user && !!token
-}
+// توکن ورود در کوکی HttpOnly است و جاوااسکریپت به آن دسترسی ندارد؛
+// auth_user فقط برای گارد مسیرها و نمایش UI استفاده می‌شود و اعتبار واقعی را سرور چک می‌کند.
+const isAuthenticated = () => !!getStoredUser()
 
 const isAdmin = () => {
   const user = getStoredUser()
-  const token = getStoredToken()
-  return !!user && !!token && user.role === 'admin'
+  return !!user && user.role === 'admin'
 }
 
 // آیا کاربر لاگین کرده ولی پروفایلش ناقص است؟

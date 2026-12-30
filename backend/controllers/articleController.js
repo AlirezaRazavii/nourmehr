@@ -9,6 +9,7 @@
  *     از همین شکل خروجی localizeArticle استفاده می‌کنند
  *  ۳) نگاه‌به‌زبان: هر زبان اسلاگ خودش را دارد + legacySlugs برای ۳۰۱
  */
+const mongoose = require('mongoose');
 const Article = require('../models/Article');
 const BlogCategory = require('../models/BlogCategory');
 const Product = require('../models/Product');
@@ -126,9 +127,10 @@ exports.getArticles = async (req, res) => {
       conditions.push({ 'tags.slug': String(req.query.tag).toLowerCase() });
     }
     if (req.query.category) {
-      const cat = await BlogCategory.findOne({
-        $or: [{ slug: req.query.category }, { _id: req.query.category }]
-      }).lean();
+      const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+      const or = [{ slug: category }];
+      if (mongoose.Types.ObjectId.isValid(category)) or.push({ _id: category });
+      const cat = category ? await BlogCategory.findOne({ $or: or }).lean() : null;
       conditions.push({ category: cat ? cat._id : null });
     }
     if (req.query.search) {

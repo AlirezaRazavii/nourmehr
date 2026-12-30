@@ -86,7 +86,7 @@ const getUsers = async (req, res) => {
     const totalPages = Math.ceil(total / limit);
     res.json({ success: true, data: usersWithStats, total, page, limit, totalPages });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -110,7 +110,7 @@ const updateUserStatus = async (req, res) => {
     delete user.password;
     res.json({ success: true, message: 'User status updated', data: user });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -134,7 +134,7 @@ const updateUserRole = async (req, res) => {
     delete user.password;
     res.json({ success: true, message: 'User role updated', data: user });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -164,7 +164,7 @@ const updateUserPermissions = async (req, res) => {
     delete user.password;
     res.json({ success: true, message: 'دسترسی‌ها بروزرسانی شد', data: user });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

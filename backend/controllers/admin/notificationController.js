@@ -7,7 +7,7 @@ exports.getNotifications = async (req, res) => {
     const unreadCount = await Notification.countDocuments({ isRead: false });
     res.json({ success: true, data: notifications, unreadCount });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -22,7 +22,7 @@ exports.markAsRead = async (req, res) => {
     if (!notification) return res.status(404).json({ success: false, message: 'Notification not found' });
     res.json({ success: true, data: notification });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -32,6 +32,6 @@ exports.markAllAsRead = async (req, res) => {
     await Notification.updateMany({ isRead: false }, { isRead: true });
     res.json({ success: true, message: 'All notifications marked as read' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };

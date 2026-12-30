@@ -57,6 +57,23 @@ const { invalidateCategoryCache, invalidateProductCache } = require('./utils/cac
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3001;
 
+// همان CSP متای index.html (vite.config.js) + frame-ancestors که فقط در هدر کار می‌کند
+const SPA_CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://analytics.nourmehr.ir https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "font-src 'self' https://cdn.jsdelivr.net data:",
+  "img-src 'self' data: blob: https://analytics.nourmehr.ir https://www.googletagmanager.com https://*.google-analytics.com",
+  "connect-src 'self' https://analytics.nourmehr.ir https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-src 'none'",
+  "frame-ancestors 'self'",
+  "worker-src 'self' blob:",
+  "upgrade-insecure-requests",
+].join('; ');
+
 /* ------------------------- بررسی متغیرهای حیاتی محیط ------------------------- */
 const REQUIRED_ENV = ['MONGO_URI', 'JWT_SECRET'];
 const missingEnv = REQUIRED_ENV.filter((k) => !process.env[k] && !process.env[k.replace('MONGO_URI', 'MONGODB_URI')]);
@@ -108,6 +125,8 @@ setInterval(() => {
 const app = express();
 
 app.disable('x-powered-by');
+// query parser ساده: ?a[$ne]=x هرگز به آبجکت تبدیل نمی‌شود (ضد NoSQL injection)
+app.set('query parser', 'simple');
 /* ---- trust proxy: از env خوانده می‌شود ---- */
 const parseTrustProxy = (raw) => {
   if (raw === undefined || raw === '') return IS_PROD ? 'loopback' : false;
@@ -225,21 +244,24 @@ app.use('/api/auth', authLimiter);
 
 /* ------------------------------- Body parsers ------------------------------- */
 app.use(express.json({ limit: '200kb' }));
-app.use(express.urlencoded({ extended: true, limit: '50kb' }));
+app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 app.use(cookieParser());
 app.use(passport.initialize());
 
 /* --------------------------------- Healthcheck ------------------------------- */
 app.get('/api/health', (req, res) => {
   const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
-  res.json({
-    success: true,
-    uptime: Math.round(process.uptime()),
-    db: states[mongoose.connection.readyState] || 'unknown',
-    env: process.env.NODE_ENV || 'development',
-    clientIp: req.ip,
-    xff: req.headers['x-forwarded-for'] || null,
-  });
+  const db = states[mongoose.connection.readyState] || 'unknown';
+  res.set('Cache-Control', 'no-store');
+  // در production فقط وضعیت کلی؛ env/uptime/IP فقط در محیط توسعه
+  const body = { success: true, db };
+  if (!IS_PROD) {
+    body.uptime = Math.round(process.uptime());
+    body.env = process.env.NODE_ENV || 'development';
+    body.clientIp = req.ip;
+    body.xff = req.headers['x-forwarded-for'] || null;
+  }
+  res.json(body);
 });
 
 /* ---------------------------------- Routes ---------------------------------- */
@@ -285,11 +307,14 @@ if (fs.existsSync(DIST_DIR)) {
   app.get('/:lang/news', useArticleModule ? articleSeoController.articleBotRenderer : seoController.newsBotRenderer);
 
   // آدرس‌های قدیمی /blog → ۳۰۱ دائمی به /news (حفظ اعتبار سئوی کسب‌شده)
+  // lang فقط fa/en معتبر است؛ وگرنه مقدارهایی مثل «\example.com» در Location
+  // باعث Open Redirect می‌شدند.
+  const safeLang = (req) => (req.params.lang === 'en' ? 'en' : 'fa');
   app.get('/:lang/blog/:slug', (req, res) => {
-    res.redirect(301, `/${req.params.lang}/news/${encodeURIComponent(req.params.slug)}`);
+    res.redirect(301, `/${safeLang(req)}/news/${encodeURIComponent(req.params.slug)}`);
   });
   app.get('/:lang/blog', (req, res) => {
-    res.redirect(301, `/${req.params.lang}/news`);
+    res.redirect(301, `/${safeLang(req)}/news`);
   });
   app.get('/:lang/product/:slug', seoController.productBotRenderer, seoController.productSlugRedirect);
   app.get('/:lang/collection/:slug', seoController.collectionBotRenderer);
@@ -297,7 +322,7 @@ if (fs.existsSync(DIST_DIR)) {
   // روت قدیمی جمع (collections) → ۳۰۱ دائمی به مفرد (collection) برای همه کاربران و ربات‌ها
   // (قبلاً هر دو روت با محتوای یکسان زنده بودند = محتوای تکراری)
   app.get('/:lang/collections/:slug', (req, res) => {
-    res.redirect(301, `/${req.params.lang}/collection/${encodeURIComponent(req.params.slug)}`);
+    res.redirect(301, `/${safeLang(req)}/collection/${encodeURIComponent(req.params.slug)}`);
   });
 
   // رندرر ربات صفحات استاتیک — این صفحات در سایت‌مپ هستند ولی قبلاً پوسته SPA با
@@ -331,9 +356,10 @@ if (fs.existsSync(DIST_DIR)) {
     if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
     if (req.path.endsWith('.xml') || req.path.endsWith('.txt')) return next();
     res.setHeader('Cache-Control', 'no-cache');
-    // CSP هلمت (default-src 'none') روی HTML اپ همه‌ی فایل‌ها را بلاک می‌کند و صفحه سفید می‌شود؛
-    // CSP درست داخل خود index.html بیلدشده (متا تگ) وجود دارد و کافی است.
-    res.removeHeader('Content-Security-Policy');
+    // CSP هلمت (default-src 'none') روی HTML اپ همه‌ی فایل‌ها را بلاک می‌کند؛
+    // به‌جای حذف کامل، همان CSP متای index.html را به‌صورت هدر هم می‌فرستیم
+    // (هدر frame-ancestors را هم پوشش می‌دهد که در meta پشتیبانی نمی‌شود).
+    res.setHeader('Content-Security-Policy', SPA_CSP);
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
 }

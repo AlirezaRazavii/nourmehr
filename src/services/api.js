@@ -15,11 +15,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('auth_token')
-    if (token && token !== 'null' && token !== 'undefined') {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-
+    // احراز هویت با کوکی HttpOnly انجام می‌شود (withCredentials) — توکن در localStorage نگه داشته نمی‌شود
     config.headers['Accept-Language'] = localStorage.getItem('app_lang') || 'fa'
 
     // اصلاح باگ آپلود: اجازه بده axios خودش boundary را بسازد
@@ -43,6 +39,7 @@ api.interceptors.response.use(
     const isAuthCall = AUTH_ENDPOINTS.some(p => url.includes(p))
 
     if (status === 401 && !isAuthCall) {
+      // پاک‌سازی توکن قدیمی (مهاجرت) + اطلاعات نمایشی کاربر
       localStorage.removeItem('auth_token')
       localStorage.removeItem('auth_user')
       // هدایت همچنان بر عهده‌ی روتر/کامپوننت است

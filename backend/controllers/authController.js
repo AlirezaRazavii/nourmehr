@@ -6,6 +6,18 @@ const { getClientUrl } = require('../utils/urlHelper');
 const crypto = require('crypto');
 const IS_PROD = process.env.NODE_ENV === 'production';
 
+// توکن ورود در کوکی HttpOnly قرار می‌گیرد تا در دسترس جاوااسکریپت (و XSS) نباشد.
+const AUTH_COOKIE = 'auth_token';
+const AUTH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const authCookieOptions = () => ({
+  httpOnly: true,
+  secure: IS_PROD,
+  sameSite: 'lax',
+  path: '/',
+  maxAge: AUTH_COOKIE_MAX_AGE,
+});
+const setAuthCookie = (res, token) => res.cookie(AUTH_COOKIE, token, authCookieOptions());
+
 
 const buildUserResponse = (user) => ({
   _id: user._id,
@@ -127,6 +139,7 @@ const verifySmsCode = async (req, res) => {
 
   // نسخه‌ی فعلی سشن داخل توکن قرار می‌گیرد
   const token = generateToken(user._id, user.tokenVersion ?? 0);
+  setAuthCookie(res, token);
 
   res.json({
     success: true,
@@ -185,7 +198,7 @@ const logout = async (req, res) => {
     // خروج باید همیشه از دید کاربر موفق باشد
     console.error('[AUTH] logout error:', err.message);
   }
-  res.clearCookie('auth_token');
+  res.clearCookie(AUTH_COOKIE, { httpOnly: true, secure: IS_PROD, sameSite: 'lax', path: '/' });
   res.json({ success: true, message: 'خروج با موفقیت انجام شد' });
 };
 
@@ -211,7 +224,9 @@ const googleCallback = (req, res, next) => {
     const token = generateToken(user._id, user.tokenVersion ?? 0);
     user.lastLogin = Date.now();
     await user.save();
-    res.redirect(`${baseUrl}/login?token=${token}`);
+    // توکن در کوکی HttpOnly ست می‌شود و هرگز در URL قرار نمی‌گیرد (نشت از طریق history/Referer/لاگ)
+    setAuthCookie(res, token);
+    res.redirect(`${baseUrl}/login?google=1`);
   })(req, res, next);
 };
 

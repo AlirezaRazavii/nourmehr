@@ -195,7 +195,7 @@ exports.getArticles = async (req, res) => {
       meta: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -215,7 +215,7 @@ exports.getArticleById = async (req, res) => {
     if (!article) return res.status(404).json({ success: false, message: 'Article not found' });
     res.json({ success: true, data: article });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -267,7 +267,7 @@ exports.createArticle = async (req, res) => {
     if (err.code === 11000) {
       return res.status(400).json({ success: false, message: 'این slug قبلاً استفاده شده است' });
     }
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -350,7 +350,7 @@ exports.updateArticle = async (req, res) => {
     if (err.code === 11000) {
       return res.status(400).json({ success: false, message: 'این slug قبلاً استفاده شده است' });
     }
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -363,7 +363,7 @@ exports.deleteArticle = async (req, res) => {
     invalidateArticleCache();
     res.json({ success: true, message: 'Article deleted' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -399,7 +399,7 @@ exports.bulkAction = async (req, res) => {
     invalidateArticleCache();
     res.json({ success: true, modified: result.modifiedCount ?? result.deletedCount ?? 0 });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -425,7 +425,7 @@ exports.restoreRevision = async (req, res) => {
     invalidateArticleCache();
     res.json({ success: true, data: article });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -497,7 +497,7 @@ exports.linkSearch = async (req, res) => {
       ]
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -518,7 +518,7 @@ exports.botPreview = async (req, res) => {
 
     res.json({ success: true, html });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -539,6 +539,6 @@ exports.getStats = async (req, res) => {
       data: { published, drafts, review, scheduled, archived, totalViews: totalViews[0]?.sum || 0 }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };

@@ -9,7 +9,7 @@ exports.getReviews = async (req, res) => {
       .sort({ isApproved: 1, createdAt: -1 });
     res.json({ success: true, data: reviews });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -27,7 +27,7 @@ exports.approveReview = async (req, res) => {
     if (!review) return res.status(404).json({ success: false, message: 'Review not found' });
     res.json({ success: true, data: review });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -41,6 +41,6 @@ exports.deleteReview = async (req, res) => {
     if (!review) return res.status(404).json({ success: false, message: 'Review not found' });
     res.json({ success: true, message: 'Review deleted' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };

@@ -78,7 +78,7 @@ const getCollections = async (req, res) => {
       .map((c) => withCampaignInfo(c, map));
     res.json({ success: true, data });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -119,7 +119,7 @@ const getHomeCollections = async (req, res) => {
 
     res.json({ success: true, data: out });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -231,7 +231,7 @@ const getCollectionBySlugOrId = async (req, res) => {
     });
   } catch (error) {
     console.error('[getCollectionBySlugOrId] error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

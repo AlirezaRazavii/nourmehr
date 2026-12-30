@@ -209,7 +209,7 @@ const getDashboardStats = async (req, res) => {
     res.json({ success: true, data });
   } catch (error) {
     console.error('[dashboard] error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

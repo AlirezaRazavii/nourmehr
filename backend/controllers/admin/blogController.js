@@ -80,7 +80,7 @@ exports.getBlogs = async (req, res) => {
       meta: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -94,7 +94,7 @@ exports.getBlogById = async (req, res) => {
     if (!blog) return res.status(404).json({ success: false, message: 'Blog not found' });
     res.json({ success: true, data: blog });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -125,7 +125,7 @@ exports.createBlog = async (req, res) => {
     if (err.code === 11000 && err.keyPattern?.slug) {
       return res.status(400).json({ success: false, message: 'این slug قبلاً استفاده شده است' });
     }
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -164,7 +164,7 @@ exports.updateBlog = async (req, res) => {
     if (err.code === 11000 && err.keyPattern?.slug) {
       return res.status(400).json({ success: false, message: 'این slug قبلاً استفاده شده است' });
     }
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -178,7 +178,7 @@ exports.deleteBlog = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, message: 'Blog deleted' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -212,7 +212,7 @@ exports.bulkAction = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, modified: result.modifiedCount ?? result.deletedCount ?? 0 });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -229,7 +229,7 @@ exports.uploadBlogImage = async (req, res) => {
       mimetype: req.file.mimetype
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -240,7 +240,7 @@ exports.getCategories = async (req, res) => {
     const categories = await BlogCategory.find().sort({ order: 1, createdAt: 1 });
     res.json({ success: true, data: categories });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -256,7 +256,7 @@ exports.createCategory = async (req, res) => {
     res.status(201).json({ success: true, data: category });
   } catch (err) {
     if (err.code === 11000) return res.status(400).json({ success: false, message: 'دسته‌بندی با این slug وجود دارد' });
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -282,7 +282,7 @@ exports.updateCategory = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, data: category });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -295,7 +295,7 @@ exports.deleteCategory = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, message: 'Category deleted' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -326,7 +326,7 @@ exports.getComments = async (req, res) => {
       meta: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -342,7 +342,7 @@ exports.approveComment = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, data: comment });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -358,7 +358,7 @@ exports.unapproveComment = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, data: comment });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -370,7 +370,7 @@ exports.deleteComment = async (req, res) => {
     invalidateBlogCache();
     res.json({ success: true, message: 'Comment deleted' });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -397,6 +397,6 @@ exports.getStats = async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };

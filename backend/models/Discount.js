@@ -39,14 +39,13 @@ const discountSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // ——— اعتبارسنجی ———
-discountSchema.pre('validate', function (next) {
+discountSchema.pre('validate', async function () {
   if (this.startDate && this.endDate && this.endDate < this.startDate) {
-    return next(new Error('تاریخ پایان باید بعد از تاریخ شروع باشد'));
+    throw new Error('تاریخ پایان باید بعد از تاریخ شروع باشد');
   }
   if (this.type === 'percent' && this.value > 100) {
-    return next(new Error('مقدار تخفیف درصدی نمی‌تواند بیشتر از ۱۰۰ باشد'));
+    throw new Error('مقدار تخفیف درصدی نمی‌تواند بیشتر از ۱۰۰ باشد');
   }
-  next();
 });
 
 module.exports = mongoose.model('Discount', discountSchema);

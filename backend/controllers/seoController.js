@@ -1706,9 +1706,10 @@ exports.spaSeoGuard = (req, res, next) => {
 
   // [SEO-PATCH 1] ۳۰۱ دائمی برای URLهای خراب با پیشوند دامنه (مثل /nourmehr.ir/)
   // این آدرس با ۱۱۵ ایمپرشن و ۷ کلیک در گوگل ایندکس شده بود؛ اعتبارش به خانه برمی‌گردد.
+  // خروجی همیشه باید مسیر داخلی تک‌اسلش باشد؛ «//evil.com» یا «/\evil.com» Open Redirect می‌شد.
   if (JUNK_DOMAIN_RE.test(path)) {
-    const rest = path.replace(/^\/(www\.)?nourmehr\.ir/i, '');
-    return res.redirect(301, rest || '/');
+    const rest = path.replace(/^\/(www\.)?nourmehr\.ir/i, '').replace(/^[/\\]+/, '');
+    return res.redirect(301, '/' + rest);
   }
 
   if (PRIVATE_SPA_RE.test(path) || ADMIN_RE.test(path)) {

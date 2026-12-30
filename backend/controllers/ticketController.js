@@ -3,9 +3,14 @@ const Ticket = require('../models/Ticket');
 // ساخت تیکت جدید توسط کاربر لاگین‌کرده
 const createTicket = async (req, res) => {
   try {
-    const { subject, message, priority } = req.body;
+    const subject = typeof req.body.subject === 'string' ? req.body.subject.trim() : '';
+    const message = typeof req.body.message === 'string' ? req.body.message.trim() : '';
+    const { priority } = req.body;
     if (!subject || !message) {
       return res.status(400).json({ success: false, message: 'موضوع و متن پیام الزامی است' });
+    }
+    if (subject.length > 150 || message.length > 3000) {
+      return res.status(400).json({ success: false, message: 'موضوع یا متن پیام بیش از حد طولانی است' });
     }
     const ticket = await Ticket.create({
       user: req.user._id,
@@ -29,7 +34,7 @@ const createTicket = async (req, res) => {
 
     res.status(201).json({ success: true, message: 'تیکت با موفقیت ثبت شد', data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -39,7 +44,7 @@ const getMyTickets = async (req, res) => {
     const tickets = await Ticket.find({ user: req.user._id }).sort({ updatedAt: -1 });
     res.json({ success: true, data: tickets });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -53,15 +58,16 @@ const getMyTicketById = async (req, res) => {
     }
     res.json({ success: true, data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
 // پاسخ کاربر به تیکت خودش
 const replyToMyTicket = async (req, res) => {
   try {
-    const { text } = req.body;
+    const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
     if (!text) return res.status(400).json({ success: false, message: 'متن پاسخ الزامی است' });
+    if (text.length > 3000) return res.status(400).json({ success: false, message: 'متن پاسخ بیش از حد طولانی است' });
     const ticket = await Ticket.findById(req.params.id);
     if (!ticket) return res.status(404).json({ success: false, message: 'تیکت یافت نشد' });
     if (!ticket.user || ticket.user.toString() !== req.user._id.toString()) {
@@ -76,7 +82,7 @@ const replyToMyTicket = async (req, res) => {
     await ticket.save();
     res.json({ success: true, message: 'پاسخ ارسال شد', data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -92,7 +98,7 @@ const closeMyTicket = async (req, res) => {
     await ticket.save();
     res.json({ success: true, message: 'تیکت بسته شد', data: ticket });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

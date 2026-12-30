@@ -178,13 +178,9 @@ const copied = ref(false)
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin
 
-// همان الگوی router.js برای تشخیص احراز هویت
+// همان الگوی router.js برای تشخیص احراز هویت (توکن در کوکی HttpOnly است)
 const user = ref(null)
-const isAuthenticated = computed(() => {
-  try {
-    return !!localStorage.getItem('auth_token') && !!user.value
-  } catch { return false }
-})
+const isAuthenticated = computed(() => !!user.value)
 
 const getLocalizedText = (value) => {
   if (!value) return ''

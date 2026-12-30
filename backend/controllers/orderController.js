@@ -409,7 +409,7 @@ const createOrder = async (req, res) => {
     res.status(201).json({ success: true, order });
   } catch (error) {
     console.error('[createOrder] error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -419,7 +419,7 @@ const getMyOrders = async (req, res) => {
     const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
     res.json({ success: true, data: orders });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -432,7 +432,7 @@ const getOrderById = async (req, res) => {
     }
     res.json({ success: true, data: order });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -462,7 +462,7 @@ const cancelOrder = async (req, res) => {
     }
     res.json({ success: true, message: 'Order cancelled' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 
@@ -494,7 +494,7 @@ const restoreCartFromOrder = async (req, res) => {
 
     res.json({ success: true, message: 'سبد خرید از سفارش بازیابی شد' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }
 };
 

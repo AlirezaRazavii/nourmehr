@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
@@ -107,6 +107,13 @@ const redirectAfterLogin = (result) => {
     router.push({ name: 'UserDashboard', params: { lang: locale.value } })
   }
 }
+
+// بازگشت از ورود با گوگل: سرور توکن را در کوکی HttpOnly گذاشته و به /login?google=1 ریدایرکت کرده است
+onMounted(async () => {
+  if (authStore.isAuthenticated) return
+  const user = await authStore.fetchProfile()
+  if (user) redirectAfterLogin({ needsProfile: !user.isProfileComplete, user })
+})
 
 
 const handleSendCode = async () => {

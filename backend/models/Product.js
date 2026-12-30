@@ -189,7 +189,7 @@ productSchema.virtual('inStock').get(function () {
 
 /* ----------------------------------- Hooks ---------------------------------- */
 // همگام‌سازی خودکار وضعیت با موجودی، تا فروش محصول ناموجود جلوگیری شود
-productSchema.pre('save', function (next) {
+productSchema.pre('save', async function () {
   if (this.isModified('stock') || this.isNew) {
     if (this.stock <= 0 && this.status === 'active') this.status = 'out_of_stock';
     if (this.stock > 0 && this.status === 'out_of_stock') this.status = 'active';
@@ -197,7 +197,6 @@ productSchema.pre('save', function (next) {
   if (this.oldPrice !== null && this.oldPrice !== undefined && this.oldPrice <= this.price) {
     this.oldPrice = null;
   }
-  next();
 });
 
 /* ---------------------------------- Indexes --------------------------------- */

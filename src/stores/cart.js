@@ -298,8 +298,10 @@ export const useCart = defineStore('cart', () => {
     isOpen.value = false
   }
 
-  const authToken = localStorage.getItem('auth_token')
-  if (authToken && authToken !== 'null' && authToken !== 'undefined') {
+  // سشن با کوکی HttpOnly است؛ auth_user نشانه‌ی وجود کاربر لاگین‌کرده است
+  let hasAuthUser = false
+  try { hasAuthUser = !!localStorage.getItem('auth_user') } catch { /* ignore */ }
+  if (hasAuthUser) {
     fetchCart()
   }
 
