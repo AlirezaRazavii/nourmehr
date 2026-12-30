@@ -11,6 +11,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const { ipKeyGenerator } = require('./middleware/rateLimiter');
 const mongoose = require('mongoose');
 const multer = require('multer');
 
@@ -225,6 +226,7 @@ const apiLimiter = rateLimit({
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   skip: (req) => req.method === 'OPTIONS' || SNAPPAY_CRAWLER_IPS.has(req.ip),
   message: { success: false, message: 'درخواست‌های بیش از حد. لطفاً کمی بعد تلاش کنید.' },
 });
@@ -237,10 +239,29 @@ const authLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   skip: (req) => req.method === 'GET' || req.method === 'OPTIONS',
   message: { success: false, message: 'تلاش‌های ناموفق زیاد. لطفاً ۱۵ دقیقه صبر کنید.' },
 });
 app.use('/api/auth', authLimiter);
+
+// سقف صفحات HTML و رندر ربات‌ها (خارج از /api) — قبلاً این مسیرها هیچ سقفی
+// نداشتند و هر درخواست با UA ربات به کوئری دیتابیس منجر می‌شد.
+// فایل‌های استاتیک و API شمرده نمی‌شوند.
+const pageLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.PAGE_MAX) || (IS_PROD ? 120 : 1000),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
+  skip: (req) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return true;
+    const p = req.path;
+    if (p.startsWith('/api') || p.startsWith('/uploads') || p.startsWith('/assets')) return true;
+    return /\.[a-z0-9]{2,8}$/i.test(p);
+  },
+  message: { success: false, message: 'درخواست‌های بیش از حد. لطفاً کمی بعد تلاش کنید.' },
+});
 
 /* ------------------------------- Body parsers ------------------------------- */
 app.use(express.json({ limit: '200kb' }));
@@ -297,6 +318,7 @@ app.get('/robots.txt', seoController.robots);
 
 const DIST_DIR = path.join(__dirname, '../dist');
 if (fs.existsSync(DIST_DIR)) {
+  app.use(pageLimiter);
   // رندر داینامیک صفحات اخبار برای ربات‌های موتور جستجو + ریدایرکت ۳۰۱ slugهای قدیمی
   // سوییچ ماژول رسانه‌ای: با متغیر محیطی ARTICLE_MODULE_ENABLED تعیین می‌شود
   // کدام رندرر صفحات /news را برای ربات‌ها می‌سازد (پیش‌فرض = ماژول قدیمی)

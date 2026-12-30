@@ -38,12 +38,39 @@ const invalidPhone = (req) => !PHONE_RE.test(phoneKey(req));
 
 const msg = (text) => ({ success: false, message: text });
 
+/* ---------- نرمال‌سازی IP برای کلید محدودیت ----------
+   - IPv4-mapped IPv6 مثل ::ffff:1.2.3.4 → 1.2.3.4
+   - IPv6 → /64 (کاربر معمولی یک /64 دارد و می‌تواند آدرس را عوض کند؛
+     بدون این، محدودیت per-IP با چرخش آدرس دور زده می‌شود) */
+const ipKey = (ip) => {
+  let s = String(ip || '').trim().toLowerCase();
+  if (!s) return 'unknown';
+  if (s.startsWith('::ffff:')) s = s.slice(7);
+  if (!s.includes(':')) return s;
+  const zoneIdx = s.indexOf('%');
+  if (zoneIdx !== -1) s = s.slice(0, zoneIdx);
+  let groups;
+  if (s.includes('::')) {
+    const [left, right] = s.split('::');
+    const l = left ? left.split(':') : [];
+    const r = right ? right.split(':') : [];
+    const zeros = Math.max(0, 8 - l.length - r.length);
+    groups = [...l, ...Array(zeros).fill('0'), ...r];
+  } else {
+    groups = s.split(':');
+  }
+  if (groups.length !== 8) return s;
+  return groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':') + '::/64';
+};
+const ipKeyGenerator = (req) => ipKey(req.ip);
+
 /* ============ ۱) درخواست کد — سقف IP (سد اولیه) ============ */
 const smsRequestByIp = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: IP_REQ_MAX,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   message: msg('تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.'),
 });
 
@@ -83,6 +110,7 @@ const smsVerifyByIp = rateLimit({
   max: IP_VERIFY_MAX,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   skipSuccessfulRequests: true,
   message: msg('تلاش‌های ناموفق زیاد. لطفاً بعداً امتحان کنید.'),
 });
@@ -106,6 +134,7 @@ const globalLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   message: msg('درخواست‌های بیش از حد. لطفاً صبر کنید.'),
 });
 
@@ -116,12 +145,13 @@ const contactLimiter = rateLimit({
   max: num(process.env.CONTACT_MAX, IS_PROD ? 5 : 100),
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: ipKeyGenerator,
   message: msg('تعداد پیام‌های ارسالی بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.'),
 });
 
 /* ============ ۷) ثبت محتوای کاربر (نظر، کامنت، تیکت) — سقف به ازای کاربر ============
    بعد از protect اجرا می‌شود تا req.user در دسترس باشد. */
-const userWriteKey = (req) => (req.user?._id ? `u:${req.user._id}` : `ip:${req.ip}`);
+const userWriteKey = (req) => (req.user?._id ? `u:${req.user._id}` : `ip:${ipKey(req.ip)}`);
 
 const userContentLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
@@ -137,6 +167,8 @@ const smsRequestLimiter = smsRequestByIp;
 const smsVerifyLimiter = smsVerifyByIp;
 
 module.exports = {
+  ipKey,
+  ipKeyGenerator,
   smsRequestByIp,
   smsRequestByPhone,
   smsGlobalBudget,
