@@ -151,7 +151,7 @@ const getProductBySlugOrId = async (req, res) => {
         const or = [{ slug: id }];
         if (mongoose.Types.ObjectId.isValid(id)) or.push({ _id: id });
 
-        const product = await Product.findOne({ $or: or })
+        const product = await Product.findOne({ $or: or, status: { $ne: 'inactive' } })
           .populate('category', 'name slug icon parents')
           .populate({
             path: 'relatedProducts',

@@ -372,7 +372,7 @@ exports.createComment = async (req, res) => {
     await BlogComment.create({
       blog: blog._id,
       user: req.user._id,
-      name: req.user.name || req.user.email,
+      name: req.user.name || req.user.email || 'کاربر نورمهر',
       comment: text
     });
 

@@ -4,6 +4,9 @@ const Review = require('../models/Review');
 // گرفتن نظرات تایید شده یک محصول خاص
 exports.getProductReviews = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.productId)) {
+      return res.json({ success: true, data: [] });
+    }
     const reviews = await Review.find({ product: req.params.productId, isApproved: true }).sort({ createdAt: -1 });
     res.json({ success: true, data: reviews });
   } catch (err) {
