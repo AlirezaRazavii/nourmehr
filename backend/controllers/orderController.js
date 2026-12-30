@@ -2,7 +2,7 @@ const Cart = require('../models/Cart');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Payment = require('../models/Payment');
-const Notification = require('../models/Notification');
+const { createNotification } = require('../utils/notify');
 const {
   validateDiscount: validateDiscountEngine,
   consumeDiscountForOrder,
@@ -271,6 +271,9 @@ const createOrder = async (req, res) => {
       paymentStatus: { $in: ['pending', 'failed'] },
     }).sort({ createdAt: -1 });
 
+    // سفارش تازه است یا همان سفارش پرداخت‌نشدهٔ قبلی به‌روزرسانی می‌شود؟
+    const isNewOrder = !order;
+
     // اقلام رزروشده قبلی — برای بازگرداندن در صورت خطا
     let previousItems = null;
 
@@ -393,17 +396,14 @@ const createOrder = async (req, res) => {
     // سبد خرید عمداً نگه داشته می‌شود و فقط بعد از «پرداخت موفق»
     // در کنترلر پرداخت پاک می‌شود — تا کاربر بتواند دوباره تلاش کند
 
-    // ایجاد اعلان برای ادمین
-    try {
-      await Notification.create({
+    // اعلان فقط برای سفارش تازه؛ در تلاش مجدد پرداخت همان سفارش بازاستفاده می‌شود و نباید اعلان تکراری بسازد
+    if (isNewOrder) {
+      await createNotification({
         type: 'order',
         title: 'سفارش جدید',
         message: `سفارش جدید با کد ${order.orderRef} به مبلغ ${total.toLocaleString('fa-IR')} تومان ثبت شد.`,
-        link: '/admin/orders'
+        link: `/admin/orders?open=${order._id}`,
       });
-    } catch (notifErr) {
-      // خطای اعلان نباید ثبت سفارش را متوقف کند
-      console.error('[createOrder] notification error:', notifErr.message);
     }
 
     res.status(201).json({ success: true, order });

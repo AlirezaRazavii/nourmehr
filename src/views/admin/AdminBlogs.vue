@@ -181,7 +181,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import {
   adminGetBlogs, adminDeleteBlog, adminBulkBlogs, adminBlogStats,
   adminGetCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory,
@@ -190,8 +190,9 @@ import {
 import { getImageUrl } from '../../utils/imageUrl'
 
 const router = useRouter()
+const route = useRoute()
 
-const tab = ref('posts')
+const tab = ref(route.query.tab === 'comments' ? 'comments' : 'posts')
 const blogs = ref([])
 const loading = ref(true)
 const commentsLoading = ref(false)
@@ -353,6 +354,10 @@ const deleteCat = async (id) => {
 watch(tab, (t) => {
   if (t === 'comments') fetchComments()
 })
+watch(() => route.query.tab, (t) => {
+  const next = t === 'comments' ? 'comments' : 'posts'
+  if (tab.value !== next) tab.value = next
+})
 watch(showCategoriesModal, (open) => {
   if (open) fetchCategories()
 })
@@ -360,6 +365,7 @@ watch(showCategoriesModal, (open) => {
 onMounted(() => {
   fetchBlogs()
   fetchStats()
+  if (tab.value === 'comments') fetchComments()
 })
 </script>
 

@@ -1,6 +1,7 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
+const { createNotification } = require('../utils/notify');
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
@@ -32,6 +33,13 @@ if (GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET) {
                 email: profile.emails[0].value,
                 googleId: profile.id,
                 password: Math.random().toString(36).slice(-12), // رمز تصادفی (غیرقابل استفاده)
+              });
+
+              await createNotification({
+                type: 'user',
+                title: 'ثبت‌نام جدید',
+                message: `کاربر جدیدی با نام ${profile.displayName || profile.emails[0].value} از طریق گوگل ثبت‌نام کرد.`,
+                link: `/admin/users?search=${encodeURIComponent(profile.emails[0].value)}`
               });
             }
           }

@@ -4,43 +4,40 @@ import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuth } from '../../stores/auth'
 import { useNotifications } from '../../stores/notifications'
+import { notifMeta } from '../../utils/notifications'
+import { timeAgo, formatDateTime } from '../../utils/relativeTime'
 
 const route = useRoute()
 const authStore = useAuth()
 const notifStore = useNotifications()
 const { userName, user } = storeToRefs(authStore)
-const { notifications, unreadCount } = storeToRefs(notifStore)
+const { recent, recentLoading, recentError, unreadCount } = storeToRefs(notifStore)
 const { logout } = authStore
 
 const isSuperAdmin = computed(() => user.value?.isSuperAdmin === true)
 const myPermissions = computed(() => user.value?.permissions || [])
+const canSeeNotifications = computed(() => isSuperAdmin.value || myPermissions.value.includes('notifications'))
 
+let notifTimer = null
 onMounted(() => {
-  notifStore.fetchNotifications()
-  // آپدیت دوره‌ای اعلان‌ها هر ۱ دقیقه
-  setInterval(() => {
-    notifStore.fetchNotifications()
+  if (!canSeeNotifications.value) return
+  notifStore.fetchRecent()
+  // آپدیت دوره‌ای اعلان‌ها هر ۱ دقیقه (فقط وقتی تب فعال است)
+  notifTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') notifStore.fetchRecent({ silent: true })
   }, 60000)
 })
-
-const formatTime = (date) => {
-  if (!date) return ''
-  const rtf = new Intl.RelativeTimeFormat('fa-IR', { numeric: 'auto' })
-  const diff = new Date(date).getTime() - Date.now()
-  const diffMinutes = Math.round(diff / (1000 * 60))
-  const diffHours = Math.round(diff / (1000 * 60 * 60))
-  const diffDays = Math.round(diff / (1000 * 60 * 60 * 24))
-
-  if (Math.abs(diffMinutes) < 1) return 'همین الان'
-  if (Math.abs(diffMinutes) < 60) return rtf.format(diffMinutes, 'minute')
-  if (Math.abs(diffHours) < 24) return rtf.format(diffHours, 'hour')
-  return rtf.format(diffDays, 'day')
-}
+onUnmounted(() => {
+  if (notifTimer) { clearInterval(notifTimer); notifTimer = null }
+})
 
 const handleNotifClick = (notif) => {
-  if (!notif.isRead) {
-    notifStore.markAsRead(notif._id)
-  }
+  if (!notif.isRead) notifStore.markAsRead(notif._id)
+  notifOpen.value = false
+}
+
+const markAllRead = () => {
+  notifStore.markAllAsRead()
 }
 
 
@@ -48,6 +45,11 @@ const sidebarOpen = ref(window.innerWidth > 1024)
 const userDropdownOpen = ref(false)
 const notifOpen = ref(false)
 const expandedMenus = ref({})
+
+watch(() => route.fullPath, () => {
+  notifOpen.value = false
+  userDropdownOpen.value = false
+})
 
 // بستن dropdown‌ها با کلیک بیرون از آن‌ها
 const handleClickOutside = (e) => {
@@ -77,6 +79,7 @@ onUnmounted(() => { if (typeof document !== 'undefined') document.body.style.ove
 
 const allMenuItems = [
   { path: '/admin/dashboard', name: 'داشبورد', perm: 'dashboard', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', children: null },
+  { path: '/admin/notifications', name: 'اعلان‌ها', perm: 'notifications', icon: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0', children: null },
   { path: '/admin/orders', name: 'سفارشات', perm: 'orders', icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z', children: [
     { path: '/admin/orders', name: 'همه سفارشات' },
     { path: '/admin/orders?status=pending', name: 'در انتظار' },
@@ -168,6 +171,8 @@ const handleLogout = async () => {
               <path :d="item.icon"/>
             </svg>
             <span class="nav-text" v-if="sidebarOpen">{{ item.name }}</span>
+            <span v-if="sidebarOpen && item.path === '/admin/notifications' && unreadCount > 0" class="nav-badge">{{ unreadCount > 99 ? '۹۹+' : unreadCount.toLocaleString('fa-IR') }}</span>
+            <span v-if="!sidebarOpen && item.path === '/admin/notifications' && unreadCount > 0" class="nav-dot" aria-hidden="true"></span>
           </router-link>
 
           <div v-else class="nav-group">
@@ -230,40 +235,62 @@ const handleLogout = async () => {
         </div>
 
         <div class="header-right">
-          <div class="notif-wrapper">
-            <button class="icon-btn" @click.stop="notifOpen = !notifOpen; userDropdownOpen = false; if(notifOpen) notifStore.markAllAsRead()">
+          <div v-if="canSeeNotifications" class="notif-wrapper">
+            <button
+              class="icon-btn"
+              type="button"
+              :aria-expanded="notifOpen"
+              aria-label="اعلان‌ها"
+              @click.stop="notifOpen = !notifOpen; userDropdownOpen = false"
+            >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#facc6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>
               </svg>
-              <span v-if="unreadCount > 0" class="badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+              <span v-if="unreadCount > 0" class="badge">{{ unreadCount > 9 ? '۹+' : unreadCount.toLocaleString('fa-IR') }}</span>
             </button>
             <Transition name="dropdown">
-              <div v-if="notifOpen" class="dropdown-panel">
-                <div class="dropdown-header">اعلان‌ها</div>
-                <div v-if="notifications.length === 0" class="notif-empty">هیچ اعلانی وجود ندارد</div>
-                <div class="notif-list">
+              <div v-if="notifOpen" class="dropdown-panel notif-panel">
+                <div class="notif-head">
+                  <span class="notif-head-title">اعلان‌ها</span>
+                  <span v-if="unreadCount > 0" class="notif-head-count">{{ unreadCount.toLocaleString('fa-IR') }} خوانده‌نشده</span>
+                  <button v-if="unreadCount > 0" type="button" class="notif-readall" @click.stop="markAllRead">خواندن همه</button>
+                </div>
+
+                <div v-if="recentLoading && !recent.length" class="notif-state">در حال بارگذاری اعلان‌ها...</div>
+                <div v-else-if="recentError && !recent.length" class="notif-state">
+                  <span>{{ recentError }}</span>
+                  <button type="button" class="notif-retry" @click.stop="notifStore.fetchRecent()">تلاش مجدد</button>
+                </div>
+                <div v-else-if="!recent.length" class="notif-state">هیچ اعلانی وجود ندارد</div>
+                <div v-else class="notif-list">
                   <component
                     :is="notif.link ? 'router-link' : 'div'"
-                    :to="notif.link"
-                    v-for="notif in notifications"
+                    :to="notif.link || undefined"
+                    v-for="notif in recent"
                     :key="notif._id"
                     class="notif-item"
                     :class="{ unread: !notif.isRead }"
                     @click="handleNotifClick(notif)"
                   >
-                    <span class="notif-dot" :class="{
-                      red: notif.type === 'order',
-                      orange: notif.type === 'ticket',
-                      green: notif.type === 'review',
-                      blue: notif.type === 'system'
-                    }"></span>
+                    <span class="notif-ico" :style="{ color: notifMeta(notif.type).color, background: notifMeta(notif.type).bg }">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path :d="notifMeta(notif.type).icon" />
+                      </svg>
+                    </span>
                     <div class="notif-text">
-                      <span class="notif-title">{{ notif.title }}</span>
+                      <div class="notif-topline">
+                        <span class="notif-title">{{ notif.title }}</span>
+                        <span v-if="!notif.isRead" class="notif-unread-dot" aria-label="خوانده‌نشده"></span>
+                        <span class="notif-time" :title="formatDateTime(notif.createdAt)">{{ timeAgo(notif.createdAt) }}</span>
+                      </div>
                       <span class="notif-message">{{ notif.message }}</span>
                     </div>
-                    <span class="notif-time">{{ formatTime(notif.createdAt) }}</span>
                   </component>
                 </div>
+
+                <router-link to="/admin/notifications" class="notif-foot" @click="notifOpen = false">
+                  مشاهده همهٔ اعلان‌ها
+                </router-link>
               </div>
             </Transition>
           </div>
@@ -377,6 +404,7 @@ const handleLogout = async () => {
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -399,6 +427,30 @@ const handleLogout = async () => {
 
 .nav-icon { flex-shrink: 0; }
 .nav-text { flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+.nav-badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-dot {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #050814;
+}
 .arrow-icon { transition: transform 0.3s ease; flex-shrink: 0; }
 .arrow-icon.rotated { transform: rotate(180deg); }
 
@@ -654,9 +706,57 @@ const handleLogout = async () => {
 .dropdown-item.logout:hover { background: rgba(239,68,68,0.1); }
 .dropdown-divider { height: 1px; margin: 6px 0; background: rgba(255,255,255,0.06); }
 
+.notif-panel {
+  width: 360px;
+  max-width: min(380px, calc(100vw - 24px));
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border-color: rgba(197,160,89,0.22);
+  background: linear-gradient(180deg, rgba(12,16,30,0.99), rgba(7,10,20,0.99));
+  box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+}
+.notif-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.notif-head-title { font-size: 0.9rem; font-weight: 700; color: #fff; }
+.notif-head-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #facc6b;
+  background: rgba(197,160,89,0.14);
+  border: 1px solid rgba(197,160,89,0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.notif-readall {
+  margin-inline-start: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(197,160,89,0.28);
+  background: rgba(197,160,89,0.08);
+  color: #facc6b;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease;
+}
+.notif-readall:hover { background: rgba(197,160,89,0.18); filter: none; }
+
 .notif-list {
-  max-height: 350px;
+  max-height: 380px;
   overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .notif-list::-webkit-scrollbar { width: 4px; }
 .notif-list::-webkit-scrollbar-thumb { background: rgba(197,160,89,0.3); border-radius: 4px; }
@@ -665,35 +765,84 @@ const handleLogout = async () => {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 10px;
   font-size: 0.82rem;
-  color: rgba(255,255,255,0.85);
-  border-radius: 8px;
-  transition: background 0.2s ease;
+  color: rgba(255,255,255,0.86);
+  border-radius: 10px;
+  transition: background-color 0.16s ease;
   text-decoration: none;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border: 1px solid transparent;
 }
-.notif-item:last-child { border-bottom: none; }
-.notif-item.unread { background: rgba(255,255,255,0.06); }
-.notif-item:hover { background: rgba(255,255,255,0.1); }
-.notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
-.notif-dot.red { background: #ef4444; }
-.notif-dot.orange { background: #f59e0b; }
-.notif-dot.green { background: #22c55e; }
-.notif-dot.blue { background: #3b82f6; }
-
+.notif-item.unread { background: rgba(197,160,89,0.07); border-color: rgba(197,160,89,0.14); }
+.notif-item:hover { background: rgba(255,255,255,0.07); }
+.notif-item.unread:hover { background: rgba(197,160,89,0.12); }
+.notif-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .notif-text {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   gap: 4px;
 }
-.notif-title { font-weight: 600; color: #fff; }
-.notif-message { font-size: 0.75rem; color: rgba(255,255,255,0.6); line-height: 1.4; }
-
-.notif-time { margin-top: 2px; font-size: 0.7rem; color: rgba(255,255,255,0.4); white-space: nowrap; flex-shrink: 0; }
-.notif-empty { padding: 16px; text-align: center; color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+.notif-topline { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.notif-title { font-weight: 700; color: #fff; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-unread-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
+.notif-time { margin-inline-start: auto; font-size: 0.68rem; color: rgba(255,255,255,0.4); white-space: nowrap; flex-shrink: 0; }
+.notif-message {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.notif-state {
+  padding: 26px 16px;
+  text-align: center;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.notif-retry {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(197,160,89,0.35);
+  background: rgba(197,160,89,0.1);
+  color: #facc6b;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.notif-retry:hover { background: rgba(197,160,89,0.2); filter: none; }
+.notif-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  color: #facc6b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(255,255,255,0.02);
+  transition: background-color 0.18s ease;
+}
+.notif-foot:hover { background: rgba(197,160,89,0.1); color: #ffe2a0; }
 
 /* ─── Content ─── */
 .content {
@@ -740,6 +889,7 @@ const handleLogout = async () => {
     max-width: none;
     min-width: unset;
   }
+  .notif-panel { width: auto; max-width: none; }
 }
 
 /* ─── Small Mobile (≤ 480px) ─── */

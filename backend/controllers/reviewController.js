@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Review = require('../models/Review');
+const { createNotification, displayName } = require('../utils/notify');
 
 // گرفتن نظرات تایید شده یک محصول خاص
 exports.getProductReviews = async (req, res) => {
@@ -45,12 +46,11 @@ exports.createReview = async (req, res) => {
 
     await review.save();
 
-    // ایجاد اعلان برای ادمین
-    const Notification = require('../models/Notification');
-    await Notification.create({
+    // ایجاد اعلان برای ادمین (خطای اعلان نباید ثبت نظر را متوقف کند)
+    await createNotification({
       type: 'review',
       title: 'نظر جدید',
-      message: `نظر جدیدی توسط ${req.user.name || req.user.email} ثبت شد و نیاز به تایید دارد.`,
+      message: `نظر جدیدی توسط ${displayName(req.user)} ثبت شد و نیاز به تایید دارد.`,
       link: '/admin/reviews'
     });
 

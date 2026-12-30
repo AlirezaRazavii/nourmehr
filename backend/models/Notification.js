@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const notificationSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ['order', 'ticket', 'review', 'comment', 'system'],
+    enum: ['order', 'ticket', 'review', 'comment', 'user', 'system'],
     required: true
   },
   title: {
@@ -21,7 +21,15 @@ const notificationSchema = new mongoose.Schema({
   isRead: {
     type: Boolean,
     default: false
+  },
+  readAt: {
+    type: Date,
+    default: null
   }
 }, { timestamps: true });
+
+notificationSchema.index({ createdAt: -1 });
+notificationSchema.index({ isRead: 1, createdAt: -1 });
+notificationSchema.index({ type: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

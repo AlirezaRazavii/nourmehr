@@ -175,6 +175,20 @@ const openDetail = (order) => {
   showDetail.value = true
 }
 
+/* ---------- باز کردن مستقیم سفارش از لینک اعلان: /admin/orders?open=<id> ---------- */
+const openFromQuery = async () => {
+  const id = route.query.open ? String(route.query.open) : ''
+  if (!id || !/^[a-f0-9]{24}$/i.test(id)) return
+  try {
+    const res = await adminApi.getOrderById(id)
+    if (res?.success && res.data) openDetail(res.data)
+  } catch (e) {
+    console.error('خطا در باز کردن سفارش از لینک اعلان:', e)
+  }
+}
+onMounted(openFromQuery)
+watch(() => route.query.open, (id) => { if (id) openFromQuery() })
+
 /* ---------- کد رهگیری و شرکت حمل ---------- */
 const trackingForm = ref({ code: '', carrier: '' })
 const savingTracking = ref(false)

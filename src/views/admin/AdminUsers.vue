@@ -1,9 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { adminApi } from '../../services/adminApi'
 import { useAuth } from '../../stores/auth'
 
+const route = useRoute()
 const authStore = useAuth()
 const { user: currentUser } = storeToRefs(authStore)
 const isSuperAdmin = computed(() => currentUser.value?.isSuperAdmin === true)
@@ -12,7 +14,7 @@ const loading = ref(true)
 const users = ref([])
 const revokingId = ref(null)
 const revokingAll = ref(false)
-const searchQuery = ref('')
+const searchQuery = ref(String(route.query.search || ''))
 const roleFilter = ref('all')
 const statusFilter = ref('all')
 
@@ -62,6 +64,11 @@ watch(searchQuery, () => {
 watch([roleFilter, statusFilter], () => {
   page.value = 1
   fetchUsers()
+})
+
+watch(() => route.query.search, (value) => {
+  const next = String(value || '')
+  if (searchQuery.value !== next) searchQuery.value = next
 })
 
 onUnmounted(() => clearTimeout(searchTimer))

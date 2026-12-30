@@ -5,6 +5,7 @@ const { saveCode, verifyCode, getRemainingTime } = require('../utils/smsStore');
 const { getClientUrl } = require('../utils/urlHelper');
 const crypto = require('crypto');
 const IS_PROD = process.env.NODE_ENV === 'production';
+const { createNotification } = require('../utils/notify');
 
 // توکن ورود در کوکی HttpOnly قرار می‌گیرد تا در دسترس جاوااسکریپت (و XSS) نباشد.
 const AUTH_COOKIE = 'auth_token';
@@ -121,6 +122,13 @@ const verifySmsCode = async (req, res) => {
       isProfileComplete: false,
     });
     isNewUser = true;
+
+    await createNotification({
+      type: 'user',
+      title: 'ثبت‌نام جدید',
+      message: `کاربر جدیدی با شمارهٔ ${phone} ثبت‌نام کرد.`,
+      link: `/admin/users?search=${phone}`
+    });
   }
 
    // فقط حساب فعال اجازه ورود دارد (blocked و inactive هر دو رد می‌شوند)

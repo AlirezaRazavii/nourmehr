@@ -1,4 +1,5 @@
 const Ticket = require('../models/Ticket');
+const { createNotification } = require('../utils/notify');
 
 // فرم تماس عمومی → ثبت به‌صورت تیکت تا در پنل ادمین (تیکت‌ها) دیده شود
 const createContactMessage = async (req, res) => {
@@ -41,6 +42,14 @@ const createContactMessage = async (req, res) => {
       ticketData.phone = phone || req.user.phone || '';
     }
     const ticket = await Ticket.create(ticketData);
+
+    await createNotification({
+      type: 'ticket',
+      title: 'پیام جدید از فرم تماس',
+      message: `${name} پیام جدیدی با موضوع «${ticket.subject}» از فرم تماس ارسال کرد.`,
+      link: `/admin/tickets?open=${ticket._id}`
+    });
+
     res.status(201).json({ success: true, message: 'پیام شما با موفقیت ثبت شد', ticketId: ticket._id });
   } catch (error) {
     console.error('[contact] create error:', error.message);

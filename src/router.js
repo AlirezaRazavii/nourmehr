@@ -104,6 +104,7 @@ const routes = [
       { path: 'articles/new', name: 'AdminArticleNew', component: () => import('./views/admin/AdminArticleEditor.vue') },
       { path: 'articles/:id/edit', name: 'AdminArticleEdit', component: () => import('./views/admin/AdminArticleEditor.vue') },
       { path: 'dashboard', name: 'AdminDashboard', component: AdminDashboard },
+      { path: 'notifications', name: 'AdminNotifications', component: () => import('./views/admin/AdminNotifications.vue'), meta: { title: 'اعلان‌ها' } },
       { path: 'orders', name: 'AdminOrders', component: AdminOrders },
       { path: 'users', name: 'AdminUsers', component: AdminUsers },
       { path: 'payments', name: 'AdminPayments', component: AdminPayments },

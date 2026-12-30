@@ -1,4 +1,5 @@
 const Ticket = require('../models/Ticket');
+const { createNotification, displayName } = require('../utils/notify');
 
 // ساخت تیکت جدید توسط کاربر لاگین‌کرده
 const createTicket = async (req, res) => {
@@ -23,13 +24,12 @@ const createTicket = async (req, res) => {
       messages: [{ from: 'customer', text: message }],
     });
 
-    // ایجاد اعلان برای ادمین
-    const Notification = require('../models/Notification');
-    await Notification.create({
+    // ایجاد اعلان برای ادمین (خطای اعلان نباید ثبت تیکت را متوقف کند)
+    await createNotification({
       type: 'ticket',
       title: 'تیکت جدید',
-      message: `تیکت جدید از طرف ${req.user.name} با موضوع "${subject}" ثبت شد.`,
-      link: '/admin/tickets'
+      message: `تیکت جدید از طرف ${displayName(req.user)} با موضوع «${subject}» ثبت شد.`,
+      link: `/admin/tickets?open=${ticket._id}`
     });
 
     res.status(201).json({ success: true, message: 'تیکت با موفقیت ثبت شد', data: ticket });
@@ -80,6 +80,13 @@ const replyToMyTicket = async (req, res) => {
     // وقتی کاربر پاسخ می‌دهد، تیکت دوباره باز می‌شود تا ادمین متوجه شود
     ticket.status = 'open';
     await ticket.save();
+
+    await createNotification({
+      type: 'ticket',
+      title: 'پاسخ جدید در تیکت',
+      message: `${displayName(req.user)} پاسخ جدیدی در تیکت «${ticket.subject}» ثبت کرد.`,
+      link: `/admin/tickets?open=${ticket._id}`
+    });
     res.json({ success: true, message: 'پاسخ ارسال شد', data: ticket });
   } catch (error) {
     res.status(500).json({ success: false, message: 'خطای داخلی سرور' });

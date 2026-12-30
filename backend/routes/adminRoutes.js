@@ -374,8 +374,12 @@ router.put('/reviews/:id/approve', hasPermission(PERMISSIONS.REVIEWS), reviewCon
 router.delete('/reviews/:id', hasPermission(PERMISSIONS.REVIEWS), reviewController.deleteReview);
 
 /* -------------------------------- اعلان‌ها --------------------------------- */
-router.get('/notifications', notificationController.getNotifications);
-router.put('/notifications/read-all', notificationController.markAllAsRead);
-router.put('/notifications/:id/read', notificationController.markAsRead);
+const canSeeNotifications = hasPermission(PERMISSIONS.NOTIFICATIONS);
+router.get('/notifications', canSeeNotifications, notificationController.getNotifications);
+router.put('/notifications/read-all', canSeeNotifications, notificationController.markAllAsRead);
+router.delete('/notifications/read', canSeeNotifications, notificationController.clearRead);
+router.put('/notifications/:id/read', canSeeNotifications, notificationController.markAsRead);
+router.put('/notifications/:id/unread', canSeeNotifications, notificationController.markAsUnread);
+router.delete('/notifications/:id', canSeeNotifications, notificationController.deleteNotification);
 
 module.exports = router;

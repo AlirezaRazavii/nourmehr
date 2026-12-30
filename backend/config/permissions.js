@@ -1,6 +1,7 @@
 // لیست تمام دسترسی‌های قابل تعریف برای ادمین‌ها
 const PERMISSIONS = {
   DASHBOARD: 'dashboard',
+  NOTIFICATIONS: 'notifications',
   ORDERS: 'orders',
   USERS: 'users',
   PAYMENTS: 'payments',
@@ -21,6 +22,7 @@ const PERMISSIONS = {
 // لیست برای نمایش در پنل (با برچسب فارسی) — برای ساخت/ویرایش ادمین در فرانت
 const PERMISSION_LIST = [
   { key: PERMISSIONS.DASHBOARD, label: 'داشبورد' },
+  { key: PERMISSIONS.NOTIFICATIONS, label: 'اعلان‌ها' },
   { key: PERMISSIONS.ORDERS, label: 'سفارشات' },
   { key: PERMISSIONS.USERS, label: 'کاربران' },
   { key: PERMISSIONS.PAYMENTS, label: 'پرداخت‌ها' },

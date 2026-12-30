@@ -286,5 +286,37 @@ export const adminApi = {
   async getPermissionList() {
     const res = await api.get('/admin/permissions')
     return res.data
+  },
+
+  /* ------------------------------ اعلان‌ها ------------------------------ */
+  async getNotifications(params = {}) {
+    const query = new URLSearchParams(params).toString()
+    const res = await api.get(`/admin/notifications${query ? '?' + query : ''}`)
+    return res.data
+  },
+
+  async markNotificationRead(id) {
+    const res = await api.put(`/admin/notifications/${id}/read`)
+    return res.data
+  },
+
+  async markNotificationUnread(id) {
+    const res = await api.put(`/admin/notifications/${id}/unread`)
+    return res.data
+  },
+
+  async markAllNotificationsRead() {
+    const res = await api.put('/admin/notifications/read-all')
+    return res.data
+  },
+
+  async deleteNotification(id) {
+    const res = await api.delete(`/admin/notifications/${id}`)
+    return res.data
+  },
+
+  async clearReadNotifications() {
+    const res = await api.delete('/admin/notifications/read')
+    return res.data
   }
 }

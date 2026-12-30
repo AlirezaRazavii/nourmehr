@@ -1,6 +1,9 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { adminApi } from '../../services/adminApi'
+
+const route = useRoute()
 
 const loading = ref(true)
 const tickets = ref([])
@@ -35,7 +38,10 @@ const fetchTickets = async () => {
   loading.value = true
   try {
     const res = await adminApi.getTickets()
-    if (res.success) tickets.value = res.data
+    if (res.success) {
+      tickets.value = res.data
+      if (route.query.open) openFromQuery()
+    }
   } catch (err) {
     console.error('خطا در دریافت تیکت‌ها:', err)
   } finally {
@@ -55,6 +61,21 @@ const openTicket = (ticket) => {
   showDetail.value = true
   replyText.value = ''
 }
+
+/* ---------- باز کردن مستقیم تیکت از لینک اعلان: /admin/tickets?open=<id> ---------- */
+const openFromQuery = async () => {
+  const id = route.query.open ? String(route.query.open) : ''
+  if (!id) return
+  const existing = tickets.value.find(t => String(t._id || t.id) === id)
+  if (existing) { openTicket(existing); return }
+  try {
+    const res = await adminApi.getTicketById(id)
+    if (res?.success && res.data) openTicket(res.data)
+  } catch (e) {
+    console.error('خطا در باز کردن تیکت از لینک اعلان:', e)
+  }
+}
+watch(() => route.query.open, (id) => { if (id) openFromQuery() })
 
 const formatDate = (d) => d ? new Date(d).toLocaleDateString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : '-'
 

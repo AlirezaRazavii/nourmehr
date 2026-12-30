@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Blog = require('../models/Blog');
 const BlogCategory = require('../models/BlogCategory');
 const BlogComment = require('../models/BlogComment');
-const Notification = require('../models/Notification');
+const { createNotification, displayName } = require('../utils/notify');
 
 // وضعیت «قابل مشاهده برای عموم»: منتشرشده یا زمان‌بندی‌شده‌ای که وقتش رسیده
 const publishedFilter = () => ({
@@ -376,11 +376,11 @@ exports.createComment = async (req, res) => {
       comment: text
     });
 
-    await Notification.create({
+    await createNotification({
       type: 'comment',
       title: 'نظر جدید در مقاله',
-      message: `نظر جدیدی توسط ${req.user.name || req.user.email} روی «${blog.title?.fa || ''}» ثبت شد و نیاز به تایید دارد.`,
-      link: '/admin/blogs/comments'
+      message: `نظر جدیدی توسط ${displayName(req.user)} روی «${blog.title?.fa || blog.title?.en || ''}» ثبت شد و نیاز به تایید دارد.`,
+      link: '/admin/blogs?tab=comments'
     });
 
     res.status(201).json({
