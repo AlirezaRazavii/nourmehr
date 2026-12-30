@@ -779,5 +779,11 @@
     "khatam": { "label": "خاتم", "desc": "خاتم‌کاری اصفهان" },
     "turquoise": { "label": "فیروزه‌کوبی", "desc": "فیروزه نیشابور" },
     "backgammon": { "label": "تخته‌نرد", "desc": "تخته‌نرد دست‌ساز" }
-  }
+  },
+  "popup_close": "بستن",
+  "popup_copy": "کپی کد",
+  "popup_copied": "کپی شد ✓",
+  "popup_cta_default": "مشاهده",
+  "popup_discount_label": "کد تخفیف",
+  "popup_ends_in": "پایان کمپین تا"
 }

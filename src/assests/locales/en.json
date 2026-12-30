@@ -772,5 +772,11 @@
     "khatam": { "label": "Khatam", "desc": "Isfahan Khatam" },
     "turquoise": { "label": "Turquoise", "desc": "Neyshabur Turquoise" },
     "backgammon": { "label": "Backgammon", "desc": "Handmade Backgammon" }
-  }
+  },
+  "popup_close": "Close",
+  "popup_copy": "Copy code",
+  "popup_copied": "Copied ✓",
+  "popup_cta_default": "View",
+  "popup_discount_label": "Discount code",
+  "popup_ends_in": "Ends in"
 }

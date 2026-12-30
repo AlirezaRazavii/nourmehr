@@ -69,6 +69,11 @@ const SOURCES = [
     title: (d) => pickFa(d.name) || d.slug,
   },
   {
+    model: 'Popup', label: 'پاپ‌آپ', link: '/admin/popups',
+    select: 'title subtitle body image buttonText',
+    title: (d) => pickFa(d.title) || pickFa(d.body) || 'پاپ‌آپ',
+  },
+  {
     model: 'Order', label: 'سفارش (تاریخی)', link: '/admin/orders',
     select: 'orderRef items',
     title: (d) => d.orderRef || String(d._id),

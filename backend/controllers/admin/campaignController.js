@@ -3,7 +3,8 @@ const Campaign = require('../../models/Campaign');
 const Product = require('../../models/Product');
 const Collection = require('../../models/Collection');
 const Hero = require('../../models/Hero');
-const { delByPrefix, invalidateProductCache, invalidateSeoCache, invalidateHeroCache } = require('../../utils/cache');
+const Popup = require('../../models/Popup');
+const { delByPrefix, invalidateProductCache, invalidateSeoCache, invalidateHeroCache, invalidatePopupsCache } = require('../../utils/cache');
 const { refreshCampaignRegistry } = require('../../utils/campaignRegistry');
 
 const MAX_TARGETS = 500;
@@ -26,6 +27,7 @@ const invalidateCampaignCaches = () => {
   delByPrefix('public:home-collections');
   delByPrefix('public:collection');
   invalidateHeroCache();
+  invalidatePopupsCache();
   delByPrefix('torob:v3:'); //  فید ترب هم تازه شود
   invalidateProductCache();
   invalidateSeoCache();
@@ -233,16 +235,20 @@ const updateCampaign = async (req, res) => {
    کمپینِ حذف‌شده وصل بود «یتیم» می‌ماند: چون کمپین فعالی برایش پیدا نمی‌شود،
    برای همیشه از سایت پنهان می‌شود و ادمین هیچ هشداری نمی‌گیرد. */
 const detachCampaignRefs = async (campaignId) => {
-  const [colRes, heroRes] = await Promise.all([
+  const [colRes, heroRes, popRes] = await Promise.all([
     Collection.updateMany({ campaign: campaignId }, { $set: { campaign: null } }),
     Hero.updateMany(
       { 'slides.campaign': campaignId },
       { $set: { 'slides.$[s].campaign': null } },
       { arrayFilters: [{ 's.campaign': campaignId }] }
     ),
+    Popup.updateMany(
+      { 'connection.type': 'campaign', 'connection.campaign': campaignId },
+      { $set: { 'connection.type': 'none', 'connection.campaign': null } }
+    ),
   ]);
   const n = (r) => Number(r?.modifiedCount ?? r?.nModified ?? 0);
-  return { collections: n(colRes), heroSlides: n(heroRes) };
+  return { collections: n(colRes), heroSlides: n(heroRes), popups: n(popRes) };
 };
 
 const deleteCampaign = async (req, res) => {
@@ -264,6 +270,7 @@ const deleteCampaign = async (req, res) => {
     const parts = [];
     if (detached.collections) parts.push(`${detached.collections} کالکشن`);
     if (detached.heroSlides) parts.push(`${detached.heroSlides} اسلاید هیرو`);
+    if (detached.popups) parts.push(`${detached.popups} پاپ‌آپ`);
     const message = parts.length
       ? `کمپین حذف شد؛ ${parts.join(' و ')} از آن جدا شدند و مستقل نمایش داده می‌شوند.`
       : 'کمپین حذف شد';

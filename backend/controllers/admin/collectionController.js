@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const Collection = require('../../models/Collection');
 const Product = require('../../models/Product');
-const { delByPrefix, invalidateProductCache } = require('../../utils/cache');
+const Popup = require('../../models/Popup');
+const { delByPrefix, invalidateProductCache, invalidatePopupsCache } = require('../../utils/cache');
 
 const MAX_BATCH = 500;
 
@@ -127,7 +128,12 @@ const deleteCollection = async (req, res) => {
       { collections: req.params.id },
       { $pull: { collections: req.params.id } }
     );
+    await Popup.updateMany(
+      { 'connection.type': 'collection', 'connection.collection': collection._id },
+      { $set: { 'connection.type': 'none', 'connection.collection': null } }
+    );
     invalidateCollectionCaches();
+    invalidatePopupsCache();
     res.json({ success: true, message: 'Collection deleted' });
   } catch (error) {
     handleError(res, error);

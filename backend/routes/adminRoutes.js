@@ -6,6 +6,7 @@ const { hasPermission, superAdminOnly } = require('../middleware/permissionMiddl
 const { PERMISSIONS, PERMISSION_LIST } = require('../config/permissions');
 const { upload, blogUpload, handleUploadError } = require('../middleware/upload');
 const uploadHero = require('../middleware/uploadHero');
+const uploadPopup = require('../middleware/uploadPopup');
 
 const { getDashboardStats } = require('../controllers/admin/dashboardController');
 const { getOrders, getOrderById, updateOrderStatus, updateOrderTracking } = require('../controllers/admin/orderController');
@@ -40,6 +41,7 @@ const blogController = require('../controllers/admin/blogController');
 const reviewController = require('../controllers/admin/reviewController');
 const notificationController = require('../controllers/admin/notificationController');
 const heroCtrl = require('../controllers/admin/heroController');
+const popupCtrl = require('../controllers/admin/popupController');
 const mediaCtrl = require('../controllers/admin/mediaController');
 const orderingCtrl = require('../controllers/admin/orderingController');
 
@@ -285,6 +287,20 @@ router.post('/hero/slides', hasPermission(PERMISSIONS.HERO), heroCtrl.addSlide);
 router.put('/hero/slides-order', hasPermission(PERMISSIONS.HERO), heroCtrl.reorderSlides);
 router.put('/hero/slides/:slideId', hasPermission(PERMISSIONS.HERO), heroCtrl.updateSlide);
 router.delete('/hero/slides/:slideId', hasPermission(PERMISSIONS.HERO), heroCtrl.deleteSlide);
+
+/* ------------------------------- پاپ‌آپ‌ها --------------------------------- */
+router.get('/popups', hasPermission(PERMISSIONS.POPUPS), popupCtrl.getPopups);
+router.get('/popups/options', hasPermission(PERMISSIONS.POPUPS), popupCtrl.getOptions);
+router.post(
+  '/popups/upload',
+  hasPermission(PERMISSIONS.POPUPS),
+  uploadPopup.single('image'),
+  handleUploadError,
+  popupCtrl.uploadPopupImage
+);
+router.post('/popups', hasPermission(PERMISSIONS.POPUPS), popupCtrl.createPopup);
+router.put('/popups/:id', hasPermission(PERMISSIONS.POPUPS), popupCtrl.updatePopup);
+router.delete('/popups/:id', hasPermission(PERMISSIONS.POPUPS), popupCtrl.deletePopup);
 
 /* ---------------------- رسانه (کتابخانه + سطل زباله) ----------------------
    دسترسی مستقل «media» — چون حذف فایل عملیات پرخطری است و نباید با

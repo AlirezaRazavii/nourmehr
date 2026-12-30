@@ -24,6 +24,7 @@ const KEYS = {
   HERO: 'public:hero:',
   SEO: 'seo:',
   DISCOUNTS: 'public:discounts',
+  POPUPS: 'public:popups:raw',
 };
 
 /**
@@ -89,6 +90,10 @@ const invalidateHeroCache = () => {
   delByPrefix(KEYS.HERO);
 };
 
+const invalidatePopupsCache = () => {
+  delByPrefix('public:popups');
+};
+
 // ⭐ رفع باگ کش کهنه: تغییرات ادمین روی کدها بلافاصله صفحه عمومی را به‌روز کند
 const invalidateDiscountCache = () => {
   del(KEYS.DISCOUNTS);
@@ -106,5 +111,5 @@ const flushAll = () => {
 module.exports = {
   cache, KEYS, getOrSet, del, delByPrefix,
   invalidateProductCache, invalidateCategoryCache,
-  invalidateHeroCache, invalidateSeoCache, invalidateDiscountCache, flushAll,
+  invalidateHeroCache, invalidateSeoCache, invalidateDiscountCache, invalidatePopupsCache, flushAll,
 };

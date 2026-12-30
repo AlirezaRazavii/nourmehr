@@ -37,6 +37,7 @@ const wishlistRoutes = require('./routes/wishlistRoutes');
 const ticketRoutes = require('./routes/ticketRoutes');
 const heroRoutes = require('./routes/heroRoutes');
 const heroImageRoutes = require('./routes/heroImageRoutes');
+const popupRoutes = require('./routes/popupRoutes');
 const torobRoutes = require('./routes/torobRoutes');
 const snappayFeedRoutes = require('./routes/snappayFeedRoutes');
 const { startTorobPayRecovery } = require('./services/torobpayRecovery');
@@ -262,6 +263,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/hero', heroRoutes);
 app.use('/api/hero-images', heroImageRoutes);
+app.use('/api/popups', popupRoutes);
 app.use('/api/torob/v3', torobRoutes);
 app.use('/api/snappay/feed', snappayFeedRoutes);
 

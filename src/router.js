@@ -117,6 +117,7 @@ const routes = [
       { path: 'reviews', name: 'AdminReviews', component: () => import('./views/admin/AdminReviews.vue') },
       { path: 'admins', name: 'AdminAdmins', component: () => import('./views/admin/AdminAdmins.vue') },
       { path: 'hero', name: 'AdminHero', component: AdminHero, meta: { title: 'مدیریت هیرو' } },
+      { path: 'popups', name: 'AdminPopups', component: () => import('./views/admin/AdminPopups.vue'), meta: { title: 'پاپ‌آپ‌ها و اعلان‌ها' } },
       { path: 'media', name: 'AdminMedia', component: () => import('./views/admin/AdminMedia.vue'), meta: { title: 'مدیریت رسانه' } },
       { path: 'media/trash', name: 'AdminMediaTrash', component: () => import('./views/admin/AdminMediaTrash.vue'), meta: { title: 'سطل زبالهٔ رسانه' } },
       { path: 'ordering', name: 'AdminOrdering', component: () => import('./views/admin/AdminOrdering.vue'), meta: { title: 'چیدمان محصولات' } },

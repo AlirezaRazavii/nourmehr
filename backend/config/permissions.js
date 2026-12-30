@@ -13,6 +13,7 @@ const PERMISSIONS = {
   BLOGS: 'blogs',
   SETTINGS: 'settings',
   HERO: 'hero',
+  POPUPS: 'popups',
   MEDIA: 'media',
   ORDERING: 'ordering',
 };
@@ -32,6 +33,7 @@ const PERMISSION_LIST = [
   { key: PERMISSIONS.BLOGS, label: 'اخبار و مقالات' },
   { key: PERMISSIONS.SETTINGS, label: 'تنظیمات' },
   { key: PERMISSIONS.HERO, label: 'مدیریت هیرو (اسلایدر اصلی)' },
+  { key: PERMISSIONS.POPUPS, label: 'پاپ‌آپ‌ها و اعلان‌ها' },
   { key: PERMISSIONS.MEDIA, label: 'مدیریت رسانه (تصاویر و سطل زباله)' },
   { key: PERMISSIONS.ORDERING, label: 'چیدمان محصولات (ترتیب نمایش)' },
 ];

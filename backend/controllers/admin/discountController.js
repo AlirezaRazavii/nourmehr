@@ -1,6 +1,7 @@
 const Discount = require('../../models/Discount');
 const { ALLOWED_PAYMENT_METHODS } = require('../../models/Discount');
-const { invalidateDiscountCache } = require('../../utils/cache');
+const Popup = require('../../models/Popup');
+const { invalidateDiscountCache, invalidatePopupsCache } = require('../../utils/cache');
 
 /* ------------------------------------------------------------------------
  * ⭐ رفع باگ mass assignment: فقط این فیلدها از بدنه‌ی درخواست قبول می‌شوند
@@ -152,7 +153,12 @@ const deleteDiscount = async (req, res) => {
   try {
     const discount = await Discount.findByIdAndDelete(req.params.id);
     if (!discount) return res.status(404).json({ success: false, message: 'کد تخفیف یافت نشد' });
+    await Popup.updateMany(
+      { 'connection.type': 'discount', 'connection.discount': discount._id },
+      { $set: { 'connection.type': 'none', 'connection.discount': null } }
+    );
     invalidateDiscountCache();
+    invalidatePopupsCache();
     res.json({ success: true, message: 'کد تخفیف حذف شد' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

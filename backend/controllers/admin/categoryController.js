@@ -5,7 +5,8 @@ const fsp = require('fs').promises;
 const Category = require('../../models/Category');
 const Product = require('../../models/Product');
 const { PRODUCTS_UPLOAD_DIR } = require('../../middleware/upload');
-const { invalidateCategoryCache } = require('../../utils/cache');
+const Popup = require('../../models/Popup');
+const { invalidateCategoryCache, invalidatePopupsCache } = require('../../utils/cache');
 
 const EDITABLE = [
   'name', 'slug', 'description', 'icon', 'image',
@@ -162,9 +163,14 @@ const deleteCategory = async (req, res) => {
       return res.status(404).json({ success: false, message: 'دسته‌بندی یافت نشد' });
     }
 
+    await Popup.updateMany(
+      { 'connection.type': 'category', 'connection.category': category._id },
+      { $set: { 'connection.type': 'none', 'connection.category': null } }
+    );
     if (category.image) deleteImageFile(category.image);
 
     invalidateCategoryCache();
+    invalidatePopupsCache();
     res.json({ success: true, message: 'دسته‌بندی حذف شد' });
   } catch (error) {
     fail(res, error);

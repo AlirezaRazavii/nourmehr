@@ -5,6 +5,7 @@ import Navbar from './components/Navbar.vue'
 import SupportButton from './components/SupportButton.vue'
 
 const Footer = defineAsyncComponent(() => import('./components/Footer.vue'))
+const PopupManager = defineAsyncComponent(() => import('./components/PopupManager.vue'))
 
 const route = useRoute()
 
@@ -48,6 +49,9 @@ const viewKey = computed(() =>
 
     <!-- دکمه شناور پشتیبانی -->
     <SupportButton v-if="showSupportWidget" />
+
+    <!-- پاپ‌آپ‌های اعلان (فقط صفحات عمومی) -->
+    <PopupManager v-if="showLayout" />
   </div>
 </template>
 
