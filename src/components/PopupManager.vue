@@ -25,7 +25,12 @@ let idleStarted = false
 let mounted = true
 let closedThisPage = false
 let suppressNextRoute = false
+let userHasInteracted = false
 let prevOverflow = ''
+
+/* ───────── تشخیص تعامل واقعی کاربر (لمس/چرخ ماوس/کیبورد) ───────── */
+const INTERACTION_EVENTS = ['touchstart', 'wheel', 'mousedown', 'keydown']
+const markUserInteraction = () => { userHasInteracted = true }
 
 /* ───────── قفل اسکرول (فقط مودال) ───────── */
 const lockScroll = (on) => {
@@ -108,20 +113,18 @@ const arm = () => {
   if (trig.type === 'scroll') {
     const threshold = Math.min(100, Math.max(5, Number(trig.scrollPercent) || 50))
     let ticking = false
-    let lastY = -1
+    let lastY = window.scrollY || window.pageYOffset || 0
     const check = () => {
+      // تا کاربر واقعاً روی این صفحه تعامل نکرده (لمس/چرخ/کیبورد)، اسکرول محسوب نمی‌شود
+      // (جلوگیری از باز شدن با اسکرول بازیابی‌شدهٔ مرورگر یا تغییر ارتفاع ویوپورت در موبایل)
+      if (!userHasInteracted) return
       const doc = document.documentElement
       const y = window.scrollY || window.pageYOffset || 0
-      const total = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0) - window.innerHeight
-      // اسکرول نکرده‌ایم: فقط اگر صفحه کوتاه‌تر از یک ویوپورت باشد (بدون امکان اسکرول) باز شود
-      if (y <= 0) {
-        if (total <= 0) {
-          cleanupTriggers()
-          openPopup(candidate)
-        }
-        return
-      }
-      const pct = total <= 0 ? 100 : (y / total) * 100
+      const viewport = doc.clientHeight || window.innerHeight
+      const total = doc.scrollHeight - viewport
+      // صفحه‌ای که هنوز محتوایش کامل نشده یا قابل اسکرول نیست هرگز خودکار باز نمی‌شود
+      if (y <= 0 || total <= 0) return
+      const pct = Math.min(100, (y / total) * 100)
       if (pct >= threshold) {
         cleanupTriggers()
         openPopup(candidate)
@@ -139,7 +142,6 @@ const arm = () => {
       })
     }
     window.addEventListener('scroll', scrollHandler, { passive: true })
-    scrollHandler()
     return
   }
 
@@ -231,6 +233,7 @@ watch(
   () => {
     if (visible.value) close(false)
     cleanupTriggers()
+    userHasInteracted = false
     // هنگام جابه‌جایی بین صفحات، پوزیشن ذخیره‌شدهٔ صفحهٔ قبلی در محرک اسکرول حساب نشود
     window.scrollTo(0, 0)
     if (suppressNextRoute) {
@@ -250,6 +253,7 @@ watch(locale, async (l) => {
 
 onMounted(() => {
   document.addEventListener('keydown', onKeydown)
+  INTERACTION_EVENTS.forEach((evName) => window.addEventListener(evName, markUserInteraction, { passive: true }))
   const start = async () => {
     idleStarted = true
     await store.load(locale.value)
@@ -265,6 +269,7 @@ onMounted(() => {
 onUnmounted(() => {
   mounted = false
   document.removeEventListener('keydown', onKeydown)
+  INTERACTION_EVENTS.forEach((evName) => window.removeEventListener(evName, markUserInteraction))
   cleanupTriggers()
   if (idleHandle !== null && 'cancelIdleCallback' in window) {
     try { window.cancelIdleCallback(idleHandle) } catch { /* ignore */ }
