@@ -633,7 +633,10 @@ exports.newsSlugRedirect = async (req, res, next) => {
     const exists = await Blog.exists({ slug });
     if (exists) return next();
     const redirected = await Blog.findOne({ oldSlugs: slug }).select('slug').lean();
-    if (redirected) return res.redirect(301, `/${req.params.lang || 'fa'}/news/${redirected.slug}`);
+    // lang فقط fa/en معتبر است؛ وگرنه مقدارهایی مثل «\example.com» در Location
+    // باعث Open Redirect می‌شدند.
+    const lang = req.params.lang === 'en' ? 'en' : 'fa';
+    if (redirected) return res.redirect(301, `/${lang}/news/${encodeURIComponent(redirected.slug)}`);
     next();
   } catch (err) {
     next();
@@ -853,16 +856,20 @@ exports.productSlugRedirect = async (req, res, next) => {
     const exists = await Product.exists({ slug });
     if (exists) return next();
 
+    // lang فقط fa/en معتبر است؛ وگرنه مقدارهایی مثل «\example.com» در Location
+    // باعث Open Redirect می‌شدند.
+    const lang = req.params.lang === 'en' ? 'en' : 'fa';
+
     // لینک‌های ObjectId → ۳۰۱ به آدرس اسلاگ
     if (/^[0-9a-f]{24}$/.test(slug)) {
       const byId = await Product.findOne({ _id: slug }).select('slug').lean();
       if (byId && byId.slug) {
-        return res.redirect(301, `/${req.params.lang || 'fa'}/product/${encodeURIComponent(byId.slug)}`);
+        return res.redirect(301, `/${lang}/product/${encodeURIComponent(byId.slug)}`);
       }
     }
 
     const redirected = await Product.findOne({ oldSlugs: slug }).select('slug').lean();
-    if (redirected) return res.redirect(301, `/${req.params.lang || 'fa'}/product/${encodeURIComponent(redirected.slug)}`);
+    if (redirected) return res.redirect(301, `/${lang}/product/${encodeURIComponent(redirected.slug)}`);
     next();
   } catch (err) {
     next();

@@ -61,6 +61,9 @@ const localizeArticle = (article, lang, { full = false } = {}) => {
     hasTranslation: Boolean(a.title?.[other] && a.content?.[other]?.html)
   };
 
+  // تاریخچه نسخه‌ها (پیش‌نویس‌های قبلی، یادداشت و نام ویرایشگر) هرگز نباید عمومی شود
+  delete localized.revisions;
+
   // سئو: per-language با fallback
   const seo = a.seo || {};
   const seoLang = (field) => seo[lang]?.[field] || '';
@@ -85,7 +88,6 @@ const localizeArticle = (article, lang, { full = false } = {}) => {
   } else {
     // در لیست‌ها محتوای کامل و سئو ارسال نمی‌شود
     delete localized.content;
-    delete localized.revisions;
     delete localized.seo;
     delete localized.faq;
     delete localized.manualLinks;
@@ -447,6 +449,9 @@ exports.getAuthor = async (req, res) => {
   try {
     const lang = req.lang || 'fa';
     const User = require('../models/User');
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Author not found' });
+    }
     const author = await User.findById(req.params.id).select('name createdAt').lean();
     if (!author) return res.status(404).json({ success: false, message: 'Author not found' });
 

@@ -85,7 +85,7 @@ const getCollections = async (req, res) => {
 // کالکشن‌هایی که باید در صفحه هوم نمایش داده شوند، همراه با چند محصول هر کدام
 const getHomeCollections = async (req, res) => {
   try {
-    const previewLimit = parseInt(req.query.previewLimit) || 10;
+    const previewLimit = Math.min(50, Math.max(1, parseInt(req.query.previewLimit, 10) || 10));
     const cacheKey = `public:home-collections:${previewLimit}`;
 
     const data = await getOrSet(cacheKey, 300, async () => {
