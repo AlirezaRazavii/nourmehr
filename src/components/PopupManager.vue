@@ -452,10 +452,12 @@ onUnmounted(() => {
   position: relative;
   isolation: isolate;
   color: var(--nm-text);
+  background: var(--nm-ink);
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--nm-accent) 15%, transparent), transparent 62%),
     radial-gradient(100% 60% at 50% 100%, color-mix(in srgb, var(--nm-accent) 6%, transparent), transparent 70%),
     var(--nm-ink);
+  border: 1px solid var(--nm-line);
   border: 1px solid color-mix(in srgb, var(--nm-accent) 32%, var(--nm-line));
   border-radius: var(--nm-radius, 22px);
   box-shadow: var(--nm-popup-shadow);
@@ -577,7 +579,7 @@ onUnmounted(() => {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nm-accent) 72%, var(--nm-popup-mix));
+  color: var(--nm-accent); color: color-mix(in srgb, var(--nm-accent) 72%, var(--nm-popup-mix));
 }
 .nm-popup-brand img { width: 18px; height: 18px; object-fit: contain; }
 [dir='rtl'] .nm-popup-brand { letter-spacing: 0.02em; font-size: 0.74rem; }
@@ -649,7 +651,9 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   border-radius: 14px;
+  border: 1px solid var(--nm-line);
   border: 1px solid color-mix(in srgb, var(--nm-accent) 36%, transparent);
+  background: var(--nm-bg-subtle);
   background: linear-gradient(135deg, color-mix(in srgb, var(--nm-accent) 16%, transparent), color-mix(in srgb, var(--nm-accent) 5%, transparent));
   -webkit-mask:
     radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 96%, #000 100%) left / 51% 100% no-repeat,
@@ -668,7 +672,7 @@ onUnmounted(() => {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nm-accent) 78%, var(--nm-popup-mix));
+  color: var(--nm-accent); color: color-mix(in srgb, var(--nm-accent) 78%, var(--nm-popup-mix));
 }
 [dir='rtl'] .nm-code-label { letter-spacing: 0.02em; font-size: 0.72rem; }
 
@@ -688,7 +692,7 @@ onUnmounted(() => {
   letter-spacing: 0.16em;
   direction: ltr;
   text-align: center;
-  color: color-mix(in srgb, var(--nm-accent) 52%, var(--nm-popup-mix));
+  color: var(--nm-accent); color: color-mix(in srgb, var(--nm-accent) 52%, var(--nm-popup-mix));
   text-shadow: 0 0 18px color-mix(in srgb, var(--nm-accent) 45%, transparent);
   user-select: all;
   white-space: nowrap;
@@ -703,7 +707,7 @@ onUnmounted(() => {
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--nm-accent) 42%, transparent);
   background: color-mix(in srgb, var(--nm-accent) 12%, transparent);
-  color: color-mix(in srgb, var(--nm-accent) 70%, var(--nm-popup-mix));
+  color: var(--nm-accent); color: color-mix(in srgb, var(--nm-accent) 70%, var(--nm-popup-mix));
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 700;

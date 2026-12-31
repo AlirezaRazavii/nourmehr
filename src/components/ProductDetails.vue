@@ -954,7 +954,7 @@ watch(locale, () => {
 .product-detail-page { min-height: 100vh; padding: 100px 40px 80px; background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 12%, transparent), transparent 50%), radial-gradient(circle at bottom right, color-mix(in srgb, var(--nm-blue) 8%, transparent), transparent 50%), var(--nm-bg); color: var(--nm-text); position: relative; }
 .container { max-width: 1200px; margin: 0 auto; }
 .not-found-state { max-width: 480px; margin: 120px auto 0; text-align: center; padding: 60px 40px; background: var(--nm-bg-subtle); border: 1px solid var(--nm-line); border-radius: 20px; }
-.not-found-icon { font-size: 3rem; color: color-mix(in srgb, var(--nm-gold) 40%, transparent); margin-bottom: 20px; animation: emptyPulse 2s ease-in-out infinite; }
+.not-found-icon { font-size: 3rem; color: var(--nm-gold-soft); color: color-mix(in srgb, var(--nm-gold) 40%, transparent); margin-bottom: 20px; animation: emptyPulse 2s ease-in-out infinite; }
 .not-found-state h2 { font-size: 1.5rem; margin: 0 0 12px; color: var(--nm-text); }
 .not-found-state p { color: var(--nm-text-dim); margin: 0 0 24px; line-height: 1.6; }
 @keyframes emptyPulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } }

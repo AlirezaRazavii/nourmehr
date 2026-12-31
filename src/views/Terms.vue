@@ -436,7 +436,7 @@ watch(locale, applySeo)
 .hero-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: var(--nm-gold-soft); border: 1px solid var(--nm-line-gold); font-size: 0.72rem; letter-spacing: 3px; color: var(--nm-gold-ink); margin-bottom: 18px; }
 .hero-badge .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--nm-gold); }
 .legal-hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0; background: linear-gradient(135deg, var(--nm-text) 30%, var(--nm-gold) 70%, var(--nm-text) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.updated { margin: 12px 0 0; font-size: 0.78rem; color: color-mix(in srgb, var(--nm-gold-ink) 85%, transparent); }
+.updated { margin: 12px 0 0; font-size: 0.78rem; color: var(--nm-gold-ink); color: color-mix(in srgb, var(--nm-gold-ink) 85%, transparent); }
 .intro { margin: 16px auto 0; max-width: 680px; font-size: clamp(0.85rem, 1.8vw, 0.95rem); line-height: 2; color: var(--nm-text-dim); text-align: start; background: var(--nm-bg-subtle); border: 1px solid var(--nm-line); border-radius: 16px; padding: 16px 20px; }
 
 .glass { background: var(--nm-bg-card-gradient); border: 1px solid var(--nm-line); border-radius: 18px; }
@@ -456,7 +456,7 @@ watch(locale, applySeo)
 .legal-text:last-child { margin-bottom: 0; }
 .legal-list { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .legal-list li { position: relative; padding-inline-start: 22px; font-size: clamp(0.84rem, 1.7vw, 0.92rem); line-height: 1.95; color: var(--nm-text-dim); }
-.legal-list li::before { content: '◆'; position: absolute; inset-inline-start: 0; top: 1px; font-size: 0.5rem; color: color-mix(in srgb, var(--nm-gold) 75%, transparent); }
+.legal-list li::before { content: '◆'; position: absolute; inset-inline-start: 0; top: 1px; font-size: 0.5rem; color: var(--nm-gold); color: color-mix(in srgb, var(--nm-gold) 75%, transparent); }
 
 /* کارت تماس */
 .contact-card { padding: clamp(18px, 2.6vw, 28px); }

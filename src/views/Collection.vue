@@ -1769,6 +1769,9 @@ const renderStars = (rating) => {
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
+html:not([data-theme='light']) .cta-eyebrow {
+  color: var(--accent-ink); color: color-mix(in srgb, var(--accent-ink) 80%, #ffffff);
+}
 
 .cta-text h2 {
   font-size: clamp(1.4rem, 2.5vw, 1.8rem);

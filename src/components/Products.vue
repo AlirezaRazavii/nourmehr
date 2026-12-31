@@ -609,12 +609,12 @@ onUnmounted(() => {
 .cat-pill .cat-icon { flex-shrink: 0; width: 16px; text-align: center; font-size: 0.75rem; color: var(--nm-gold); }
 .cat-pill .cat-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat-pill.is-child { margin-inline-start: calc(var(--depth, 1) * 16px); width: calc(100% - var(--depth, 1) * 16px); background: var(--nm-bg-subtle); border-style: dashed; }
-.cat-pill.is-child .cat-icon { color: color-mix(in srgb, var(--nm-gold) 55%, transparent); }
+.cat-pill.is-child .cat-icon { color: var(--nm-gold); color: color-mix(in srgb, var(--nm-gold) 55%, transparent); }
 .cat-pill.is-child .cat-label { font-size: 0.78rem; }
 .cat-pill.is-child.active { border-style: solid; }
 .cat-pill.is-child.active .cat-label { color: var(--nm-gold-light); }
 .filter-divider { display: flex; align-items: center; justify-content: center; }
-.filter-divider span { color: color-mix(in srgb, var(--nm-gold) 50%, transparent); font-size: 0.55rem; padding: 0 10px; }
+.filter-divider span { color: var(--nm-gold); color: color-mix(in srgb, var(--nm-gold) 50%, transparent); font-size: 0.55rem; padding: 0 10px; }
 .filter-divider::before, .filter-divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--nm-line), transparent); }
 .stock-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 .stock-label { font-size: 0.82rem; color: var(--nm-text); }
@@ -704,7 +704,7 @@ onUnmounted(() => {
 .products-pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .empty-state { text-align: center; padding: 60px 20px; }
-.empty-icon { font-size: 3rem; color: color-mix(in srgb, var(--nm-gold) 30%, transparent); margin-bottom: 12px; animation: emptyPulse 2s ease-in-out infinite; }
+.empty-icon { font-size: 3rem; color: var(--nm-gold-soft); color: color-mix(in srgb, var(--nm-gold) 30%, transparent); margin-bottom: 12px; animation: emptyPulse 2s ease-in-out infinite; }
 @keyframes emptyPulse { 0%,100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.1); opacity: 0.6; } }
 .empty-state p { color: var(--nm-text-faint); }
 .reset-btn { background: var(--nm-bg-input); border: 1px solid var(--nm-line); color: var(--nm-text-dim); padding: 10px; border-radius: 10px; font-family: inherit; font-size: 0.8rem; cursor: pointer; transition: all 0.25s; width: 100%; }

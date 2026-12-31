@@ -483,7 +483,7 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 }
 .nm-breadcrumb a { color: var(--nm-gold-light); text-decoration: none; transition: opacity 0.2s; }
 .nm-breadcrumb a:hover { opacity: 0.8; text-decoration: underline; }
-.nm-breadcrumb .sep { color: rgba(244, 246, 251, 0.4); }
+.nm-breadcrumb .sep { color: var(--nm-text-faint); }
 .nm-breadcrumb .current { color: rgba(244, 246, 251, 0.66); }
 .nm-article-hero.no-img .nm-breadcrumb .sep,
 .nm-article-hero.no-img .nm-breadcrumb .current { color: var(--nm-text-faint); }

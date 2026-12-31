@@ -355,7 +355,7 @@ const handleLogout = async () => {
   position: fixed;
   inset: 0;
   background: var(--nm-overlay);
-  z-index: 900;
+  z-index: 1899;
   touch-action: none;
   overscroll-behavior: contain;
 }
@@ -373,7 +373,7 @@ const handleLogout = async () => {
   right: 0;
   height: 100vh;
   height: 100dvh;
-  z-index: 1000;
+  z-index: 1900;
   transition: transform 0.3s ease;
   overflow: hidden;
 }

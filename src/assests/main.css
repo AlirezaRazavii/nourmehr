@@ -100,6 +100,17 @@ svg {
   box-shadow: var(--nm-shadow-hover);
 }
 
+.modal-overlay .glass:hover,
+.modal-overlay .glass-hover:hover,
+.modal-backdrop .glass:hover,
+.modal-content.glass:hover,
+.confirm-box.glass:hover,
+[role="dialog"].glass:hover {
+  transform: none;
+  border-color: var(--nm-line);
+  box-shadow: var(--nm-shadow-card);
+}
+
 /* دکمه‌ها */
 button {
   background: var(--gold);

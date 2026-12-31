@@ -680,7 +680,7 @@ onUnmounted(() => {
 }
 
 .sp-hours-icon {
-  color: color-mix(in srgb, var(--nm-gold) 70%, transparent);
+  color: var(--nm-gold); color: color-mix(in srgb, var(--nm-gold) 70%, transparent);
   flex-shrink: 0;
 }
 

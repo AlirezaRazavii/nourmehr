@@ -170,7 +170,7 @@ const handleLogout = () => {
   top: 0;
   inset-inline-start: 0;
   height: 100vh;
-  z-index: 100;
+  z-index: 1900;
   transition: transform 0.3s ease;
 }
 
@@ -193,7 +193,7 @@ const handleLogout = () => {
 .user-phone { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: start; }
 
 .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
-.nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; text-decoration: none; color: color-mix(in srgb, var(--nm-text) 75%, transparent); transition: all 0.2s ease; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; text-decoration: none; color: var(--nm-text-dim); color: color-mix(in srgb, var(--nm-text) 75%, transparent); transition: all 0.2s ease; }
 .nav-item:hover { background: var(--nm-bg-hover); color: var(--nm-text); }
 .nav-item.active { background: linear-gradient(135deg, color-mix(in srgb, var(--nm-gold) 20%, transparent), color-mix(in srgb, var(--nm-gold) 10%, transparent)); color: var(--nm-gold-light); border: 1px solid var(--nm-line-gold); }
 .nav-icon { font-size: 1.2rem; width: 28px; text-align: center; flex-shrink: 0; }
@@ -233,7 +233,7 @@ const handleLogout = () => {
 
 /* استایل‌های موبایل */
 @media (max-width: 1024px) {
-  .sidebar-overlay { display: block; position: fixed; inset: 0; background: var(--nm-overlay); z-index: 99; backdrop-filter: blur(4px); }
+  .sidebar-overlay { display: block; position: fixed; inset: 0; background: var(--nm-overlay); z-index: 1899; backdrop-filter: blur(4px); }
   .sidebar { transform: translateX(-100%); }
   [dir="rtl"] .sidebar { transform: translateX(100%); }
   .sidebar.open { transform: translateX(0) !important; }

@@ -358,8 +358,8 @@ const pickAltLang = (v) => {
 .sitemap-field select option { background: var(--nm-admin-modal); }
 .seo-checklist { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--nm-line-soft); border-radius: 12px; background: var(--nm-bg-subtle); }
 .check-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--nm-text-dim); }
-.check-item.ok { color: color-mix(in srgb, var(--nm-status-success) 90%, transparent); }
-.check-item.bad { color: color-mix(in srgb, var(--nm-status-danger) 90%, transparent); }
+.check-item.ok { color: var(--nm-status-success); color: color-mix(in srgb, var(--nm-status-success) 90%, transparent); }
+.check-item.bad { color: var(--nm-status-danger); color: color-mix(in srgb, var(--nm-status-danger) 90%, transparent); }
 .check-icon { width: 18px; text-align: center; font-weight: 700; }
 .check-tip { margin-right: auto; font-size: 0.72rem; opacity: 0.5; }
 </style>

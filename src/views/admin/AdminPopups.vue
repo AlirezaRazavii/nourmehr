@@ -780,16 +780,16 @@ const previewDiscount = computed(() => {
 .preview-img { width: 100%; height: 104px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
 .preview-card.layout-topbar .preview-img { width: 64px; height: 46px; }
 .preview-text { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
-.preview-brand { display: inline-flex; align-items: center; gap: 5px; font-size: .62rem; font-weight: 700; color: color-mix(in srgb, var(--accent) 74%, #fff); }
+.preview-brand { display: inline-flex; align-items: center; gap: 5px; font-size: .62rem; font-weight: 700; color: var(--accent); color: color-mix(in srgb, var(--accent) 74%, #fff); }
 .preview-brand::before { content: ''; width: 5px; height: 5px; transform: rotate(45deg); background: color-mix(in srgb, var(--accent) 70%, transparent); }
 .preview-title { font-size: 1rem; font-weight: 800; line-height: 1.6; background: linear-gradient(105deg, #fff 28%, color-mix(in srgb, var(--accent) 72%, #fff) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .preview-sub { font-size: .76rem; font-weight: 600; color: var(--accent); }
 .preview-body { font-size: .78rem; line-height: 1.9; opacity: .72; margin: 0; white-space: pre-line; }
 .preview-code { width: 100%; max-width: 280px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)); overflow: hidden; }
-.preview-code-label { display: flex; align-items: center; justify-content: center; height: 22px; border-bottom: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent); font-size: .6rem; color: color-mix(in srgb, var(--accent) 78%, #fff); }
+.preview-code-label { display: flex; align-items: center; justify-content: center; height: 22px; border-bottom: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent); font-size: .6rem; color: var(--accent); color: color-mix(in srgb, var(--accent) 78%, #fff); }
 .preview-code-row { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; }
-.preview-code-row code { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .86rem; font-weight: 700; letter-spacing: .14em; direction: ltr; text-align: center; color: color-mix(in srgb, var(--accent) 52%, #fff); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.preview-copy { padding: 4px 8px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: color-mix(in srgb, var(--accent) 70%, #fff); font-size: .64rem; font-weight: 700; white-space: nowrap; }
+.preview-code-row code { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .86rem; font-weight: 700; letter-spacing: .14em; direction: ltr; text-align: center; color: var(--accent); color: color-mix(in srgb, var(--accent) 52%, #fff); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-copy { padding: 4px 8px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); color: color-mix(in srgb, var(--accent) 70%, #fff); font-size: .64rem; font-weight: 700; white-space: nowrap; }
 .preview-card.layout-corner .preview-code,
 .preview-card.layout-topbar .preview-code { width: auto; max-width: none; }
 .preview-card.layout-topbar .preview-code { display: flex; align-items: center; }

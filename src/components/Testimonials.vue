@@ -257,12 +257,12 @@ onUnmounted(() => {
   top: 24px;
   /* از inset-inline استفاده شده تا در حالت RTL/LTR درست بچرخد */
   inset-inline-start: 24px;
-  color: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  color: var(--nm-gold-soft); color: color-mix(in srgb, var(--nm-gold) 15%, transparent);
   transition: color 0.3s ease, transform 0.3s ease;
 }
 
 .ts-card:hover .quote-icon {
-  color: color-mix(in srgb, var(--nm-gold) 25%, transparent);
+  color: var(--nm-gold-soft); color: color-mix(in srgb, var(--nm-gold) 25%, transparent);
   transform: scale(1.1);
 }
 

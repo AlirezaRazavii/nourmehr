@@ -14,7 +14,7 @@
   --nm-line-strong: rgba(255, 255, 255, 0.16);
   --nm-text: #f4f6fb;
   --nm-text-dim: rgba(244, 246, 251, 0.62);
-  --nm-text-faint: rgba(244, 246, 251, 0.4);
+  --nm-text-faint: rgba(244, 246, 251, 0.52);
   --nm-gold: #c5a059;
   --nm-gold-ink: #c5a059;
   --nm-gold-light: #facc6b;
@@ -74,7 +74,7 @@
   --nm-status-info-bg: rgba(59, 130, 246, 0.15);
   --nm-status-info: #3b82f6;
   --nm-status-purple-bg: rgba(139, 92, 246, 0.15);
-  --nm-status-purple: #8b5cf6;
+  --nm-status-purple: #a78bfa;
   --nm-status-danger-bg: rgba(239, 68, 68, 0.15);
   --nm-status-danger: #ef4444;
   --nm-status-neutral-bg: rgba(156, 163, 175, 0.15);

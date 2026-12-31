@@ -175,7 +175,7 @@ onMounted(() => {
 .view-btn:hover .view-arrow { transform: translateX(-3px); }
 
 .empty-state { text-align: center; padding: 60px 20px; }
-.empty-icon { font-size: 3.5rem; color: color-mix(in srgb, var(--nm-danger) 40%, transparent); margin-bottom: 12px; }
+.empty-icon { font-size: 3.5rem; color: var(--nm-danger); color: color-mix(in srgb, var(--nm-danger) 40%, transparent); margin-bottom: 12px; }
 .empty-state p { color: var(--nm-text-faint); margin-bottom: 20px; }
 .browse-btn { display: inline-block; padding: 10px 24px; border-radius: 10px; background: var(--nm-gold-gradient); color: var(--nm-text-on-gold); text-decoration: none; font-weight: 600; font-size: 0.85rem; }
 
