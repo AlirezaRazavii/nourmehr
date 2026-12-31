@@ -1,15 +1,6 @@
 /**
- * تنظیمات ماژول رسانه‌ای جدید
- *
- * سوییچ فعال‌سازی:
- *  - در فایل .env پروژه (سمت فرانت):  VITE_NEW_MEDIA=true
- *  - سپس دوباره build بگیرید:  npm run build
- *  - false (یا حذف متغیر) = همان ماژول قدیمی News/NewsDetails می‌ماند
- *
- * این الگو «feature flag بیلد-تایم» است: هر دو ماژول در کد حضور دارند،
- * فقط ماژول فعال باندل می‌شود؛ برگشت (rollback) فقط با یک build قبلی.
+ * تنظیمات ماژول مقالات
  */
-export const USE_NEW_MEDIA = import.meta.env.VITE_NEW_MEDIA === 'true'
 
 /* پالت برند — استخراج‌شده از سایت فعلی (#050814 سرمه‌ای، #c5a059 طلایی) */
 export const PALETTE = {
@@ -24,7 +15,7 @@ export const PALETTE = {
   text: '#ffffff'
 }
 
-/* تنظیمات هاب اخبار */
+/* تنظیمات هاب مقالات */
 export const NEWS = {
   PAGE_SIZE: 9,
   SEARCH_DEBOUNCE: 300, // میلی‌ثانیه

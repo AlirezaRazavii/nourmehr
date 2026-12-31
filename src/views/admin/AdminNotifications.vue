@@ -138,7 +138,7 @@ onUnmounted(() => {
     <div class="page-header">
       <div>
         <h1 class="page-title">اعلان‌ها</h1>
-        <p class="page-subtitle">سفارش‌ها، تیکت‌ها، دیدگاه‌ها، نظرات مقالات و ثبت‌نام‌های جدید — همه در یک‌جا</p>
+        <p class="page-subtitle">سفارش‌ها، تیکت‌ها، دیدگاه‌ها و ثبت‌نام‌های جدید — همه در یک‌جا</p>
       </div>
       <div class="header-actions">
         <button type="button" class="ghost-btn" :disabled="listLoading" @click="refresh">

@@ -108,8 +108,8 @@ async function checkArticlePage(article, lang) {
     ok('پاریتی: h1 بات == عنوان API', m.h1 === apiTitle, `bot="${m.h1.slice(0, 50)}" api="${apiTitle.slice(0, 50)}"`);
     ok('پاریتی: title بات شامل عنوان API', m.title.includes(apiTitle.slice(0, 30)), `title="${m.title.slice(0, 60)}"`);
   } else {
-    // شاید مقاله فقط در ماژول قدیمی است — هشدار بده نه خطا
-    console.log('  ⚠ API جدید این slug را ندارد (احتمالاً هنوز روی ماژول قدیمی است) — فقط ساختار چک شد');
+    // شاید مقاله هنوز منتشر نشده — هشدار بده نه خطا
+    console.log('  ⚠ API جدید این slug را ندارد (احتمالاً مقاله هنوز منتشر نشده) — فقط ساختار چک شد');
   }
 
   ok('بات: canonical همان URL است', m.canonical === url, `canonical=${m.canonical}`);

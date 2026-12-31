@@ -168,7 +168,7 @@ const productSchema = new mongoose.Schema(
       default: [],
     },
 
-    // اسلاگ‌های قدیمی برای ریدایرکت ۳۰۱ خودکار (مثل Blog)
+    // اسلاگ‌های قدیمی برای ریدایرکت ۳۰۱ خودکار (مثل مقاله)
     oldSlugs: { type: [String], default: [], index: true },
   },
   {

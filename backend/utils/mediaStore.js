@@ -1,7 +1,7 @@
 // backend/utils/mediaStore.js
 /**
  * لایهٔ یکسان روی چهار انبار رسانهٔ پروژه:
- *   products / blogs / articles  → فایل روی دیسک در uploads/<store>/
+ *   products / articles          → فایل روی دیسک در uploads/<store>/
  *   hero                         → GridFS باکت heroImages (داخل مونگو)
  *
  * کلید هر رسانه: "<store>:<filename>"  (مثال: products:product-123-abc.webp)
@@ -21,12 +21,12 @@ const ROOT = path.join(__dirname, '../..');
 const UPLOADS_DIR = path.join(ROOT, 'uploads');
 const TRASH_DIR = path.join(ROOT, '.media-trash');
 
-const DISK_STORES = ['products', 'blogs', 'articles'];
+const DISK_STORES = ['products', 'articles'];
 const HERO_STORE = 'hero';
 const STORES = [...DISK_STORES, HERO_STORE];
 const HERO_BUCKET = 'heroImages';
 
-// نام‌های واقعی پروژه: product-<ts>-<rand>.webp / blog-… / article-…-480.webp / hero-<ts>-<hex>.png
+// نام‌های واقعی پروژه: product-<ts>-<rand>.webp / article-…-480.webp / hero-<ts>-<hex>.png
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/;
 
 const EXT_CONTENT = {

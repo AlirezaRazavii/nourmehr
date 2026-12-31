@@ -1,5 +1,4 @@
-// src/services/articleApi.js — کلاینت API ماژول رسانه‌ای جدید
-// آینه‌ی blogApi.js با همان الگوی خروجی { success, data, meta }
+// src/services/articleApi.js — کلاینت API مقالات
 import api from './api'
 
 /* -------------------------------- عمومی -------------------------------- */
@@ -105,9 +104,24 @@ export const adminRestoreRevision = async (id, index) => {
   return res.data
 }
 
-// دسته‌بندی‌ها — از همان اندپوینت موجود بلاگ (BlogCategory مشترک است)
+// دسته‌بندی‌های مقالات
 export const adminGetCategories = async () => {
-  const res = await api.get('/admin/blog-categories')
+  const res = await api.get('/admin/article-categories')
+  return res.data
+}
+
+export const adminCreateCategory = async (payload) => {
+  const res = await api.post('/admin/article-categories', payload)
+  return res.data
+}
+
+export const adminUpdateCategory = async (id, payload) => {
+  const res = await api.put(`/admin/article-categories/${id}`, payload)
+  return res.data
+}
+
+export const adminDeleteCategory = async (id) => {
+  const res = await api.delete(`/admin/article-categories/${id}`)
   return res.data
 }
 

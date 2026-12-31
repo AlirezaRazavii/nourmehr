@@ -30,7 +30,6 @@ const settingsRoutes = require('./routes/settingsRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const collectionRoutes = require('./routes/collectionRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
-const blogRoutes = require('./routes/blogRoutes');
 const articleRoutes = require('./routes/articleRoutes');
 const articleSeoController = require('./controllers/articleSeoController');
 const reviewRoutes = require('./routes/reviewRoutes');
@@ -52,7 +51,7 @@ const seoController = require('./controllers/seoController');
 const seedAdmin = require('./utils/seedAdmin');
 const seedCategories = require('./utils/seedCategories');
 const seedCollections = require('./utils/seedCollections');
-const Blog = require('./models/Blog');
+const Article = require('./models/Article');
 const { invalidateCategoryCache, invalidateProductCache } = require('./utils/cache');
 
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -116,7 +115,7 @@ mongoose.connection.on('error', (err) => console.error('🔴 MongoDB connection 
 
 // انتشار خودکار مقالات زمان‌بندی‌شده — هر یک دقیقه
 setInterval(() => {
-  Blog.updateMany(
+  Article.updateMany(
     { status: 'scheduled', publishedAt: { $lte: new Date() } },
     { $set: { status: 'published' } }
   ).catch(() => {});
@@ -300,7 +299,6 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/tickets', ticketRoutes);
 app.use('/api/collections', collectionRoutes);
-app.use('/api/blogs', blogRoutes);
 app.use('/api/articles', articleRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/wishlist', wishlistRoutes);
@@ -319,14 +317,11 @@ app.get('/robots.txt', seoController.robots);
 const DIST_DIR = path.join(__dirname, '../dist');
 if (fs.existsSync(DIST_DIR)) {
   app.use(pageLimiter);
-  // رندر داینامیک صفحات اخبار برای ربات‌های موتور جستجو + ریدایرکت ۳۰۱ slugهای قدیمی
-  // سوییچ ماژول رسانه‌ای: با متغیر محیطی ARTICLE_MODULE_ENABLED تعیین می‌شود
-  // کدام رندرر صفحات /news را برای ربات‌ها می‌سازد (پیش‌فرض = ماژول قدیمی)
-  const useArticleModule = process.env.ARTICLE_MODULE_ENABLED === 'true';
+  // رندر داینامیک صفحات مقالات برای ربات‌های موتور جستجو + ریدایرکت ۳۰۱ slugهای قدیمی
   app.get('/:lang/news/:slug',
-    useArticleModule ? articleSeoController.articleBotRenderer : seoController.newsBotRenderer,
-    useArticleModule ? articleSeoController.articleSlugRedirect : seoController.newsSlugRedirect);
-  app.get('/:lang/news', useArticleModule ? articleSeoController.articleBotRenderer : seoController.newsBotRenderer);
+    articleSeoController.articleBotRenderer,
+    articleSeoController.articleSlugRedirect);
+  app.get('/:lang/news', articleSeoController.articleBotRenderer);
 
   // آدرس‌های قدیمی /blog → ۳۰۱ دائمی به /news (حفظ اعتبار سئوی کسب‌شده)
   // lang فقط fa/en معتبر است؛ وگرنه مقدارهایی مثل «\example.com» در Location

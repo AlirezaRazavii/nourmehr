@@ -32,7 +32,7 @@ const PERMISSION_LIST = [
   { key: PERMISSIONS.PRODUCTS, label: 'محصولات' },
   { key: PERMISSIONS.CATEGORIES, label: 'دسته‌بندی‌ها' },
   { key: PERMISSIONS.COLLECTIONS, label: 'کالکشن‌ها' },
-  { key: PERMISSIONS.BLOGS, label: 'اخبار و مقالات' },
+  { key: PERMISSIONS.BLOGS, label: 'مقالات' },
   { key: PERMISSIONS.SETTINGS, label: 'تنظیمات' },
   { key: PERMISSIONS.HERO, label: 'مدیریت هیرو (اسلایدر اصلی)' },
   { key: PERMISSIONS.POPUPS, label: 'پاپ‌آپ‌ها و اعلان‌ها' },

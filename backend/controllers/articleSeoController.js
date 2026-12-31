@@ -1,9 +1,7 @@
 /**
  * articleSeoController — رندرر ربات اختصاصی ماژول رسانه‌ای جدید
  *
- * چرا فایل جدا؟ seoController.js ماژول قدیمی را دست نمی‌زنیم (تا لحظه سوییچ
- * سالم بماند). این فایل فقط مقالات جدید (کالکشن Article) را برای ربات‌ها
- * رندر می‌کند و با فلگ ARTICLE_MODULE_ENABLED در server.js فعال می‌شود.
+ * این فایل فقط مقالات (کالکشن Article) را برای ربات‌ها رندر می‌کند.
  *
  * محتوا: همان قرارداد JSON واحد — تست parity-test.js روزانه چک می‌کند که
  * خروجی این رندرر با خروجی API عمومی (آنچه کاربر واقعی می‌بیند) هم‌ارز است.
@@ -163,7 +161,7 @@ const renderArticleDetail = (article, lang, originalUrl) => {
   /* ---- JSON-LD: BreadcrumbList ---- */
   const crumbs = [
     { name: lang === 'fa' ? 'خانه' : 'Home', item: `${SITE_URL}/${lang}` },
-    { name: lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles', item: `${SITE_URL}/${lang}/news` }
+    { name: lang === 'fa' ? 'مقالات' : 'Articles', item: `${SITE_URL}/${lang}/news` }
   ];
   if (article.category?.slug) {
     crumbs.push({ name: pick(article.category.name, lang), item: `${SITE_URL}/${lang}/news?category=${article.category.slug}` });
@@ -205,7 +203,7 @@ const renderArticleDetail = (article, lang, originalUrl) => {
   <article>
     <nav aria-label="breadcrumb">
       <a href="/${lang}">${lang === 'fa' ? 'خانه' : 'Home'}</a> ›
-      <a href="/${lang}/news">${lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles'}</a>${
+      <a href="/${lang}/news">${lang === 'fa' ? 'مقالات' : 'Articles'}</a>${
         article.category?.slug
           ? ` › <a href="/${lang}/news?category=${escapeHtml(article.category.slug)}">${escapeHtml(pick(article.category.name, lang) || '')}</a>`
           : ''
@@ -246,11 +244,11 @@ const renderArticleList = async (lang, originalUrl) => {
   const countMap = new Map(counts.map(c => [String(c._id), c.count]));
 
   const description = lang === 'fa'
-    ? 'آخرین اخبار، رویدادها و مقالات نورمهر — خانه هنرهای لوکس ایرانی'
-    : 'Latest news, events and articles from Nourmehr — luxury Persian art house';
+    ? 'آخرین مقالات نورمهر — خانه هنرهای لوکس ایرانی'
+    : 'Latest articles from Nourmehr — luxury Persian art house';
 
   const head = metaTags({
-    title: lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles',
+    title: lang === 'fa' ? 'مقالات' : 'Articles',
     description,
     canonical: absoluteUrl(`/${lang}/news`),
     lang,
@@ -274,7 +272,7 @@ const renderArticleList = async (lang, originalUrl) => {
   ).join('\n');
 
   const body = `
-  <h1>${lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles'}</h1>
+  <h1>${lang === 'fa' ? 'مقالات' : 'Articles'}</h1>
   <p>${escapeHtml(description)}</p>
   ${cats ? `<h2>${lang === 'fa' ? 'دسته‌بندی‌ها' : 'Categories'}</h2><ul>${cats}</ul>` : ''}
   <ul>${items}</ul>`;
@@ -293,7 +291,7 @@ const renderArticleNotFound = (lang) => {
     alternates: null
   });
   const body = `<h1>${lang === 'fa' ? 'مقاله مورد نظر یافت نشد' : 'Article not found'}</h1>
-  <p><a href="/${lang}/news">${lang === 'fa' ? 'بازگشت به اخبار' : 'Back to news'}</a></p>`;
+  <p><a href="/${lang}/news">${lang === 'fa' ? 'بازگشت به مقالات' : 'Back to articles'}</a></p>`;
   return pageShell(lang, head, body);
 };
 
@@ -343,7 +341,7 @@ exports.articleBotRenderer = async (req, res, next) => {
   }
 };
 
-// ریدایرکت ۳۰۱ اسلاگ‌های قدیمی برای کاربران عادی (همان الگوی newsSlugRedirect)
+// ریدایرکت ۳۰۱ اسلاگ‌های قدیمی برای کاربران عادی
 exports.articleSlugRedirect = async (req, res, next) => {
   if (!req.params.slug) return next();
   try {

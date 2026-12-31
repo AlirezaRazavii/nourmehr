@@ -202,7 +202,7 @@
 
 <script setup>
 /**
- * ArticleView — صفحه مقاله سیستم رسانه‌ای جدید
+ * ArticleView — صفحه مقاله
  * سه‌ستونه (TOC | مقاله ~65ch | محصولات مرتبط)، نوار پیشرفت، TOC خودکار با
  * هایلایت، FAQ آکاردئونی، قبلی/بعدی، مقالات مرتبط، JSON-LD کامل سمت کلاینت.
  * سمت سرور همان محتوا با رندرر ربات سرو می‌شود — تست parity مراقب هم‌ارزی است.
@@ -433,7 +433,7 @@ useHead({
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'خانه', item: `${SITE_URL}/${locale.value}` },
-              { '@type': 'ListItem', position: 2, name: 'اخبار و مقالات', item: `${SITE_URL}/${locale.value}/news` },
+              { '@type': 'ListItem', position: 2, name: t('news_title'), item: `${SITE_URL}/${locale.value}/news` },
               ...(a.category ? [{ '@type': 'ListItem', position: 3, name: a.category.name, item: `${SITE_URL}/${locale.value}/news?category=${a.category.slug}` }] : []),
               { '@type': 'ListItem', position: a.category ? 4 : 3, name: a.title, item: pageUrl.value }
             ]

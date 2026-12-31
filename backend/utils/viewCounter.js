@@ -26,7 +26,7 @@ const isDuplicateKey = (e) => !!e && (e.code === 11000 || /E11000/i.test(String(
 
 /**
  * شمارش یک بازدید یکتا.
- * @param {Model} Model      مدل مانگوس (Article / Blog / Product)
+ * @param {Model} Model      مدل مانگوس (Article / Product)
  * @param {string} entityType مثلاً 'article'
  * @param {string} entityId  آیدی سند
  * @param {Request} req      درخواست اکسپرس (برای شناسایی بیننده)

@@ -4,7 +4,7 @@ const { protect, admin } = require('../middleware/authMiddleware');
 const agentOrProtect = require('../middleware/agentAuth');
 const { hasPermission, superAdminOnly } = require('../middleware/permissionMiddleware');
 const { PERMISSIONS, PERMISSION_LIST } = require('../config/permissions');
-const { upload, blogUpload, handleUploadError } = require('../middleware/upload');
+const { upload, articleUpload, handleUploadError } = require('../middleware/upload');
 const uploadHero = require('../middleware/uploadHero');
 const uploadPopup = require('../middleware/uploadPopup');
 
@@ -37,7 +37,6 @@ const {
 const { getSettings, updateSettings } = require('../controllers/admin/settingController');
 const { getCollections, getCollectionProducts, createCollection, updateCollection, deleteCollection, setCollectionProducts } = require('../controllers/admin/collectionController');
 const campaignController = require('../controllers/admin/campaignController');
-const blogController = require('../controllers/admin/blogController');
 const reviewController = require('../controllers/admin/reviewController');
 const notificationController = require('../controllers/admin/notificationController');
 const heroCtrl = require('../controllers/admin/heroController');
@@ -46,7 +45,6 @@ const mediaCtrl = require('../controllers/admin/mediaController');
 const orderingCtrl = require('../controllers/admin/orderingController');
 
 const { CHANGEFREQS } = require('../models/shared/seoSchema');
-const Blog = require('../models/Blog');
 const { invalidateSeoCache } = require('../utils/cache');
 
 /* ---- نرمال‌سازی سئوی مقاله: هر دو ساختار قدیم/جدید → ساختار جدید ---- */
@@ -80,7 +78,7 @@ const toNewSeo = (seo) => {
     }
   });
 
-  // ساختار قدیمی (فرم فعلی ویرایشگر اخبار) — فقط فیلدهای پرشده
+  // ساختار قدیمی (فرم قدیمی) — فقط فیلدهای پرشده
   if (seo.title && typeof seo.title === 'object') {
     out.fa.title = out.fa.title || String(seo.title.fa || '').trim().slice(0, 75);
     out.en.title = out.en.title || String(seo.title.en || '').trim().slice(0, 75);
@@ -113,36 +111,6 @@ const toNewSeo = (seo) => {
     };
   }
   return { seo: out, fromNew };
-};
-
-const normalizeBlogSeo = async (req, res, next) => {
-  try {
-    if (!req.body || req.body.seo === undefined) return next();
-
-    const { seo, fromNew } = toNewSeo(req.body.seo);
-
-    // فرم قدیمی، سئوی ذخیره‌شده (ساختار جدید) را «نمی‌بیند» و فیلدهایش خالی است؛
-    // نباید موقع ذخیره، مقادیر موجود را پاک کند:
-    if (!fromNew && req.params.id) {
-      const existing = await Blog.findById(req.params.id).select('seo').lean();
-      if (existing?.seo) {
-        const cur = toNewSeo(existing.seo).seo;
-        ['fa', 'en'].forEach((l) => {
-          Object.keys(seo[l]).forEach((k) => {
-            const v = seo[l][k];
-            const c = cur[l][k];
-            if ((v === '' || v === false) && c !== '' && c !== false) seo[l][k] = c;
-          });
-        });
-        seo.sitemap = cur.sitemap;
-      }
-    }
-
-    req.body.seo = seo;
-    next();
-  } catch (e) {
-    next();
-  }
 };
 
 /* ---- نرمال‌سازی سئو برای کالکشن/دسته‌بندی (ساختار جدید) ---- */
@@ -331,33 +299,12 @@ router.get('/campaigns/:id', hasPermission(PERMISSIONS.COLLECTIONS), campaignCon
 router.put('/campaigns/:id', hasPermission(PERMISSIONS.COLLECTIONS), campaignController.updateCampaign);
 router.delete('/campaigns/:id', hasPermission(PERMISSIONS.COLLECTIONS), campaignController.deleteCampaign);
 
-/* ----------------------------- اخبار و مقالات ------------------------------- */
-router.get('/blogs', hasPermission(PERMISSIONS.BLOGS), blogController.getBlogs);
-router.post('/blogs/upload-image', hasPermission(PERMISSIONS.BLOGS), blogUpload.single('image'), handleUploadError, blogController.uploadBlogImage);
-router.post('/blogs/bulk', hasPermission(PERMISSIONS.BLOGS), blogController.bulkAction);
-router.post('/blogs', hasPermission(PERMISSIONS.BLOGS), normalizeBlogSeo, blogController.createBlog);
-router.get('/blogs/:id', hasPermission(PERMISSIONS.BLOGS), blogController.getBlogById);
-router.put('/blogs/:id', hasPermission(PERMISSIONS.BLOGS), normalizeBlogSeo, blogController.updateBlog);
-router.delete('/blogs/:id', hasPermission(PERMISSIONS.BLOGS), blogController.deleteBlog);
-
-/* --------------------- دسته‌بندی و نظرات اخبار و مقالات --------------------- */
-router.get('/blogs-stats', hasPermission(PERMISSIONS.BLOGS), blogController.getStats);
-router.get('/blog-categories', hasPermission(PERMISSIONS.BLOGS), blogController.getCategories);
-router.post('/blog-categories', hasPermission(PERMISSIONS.BLOGS), blogController.createCategory);
-router.put('/blog-categories/:id', hasPermission(PERMISSIONS.BLOGS), blogController.updateCategory);
-router.delete('/blog-categories/:id', hasPermission(PERMISSIONS.BLOGS), blogController.deleteCategory);
-
-router.get('/blogs-comments', hasPermission(PERMISSIONS.BLOGS), blogController.getComments);
-router.put('/blogs-comments/:id/approve', hasPermission(PERMISSIONS.BLOGS), blogController.approveComment);
-router.put('/blogs-comments/:id/unapprove', hasPermission(PERMISSIONS.BLOGS), blogController.unapproveComment);
-router.delete('/blogs-comments/:id', hasPermission(PERMISSIONS.BLOGS), blogController.deleteComment);
-
-/* ------- ماژول رسانه‌ای جدید (Article) — از همان مجوز blogs استفاده می‌کند ------- */
+/* ----------------------------- مقالات ------------------------------- */
 // توجه: مسیرهای ثابت (stats / link-search) باید قبل از /articles/:id باشند
 const articleAdmin = require('../controllers/admin/articleAdminController');
 
 router.get('/articles', hasPermission(PERMISSIONS.BLOGS), articleAdmin.getArticles);
-router.post('/articles/upload-image', hasPermission(PERMISSIONS.BLOGS), blogUpload.single('image'), handleUploadError, articleAdmin.uploadImage);
+router.post('/articles/upload-image', hasPermission(PERMISSIONS.BLOGS), articleUpload.single('image'), handleUploadError, articleAdmin.uploadImage);
 router.post('/articles/bulk', hasPermission(PERMISSIONS.BLOGS), articleAdmin.bulkAction);
 router.post('/articles', hasPermission(PERMISSIONS.BLOGS), articleAdmin.createArticle);
 router.get('/articles-stats', hasPermission(PERMISSIONS.BLOGS), articleAdmin.getStats);
@@ -367,6 +314,12 @@ router.put('/articles/:id', hasPermission(PERMISSIONS.BLOGS), articleAdmin.updat
 router.delete('/articles/:id', hasPermission(PERMISSIONS.BLOGS), articleAdmin.deleteArticle);
 router.post('/articles/:id/revisions/:index/restore', hasPermission(PERMISSIONS.BLOGS), articleAdmin.restoreRevision);
 router.get('/articles/:id/bot-preview', hasPermission(PERMISSIONS.BLOGS), articleAdmin.botPreview);
+
+/* --------------------------- دسته‌بندی‌های مقالات --------------------------- */
+router.get('/article-categories', hasPermission(PERMISSIONS.BLOGS), articleAdmin.getCategories);
+router.post('/article-categories', hasPermission(PERMISSIONS.BLOGS), articleAdmin.createCategory);
+router.put('/article-categories/:id', hasPermission(PERMISSIONS.BLOGS), articleAdmin.updateCategory);
+router.delete('/article-categories/:id', hasPermission(PERMISSIONS.BLOGS), articleAdmin.deleteCategory);
 
 /* --------------------------------- نظرات ----------------------------------- */
 router.get('/reviews', hasPermission(PERMISSIONS.REVIEWS), reviewController.getReviews);

@@ -8,7 +8,7 @@
  *   • فیلدهای ساده:  mainImage / image / bannerImage / slides[].bgImage
  *   • آرایه‌ها:      images[] / imageAlts[].image / imageVariants[].url
  *   • سئو:          seo.fa/en.ogImage
- *   • HTML متن:      Blog.content.fa/en و Article.content.*.html  (<img src="…">)
+ *   • HTML متن:      Article.content.*.html  (<img src="…">)
  *   • JSON تیپ‌تپ:   Article.content.*.tiptap  (attrs.src)
  *   • نسخه‌های قدیمی: Article.revisions[].content.*
  *
@@ -24,7 +24,7 @@ const { STORES, isSafeName, keyOf } = require('./mediaStore');
 const CACHE_TTL = 5 * 60 * 1000;
 
 // آدرس رسانه در دیتابیس همیشه مسیر-محور است (تأییدشده از API زنده)
-const DISK_RE = /\/uploads\/(products|blogs|articles)\/([A-Za-z0-9][A-Za-z0-9._-]{0,180})/g;
+const DISK_RE = /\/uploads\/(products|articles)\/([A-Za-z0-9][A-Za-z0-9._-]{0,180})/g;
 const HERO_RE = /\/api\/hero-images\/([A-Za-z0-9][A-Za-z0-9._-]{0,180})/g;
 
 const pickFa = (v) => (!v ? '' : typeof v === 'string' ? v : (v.fa || v.en || ''));
@@ -45,12 +45,6 @@ const SOURCES = [
     model: 'Collection', label: 'کالکشن', link: '/admin/collections',
     select: 'name slug image description seo',
     title: (d) => pickFa(d.name) || d.slug,
-  },
-  {
-    model: 'Blog', label: 'خبر (قدیمی)', link: '/admin/blogs',
-    select: 'title slug image content seo',
-    title: (d) => pickFa(d.title) || d.slug,
-    linkOf: (d) => `/admin/blogs/${d._id}/edit`,
   },
   {
     model: 'Article', label: 'مقاله', link: '/admin/articles',
@@ -80,7 +74,7 @@ const SOURCES = [
     protected: true, // اسنپ‌شات سفارش — هرگز قابل حذف نیست
   },
   {
-    model: 'BlogCategory', label: 'دستهٔ اخبار', link: '/admin/blogs',
+    model: 'BlogCategory', label: 'دستهٔ مقالات', link: '/admin/articles',
     select: 'name description',
     title: (d) => pickFa(d.name),
   },

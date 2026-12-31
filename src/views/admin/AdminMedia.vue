@@ -1,7 +1,7 @@
 <script setup>
 /**
  * AdminMedia — کتابخانهٔ رسانهٔ پنل ادمین
- * چهار انبار (products / blogs / articles / hero) یک‌جا دیده می‌شوند.
+ * انبارهای رسانه (products / articles / hero) یک‌جا دیده می‌شوند.
  * فقط فایل‌های «یتیم» قابل انتخاب و حذف‌اند؛ سرور هم خودش دوباره بررسی می‌کند.
  * حذف = انتقال به سطل زباله با ۳۰ روز مهلت بازگردانی (تب سطل در قدم بعد).
  */
@@ -25,7 +25,7 @@ const confirmModal = ref(null)
 const resultsModal = ref(null)
 const orphanPreview = ref(null)
 
-const STORE_LABEL = { products: 'محصولات', blogs: 'اخبار', articles: 'مقالات', hero: 'هیرو (دیتابیس)' }
+const STORE_LABEL = { products: 'محصولات', articles: 'مقالات', hero: 'هیرو (دیتابیس)' }
 const STATUS_REASON = {
   protected: 'اسنپ‌شات سفارش — محافظت‌شده',
   'in-use': 'در حال استفاده',
@@ -169,7 +169,7 @@ onMounted(() => load())
     <div class="page-header">
       <div>
         <h1 class="page-title">مدیریت رسانه</h1>
-        <p class="page-subtitle">همهٔ تصاویر آپلودشده — محصولات، اخبار، مقالات و هیرو</p>
+        <p class="page-subtitle">همهٔ تصاویر آپلودشده — محصولات، مقالات و هیرو</p>
       </div>
       <div class="head-actions">
         <button class="btn ghost" :disabled="loading || busy" @click="load(true)">↻ بازبینی</button>

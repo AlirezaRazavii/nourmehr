@@ -58,8 +58,9 @@ const matchesPage = (p) => {
   const list = Array.isArray(pages.list) ? pages.list : []
   if (!list.length) return false
   return list.some((entry) => {
-    if (entry === route.name) return true
-    const s = String(entry)
+    const target = { News: 'NewsCenter', NewsDetails: 'ArticleView' }[entry] || entry
+    if (target === route.name) return true
+    const s = String(target)
     if (s.startsWith('/')) {
       const path = route.path
       return path === s || path.endsWith(s) || path.startsWith(s + '/')

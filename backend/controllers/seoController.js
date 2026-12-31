@@ -1,10 +1,10 @@
 /**
- * سئوی سمت سرور برای بخش اخبار و مقالات:
+ * سئوی سمت سرور برای بخش مقالات:
  *  - رندر داینامیک صفحات اخبار برای ربات‌ها (بدون نیاز به اجرای جاوااسکریپت)
  *  - sitemap.xml و rss.xml و robots.txt
  *  - ریدایرکت ۳۰۱ برای slugهای قدیمی
  */
-const Blog = require('../models/Blog');
+const Article = require('../models/Article');
 const Product = require('../models/Product');
 const Collection = require('../models/Collection');
 const Campaign = require('../models/Campaign');
@@ -176,171 +176,19 @@ const pageShell = (lang, head, body) => `<!DOCTYPE html>
 <body>${body}</body>
 </html>`;
 
-/* --------------------------- صفحه لیست اخبار --------------------------- */
-const renderNewsList = (req, { blogs, categories, description }) => {
-  const lang = req.lang || 'fa';
-  const canonical = absoluteUrl(req.originalUrl.split('?')[0]);
-
-  const head = metaTags({
-    title: lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles',
-    description,
-    canonical,
-    lang,
-    image: blogs[0]?.image || ''
-  });
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: lang === 'fa' ? 'اخبار و مقالات نورمهر' : 'Nourmehr News & Articles',
-    url: canonical,
-    blogPost: blogs.slice(0, 10).map(b => ({
-      '@type': 'BlogPosting',
-      headline: pick(b.title, lang),
-      url: absoluteUrl(`/${lang}/news/${b.slug}`),
-      datePublished: (b.publishedAt || b.createdAt),
-      image: b.image ? absoluteUrl(b.image) : undefined
-    }))
-  };
-
-  const items = blogs.map(b => `
-    <li>
-      <a href="/${lang}/news/${escapeHtml(b.slug)}">${escapeHtml(pick(b.title, lang))}</a>
-      <p>${escapeHtml(truncate(pick(b.excerpt, lang), 200))}</p>
-      <time datetime="${new Date(b.publishedAt || b.createdAt).toISOString()}">${escapeHtml(faDate(b.publishedAt || b.createdAt))}</time>
-    </li>`).join('\n');
-
-  const cats = categories.map(c => `<li><a href="/${lang}/news?category=${escapeHtml(c.slug)}">${escapeHtml(pick(c.name, lang))} (${c.count})</a></li>`).join('\n');
-
-  const body = `
-  <h1>${lang === 'fa' ? 'اخبار و مقالات' : 'News & Articles'}</h1>
-  <p>${escapeHtml(description)}</p>
-  ${cats ? `<h2>${lang === 'fa' ? 'دسته‌بندی‌ها' : 'Categories'}</h2><ul>${cats}</ul>` : ''}
-  <ul>${items}</ul>
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-
-  return pageShell(lang, head, body);
-};
-
-/* -------------------------- صفحه جزئیات مقاله -------------------------- */
-const renderNewsDetail = (req, blog) => {
-  const lang = req.lang || 'fa';
-  const title = seoGet(blog.seo, lang, 'title') || pick(blog.title, lang);
-  const description = truncate(seoGet(blog.seo, lang, 'description') || pick(blog.excerpt, lang) || stripHtml(pick(blog.content, lang)), 160);
-  const canonical = seoGet(blog.seo, lang, 'canonicalUrl') || absoluteUrl(req.originalUrl.split('?')[0]);
-  const image = seoGet(blog.seo, lang, 'ogImage') || blog.image || '';
-  const noIndex = seoNoIndex(blog.seo, lang);
-  const ogTitle = seoGet(blog.seo, lang, 'ogTitle') || '';
-  const ogDescription = seoGet(blog.seo, lang, 'ogDescription') || '';
-  const date = blog.publishedAt || blog.createdAt;
-
-  const head = metaTags({
-    title,
-    description,
-    canonical,
-    lang,
-    image,
-    noIndex,
-    type: 'article',
-    publishedTime: date
-  });
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: truncate(pick(blog.title, lang), 110),
-    description,
-    image: image ? [absoluteUrl(image)] : undefined,
-    datePublished: date ? new Date(date).toISOString() : undefined,
-    dateModified: new Date(blog.updatedAt || date || Date.now()).toISOString(),
-    inLanguage: lang,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    author: { '@type': 'Person', name: blog.authorName || 'نورمهر' },
-    publisher: {
-      '@type': 'Organization',
-      name: 'نورمهر',
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.ico` }
-    }
-  };
-
-  const breadcrumbLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: lang === 'fa' ? 'خانه' : 'Home', item: `${SITE_URL}/${lang}` },
-      { '@type': 'ListItem', position: 2, name: lang === 'fa' ? 'اخبار و مقالات' : 'News', item: `${SITE_URL}/${lang}/news` },
-      { '@type': 'ListItem', position: 3, name: pick(blog.title, lang), item: canonical }
-    ]
-  };
-
-  const tags = (blog.tags || []).map(t => `<li><a href="/${lang}/news?tag=${escapeHtml(t.slug)}">${escapeHtml(pick(t, lang))}</a></li>`).join('\n');
-
-  const body = `
-  <article>
-    <nav aria-label="breadcrumb">
-      <a href="/${lang}">${lang === 'fa' ? 'خانه' : 'Home'}</a> ›
-      <a href="/${lang}/news">${lang === 'fa' ? 'اخبار و مقالات' : 'News'}</a> ›
-      <span>${escapeHtml(pick(blog.title, lang))}</span>
-    </nav>
-    <h1>${escapeHtml(pick(blog.title, lang))}</h1>
-    ${blog.image ? `<img src="${escapeHtml(absoluteUrl(blog.image))}" alt="${escapeHtml(pick(blog.imageAlt, lang) || pick(blog.title, lang))}" width="1200" />` : ''}
-    <p><strong>${escapeHtml(truncate(pick(blog.excerpt, lang), 300))}</strong></p>
-    <time datetime="${new Date(date).toISOString()}">${escapeHtml(faDate(date))}</time>
-    ${blog.readingTime ? `<span> — ${blog.readingTime} ${lang === 'fa' ? 'دقیقه مطالعه' : 'min read'}</span>` : ''}
-    ${blog.authorName ? `<address>${escapeHtml(blog.authorName)}</address>` : ''}
-    <div>${pick(blog.content, lang)}</div>
-    ${tags ? `<ul>${tags}</ul>` : ''}
-  </article>
-  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>`;
-
-  return pageShell(lang, head, body);
-};
-
-/* --------------------------------- 404 ربات --------------------------------- */
-const renderNewsNotFound = (req) => {
-  const lang = req.lang || 'fa';
-  const head = metaTags({
-    title: lang === 'fa' ? 'مقاله یافت نشد' : 'Article not found',
-    description: lang === 'fa' ? 'این مقاله یافت نشد.' : 'This article could not be found.',
-    canonical: absoluteUrl(`/${lang}/news`),
-    lang,
-    noIndex: true
-  });
-  const body = `<h1>${lang === 'fa' ? 'مقاله مورد نظر یافت نشد' : 'Article not found'}</h1>
-  <p><a href="/${lang}/news">${lang === 'fa' ? 'بازگشت به اخبار' : 'Back to news'}</a></p>`;
-  return pageShell(lang, head, body);
-};
-
 /* -------------------------------- sitemap -------------------------------- */
 const buildSitemap = async () => {
-  // ★ ماژول رسانه‌ای جدید: وقتی ARTICLE_MODULE_ENABLED فعال است منبع مقالات
-  // کالکشن Article است؛ در غیر این صورت همان Blog قدیمی (بدون هیچ تغییری)
-  const useArticleModule = process.env.ARTICLE_MODULE_ENABLED === 'true';
-  const Article = require('../models/Article');
+  const articlesPromise = Article.find({
+    ...publishedFilter(),
+    'seo.fa.noIndex': { $ne: true },
+    'seo.sitemap.include': { $ne: false }
+  })
+    .select('slug updatedAt publishedAt createdAt seo title excerpt')
+    .sort({ publishedAt: -1 })
+    .limit(5000)
+    .lean();
 
-  const articlesPromise = useArticleModule
-    ? Article.find({
-        ...publishedFilter(),
-        'seo.fa.noIndex': { $ne: true },
-        'seo.sitemap.include': { $ne: false }
-      })
-        .select('slug updatedAt publishedAt createdAt seo title excerpt')
-        .sort({ publishedAt: -1 })
-        .limit(5000)
-        .lean()
-    : Blog.find({
-        ...publishedFilter(),
-        'seo.fa.noIndex': { $ne: true },
-        'seo.noIndex': { $ne: true },
-        'seo.sitemap.include': { $ne: false }
-      })
-        .select('slug updatedAt publishedAt createdAt seo title excerpt')
-        .sort({ publishedAt: -1 })
-        .limit(5000)
-        .lean();
-
-  const [blogs, categories, products, collections, blogCategories] = await Promise.all([
+  const [articles, categories, products, collections, blogCategories] = await Promise.all([
     articlesPromise,
     Category.find({
       status: 'active',
@@ -439,20 +287,20 @@ const buildSitemap = async () => {
     }
   }
 
-  // دسته‌بندی‌های اخبار
+  // دسته‌بندی‌های مقالات
   for (const c of blogCategories) {
     pushBothLangs((l) => `/${l}/news?category=${c.slug}`, { priority: '0.6' }, hasEnContent(c));
   }
 
-  // مقالات — اسلاگ Article دوزبانه ({fa,en}) است، Blog تک‌رشته‌ای؛ slugOf هر دو را پوشش می‌دهد
-  const slugOf = (b, l) => (typeof b.slug === 'string' ? b.slug : (b.slug?.[l] || b.slug?.fa || ''));
-  for (const b of blogs) {
-    const sm = b.seo?.sitemap || {};
-    pushBothLangs((l) => `/${l}/news/${slugOf(b, l)}`, {
+  // مقالات — اسلاگ Article دوزبانه ({fa,en})
+  const slugOf = (a, l) => (a.slug?.[l] || a.slug?.fa || '');
+  for (const a of articles) {
+    const sm = a.seo?.sitemap || {};
+    pushBothLangs((l) => `/${l}/news/${slugOf(a, l)}`, {
       priority: sm.priority ?? 0.8,
       changefreq: sm.changefreq || 'weekly',
-      lastmod: b.updatedAt || b.publishedAt || b.createdAt,
-    }, isEnIndexable(b));
+      lastmod: a.updatedAt || a.publishedAt || a.createdAt,
+    }, isEnIndexable(a));
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -462,31 +310,21 @@ const buildSitemap = async () => {
 };
 /* ---------------------------------- RSS ---------------------------------- */
 const buildRss = async () => {
-  // ★ ماژول رسانه‌ای جدید: منبع فید با فلگ عوض می‌شود
-  const useArticleModule = process.env.ARTICLE_MODULE_ENABLED === 'true';
-  const Article = require('../models/Article');
-  const blogs = await (useArticleModule
-    ? Article.find(publishedFilter())
-        .select('title slug excerpt content image publishedAt createdAt')
-        .sort({ publishedAt: -1 })
-        .limit(30)
-        .lean()
-    : Blog.find(publishedFilter())
-        .select('title slug excerpt content image publishedAt createdAt')
-        .sort({ publishedAt: -1 })
-        .limit(30)
-        .lean());
+  const articles = await Article.find(publishedFilter())
+    .select('title slug excerpt content image publishedAt createdAt')
+    .sort({ publishedAt: -1 })
+    .limit(30)
+    .lean();
 
-  const items = blogs.map(b => {
-    const title = pick(b.title, 'fa') || pick(b.title, 'en');
-    const desc = truncate(pick(b.excerpt, 'fa') || stripHtml(pick(b.content, 'fa')), 300);
-    // اسلاگ Article دوزبانه است، Blog تک‌رشته‌ای
-    const slug = typeof b.slug === 'string' ? b.slug : (b.slug?.fa || b.slug?.en || '');
+  const items = articles.map((a) => {
+    const title = pick(a.title, 'fa') || pick(a.title, 'en');
+    const desc = truncate(pick(a.excerpt, 'fa') || stripHtml(a.content?.fa?.html || ''), 300);
+    const slug = a.slug?.fa || a.slug?.en || '';
     return `    <item>
       <title>${escapeXml(title)}</title>
       <link>${escapeXml(absoluteUrl(`/fa/news/${slug}`))}</link>
       <guid isPermaLink="true">${escapeXml(absoluteUrl(`/fa/news/${slug}`))}</guid>
-      <pubDate>${new Date(b.publishedAt || b.createdAt).toUTCString()}</pubDate>
+      <pubDate>${new Date(a.publishedAt || a.createdAt).toUTCString()}</pubDate>
       <description>${escapeXml(desc)}</description>
     </item>`;
   }).join('\n');
@@ -494,9 +332,9 @@ const buildRss = async () => {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>نورمهر | اخبار و مقالات</title>
+    <title>نورمهر | مقالات</title>
     <link>${SITE_URL}/fa/news</link>
-    <description>آخرین اخبار، رویدادها و مقالات نورمهر</description>
+    <description>آخرین مقالات نورمهر</description>
     <language>fa</language>
 ${items}
   </channel>
@@ -515,7 +353,7 @@ const xmlResponse = (res, xml) => {
 // GET /sitemap.xml
 exports.sitemap = async (req, res) => {
   try {
-    const xml = await getOrSet('seo:blogs:sitemap', 600, buildSitemap);
+    const xml = await getOrSet('seo:articles:sitemap', 600, buildSitemap);
     xmlResponse(res, xml);
   } catch (err) {
     console.error('Sitemap error:', err);
@@ -526,7 +364,7 @@ exports.sitemap = async (req, res) => {
 // GET /rss.xml
 exports.rss = async (req, res) => {
   try {
-    const xml = await getOrSet('seo:blogs:rss', 600, buildRss);
+    const xml = await getOrSet('seo:articles:rss', 600, buildRss);
     xmlResponse(res, xml);
   } catch (err) {
     console.error('RSS error:', err);
@@ -564,83 +402,6 @@ exports.robots = (req, res) => {
       '',
     ].join('\n')
   );
-};
-
-/* ----------------------- رندر داینامیک صفحات اخبار ----------------------- */
-// برای کاربران عادی next() می‌کند (SPA)؛ برای ربات‌ها HTML کامل سمت سرور می‌سازد
-exports.newsBotRenderer = async (req, res, next) => {
-  if (!isBot(req.headers['user-agent'])) return next();
-  try {
-    // ★ فیکس B-03: زبان از پارامتر مسیر می‌آید (همان الگوی productBotRenderer)
-    // قبلاً req.lang (که هیچ‌وقت ست نمی‌شد) باعث می‌شد /en/news برای گوگل‌بات
-    // با متن فارسی رندر شود = محتوای تکراری و تجربه نادرست در نتایج جستجو.
-    const lang = ['fa', 'en'].includes(req.params.lang) ? req.params.lang : 'fa';
-
-    // صفحه جزئیات
-    if (req.params.slug) {
-      const slug = String(req.params.slug).toLowerCase();
-
-      let blog = await Blog.findOne({ slug, ...publishedFilter() }).lean();
-      if (!blog) {
-        // ریدایرکت ۳۰۱ برای slugهای قدیمی
-        const redirected = await Blog.findOne({ oldSlugs: slug }).select('slug').lean();
-        if (redirected) {
-          return res.redirect(301, `/${lang}/news/${redirected.slug}`);
-        }
-        res.setHeader('X-Robots-Tag', 'noindex');
-        return res.status(404).send(renderNewsNotFound(req));
-      }
-      if (seoNoIndex(blog.seo, lang)) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-      res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; font-src 'self'");
-      return res.send(renderNewsDetail(req, blog));
-    }
-
-    // صفحه لیست
-    const [blogs, categories] = await Promise.all([
-      Blog.find(publishedFilter())
-        .select('title slug excerpt image imageAlt publishedAt createdAt tags')
-        .sort({ featured: -1, publishedAt: -1 })
-        .limit(30)
-        .lean(),
-      BlogCategory.find({ isActive: true }).sort({ order: 1 }).lean()
-    ]);
-
-    // شمارش مقالات هر دسته برای لیست ربات
-    const counts = await Blog.aggregate([
-      { $match: { ...publishedFilter(), category: { $ne: null } } },
-      { $group: { _id: '$category', count: { $sum: 1 } } }
-    ]);
-    const countMap = new Map(counts.map(c => [String(c._id), c.count]));
-    const cats = categories.map(c => ({ ...c, count: countMap.get(String(c._id)) || 0 }));
-
-    const description = lang === 'fa'
-      ? 'آخرین اخبار، رویدادها و مقالات نورمهر — خانه هنرهای لوکس ایرانی'
-      : 'Latest news, events and articles from Nourmehr — luxury Persian art house';
-
-    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline'; font-src 'self'");
-    return res.send(renderNewsList(req, { blogs, categories: cats, description }));
-  } catch (err) {
-    console.error('Bot renderer error:', err);
-    next();
-  }
-};
-
-// مسیرهای اخبار برای انسان‌ها هم از این میان‌افزار عبور می‌کنند تا ریدایرکت ۳۰۱ اعمال شود
-exports.newsSlugRedirect = async (req, res, next) => {
-  if (!req.params.slug) return next();
-  try {
-    const slug = String(req.params.slug).toLowerCase();
-    const exists = await Blog.exists({ slug });
-    if (exists) return next();
-    const redirected = await Blog.findOne({ oldSlugs: slug }).select('slug').lean();
-    // lang فقط fa/en معتبر است؛ وگرنه مقدارهایی مثل «\example.com» در Location
-    // باعث Open Redirect می‌شدند.
-    const lang = req.params.lang === 'en' ? 'en' : 'fa';
-    if (redirected) return res.redirect(301, `/${lang}/news/${encodeURIComponent(redirected.slug)}`);
-    next();
-  } catch (err) {
-    next();
-  }
 };
 
 /* ----------------------- رندر داینامیک صفحات محصول ----------------------- */
@@ -1092,7 +853,7 @@ const HOME_TEXT = {
     categories: 'دسته‌بندی‌های صنایع دستی',
     products: 'محصولات نورمهر',
     collections: 'مجموعه‌های ویژه',
-    news: 'آخرین مقالات و اخبار',
+    news: 'آخرین مقالات',
     viewAll: 'مشاهده همه محصولات',
     currency: 'تومان',
     priceLabel: 'قیمت',
@@ -1115,7 +876,7 @@ const HOME_TEXT = {
 const buildHomeHtml = async (lang) => {
   const t = HOME_TEXT[lang];
 
-  const [products, categories, collections, blogs] = await Promise.all([
+  const [products, categories, collections, articles] = await Promise.all([
     Product.find({
       status: { $in: PUBLIC_PRODUCT_STATUSES },
       'seo.fa.noIndex': { $ne: true },
@@ -1127,7 +888,7 @@ const buildHomeHtml = async (lang) => {
       .lean(),
     Category.find({ status: 'active' }).select('name slug').lean(),
     Collection.find({ status: 'active' }).select('name slug campaign hideWhenCampaignEnds').lean(),
-    Blog.find(publishedFilter()).select('title slug').sort({ publishedAt: -1 }).limit(6).lean(),
+    Article.find(publishedFilter()).select('title slug').sort({ publishedAt: -1 }).limit(6).lean(),
   ]);
 
   const canonical = absoluteUrl(`/${lang}`);
@@ -1167,9 +928,10 @@ const buildHomeHtml = async (lang) => {
     `      <li><a href="/${lang}/collection/${escapeHtml(c.slug)}">${escapeHtml(pick(c.name, lang))}</a></li>`
   ).join('\n');
 
-  const newsItems = blogs.map((b) =>
-    `      <li><a href="/${lang}/news/${escapeHtml(b.slug)}">${escapeHtml(pick(b.title, lang))}</a></li>`
-  ).join('\n');
+  const newsItems = articles.map((a) => {
+    const slug = a.slug?.fa || a.slug?.en || '';
+    return `      <li><a href="/${lang}/news/${escapeHtml(slug)}">${escapeHtml(pick(a.title, lang))}</a></li>`;
+  }).join('\n');
 
   /* ---- JSON-LD: فروشگاه (هویت برند + سئوی محلی اصفهان) ---- */
   const orgLd = {
@@ -1265,7 +1027,7 @@ const buildHomeHtml = async (lang) => {
     <nav>
       <a href="/${lang}">${lang === 'fa' ? 'خانه' : 'Home'}</a> |
       <a href="/${lang}/products">${lang === 'fa' ? 'محصولات' : 'Products'}</a> |
-      <a href="/${lang}/news">${lang === 'fa' ? 'اخبار و مقالات' : 'News'}</a> |
+      <a href="/${lang}/news">${lang === 'fa' ? 'مقالات' : 'Articles'}</a> |
       <a href="/${lang}/about">${lang === 'fa' ? 'درباره نورمهر' : 'About'}</a> |
       <a href="/${lang}/contact">${lang === 'fa' ? 'تماس با ما' : 'Contact'}</a>
     </nav>
@@ -1438,7 +1200,7 @@ const buildProductsHtml = async (lang, categorySlug) => {
     <nav>
       <a href="/${lang}">${lang === 'fa' ? 'خانه' : 'Home'}</a> |
       <a href="/${lang}/products">${lang === 'fa' ? 'محصولات' : 'Products'}</a> |
-      <a href="/${lang}/news">${lang === 'fa' ? 'اخبار و مقالات' : 'News'}</a> |
+      <a href="/${lang}/news">${lang === 'fa' ? 'مقالات' : 'Articles'}</a> |
       <a href="/${lang}/about">${lang === 'fa' ? 'درباره نورمهر' : 'About'}</a> |
       <a href="/${lang}/contact">${lang === 'fa' ? 'تماس با ما' : 'Contact'}</a>
     </nav>
@@ -1665,7 +1427,7 @@ exports.staticPageRenderer = (page) => async (req, res, next) => {
     <nav>
       <a href="/${lang}">${lang === 'fa' ? 'خانه' : 'Home'}</a> |
       <a href="/${lang}/products">${lang === 'fa' ? 'محصولات' : 'Products'}</a> |
-      <a href="/${lang}/news">${lang === 'fa' ? 'اخبار و مقالات' : 'News'}</a> |
+      <a href="/${lang}/news">${lang === 'fa' ? 'مقالات' : 'Articles'}</a> |
       <a href="/${lang}/about">${lang === 'fa' ? 'درباره نورمهر' : 'About'}</a> |
       <a href="/${lang}/contact">${lang === 'fa' ? 'تماس با ما' : 'Contact'}</a>
     </nav>

@@ -95,9 +95,9 @@ export function setRobots(noindex) {
 
 /* ---------- متاهای عمومی هر صفحه SPA ---------- */
 /**
- * برای صفحات غیر محصول (لیست اخبار، جزئیات مقاله، کالکشن، درباره، تماس و…)
+ * برای صفحات غیر محصول (لیست مقالات، جزئیات مقاله، کالکشن، درباره، تماس و…)
  * نمونه:
- *   setPageSeo({ title: 'اخبار و مقالات', description: '…', image: blog.image })
+ *   setPageSeo({ title: 'مقالات', description: '…', image: article.image })
  * canonical خودکار از مسیر فعلی ساخته می‌شود.
  */
 export function setPageSeo({ title = '', description = '', image = '', type = 'website', noindex = false, lang } = {}) {

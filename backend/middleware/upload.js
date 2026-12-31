@@ -10,11 +10,11 @@ const crypto = require('crypto');
  */
 const PRODUCTS_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/products');
 const HERO_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/hero');
-const BLOG_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/blogs');
+const ARTICLE_TMP_DIR = path.resolve(__dirname, '../../uploads/articles/tmp');
 
 // یک بار در زمان بوت ساخته می‌شود، نه در هر درخواست
 fs.mkdirSync(PRODUCTS_UPLOAD_DIR, { recursive: true });
-fs.mkdirSync(BLOG_UPLOAD_DIR, { recursive: true });
+fs.mkdirSync(ARTICLE_TMP_DIR, { recursive: true });
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 12;
@@ -77,13 +77,13 @@ const upload = multer({
   },
 });
 
-const blogStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, BLOG_UPLOAD_DIR),
+const articleStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, ARTICLE_TMP_DIR),
   filename: storage.filename,
 });
 
-const blogUpload = multer({
-  storage: blogStorage,
+const articleUpload = multer({
+  storage: articleStorage,
   fileFilter,
   limits: {
     fileSize: MAX_FILE_SIZE,
@@ -124,10 +124,10 @@ const handleUploadError = (err, req, res, next) => {
 
 module.exports = {
   upload,
-  blogUpload,
+  articleUpload,
   handleUploadError,
   PRODUCTS_UPLOAD_DIR,
   HERO_UPLOAD_DIR,
-  BLOG_UPLOAD_DIR,
+  ARTICLE_TMP_DIR,
   MAX_FILE_SIZE,
 };

@@ -3,11 +3,11 @@
     <!-- هدر و آمار -->
     <div class="page-head">
       <div>
-        <h1>مدیریت مقالات <span class="badge-new">جدید</span></h1>
-        <p>سیستم رسانه‌ای جدید — اسلاگ مستقل هر زبان، نسخه‌ها، محصولات مرتبط</p>
+        <h1>مدیریت مقالات</h1>
+        <p>ایجاد، ویرایش، زمان‌بندی و سئوی مقالات</p>
       </div>
       <div class="head-actions">
-        <button class="btn ghost" @click="$router.push('/admin/blogs')">← ماژول قدیمی</button>
+        <button class="btn ghost" @click="showCategoriesModal = true">دسته‌بندی‌ها</button>
         <button class="btn primary" @click="$router.push('/admin/articles/new')">+ مقاله جدید</button>
       </div>
     </div>
@@ -95,16 +95,50 @@
       <span>صفحه {{ meta.page }} از {{ meta.pages }}</span>
       <button class="btn small" :disabled="meta.page >= meta.pages" @click="goPage(meta.page + 1)">بعدی ›</button>
     </div>
+
+    <!-- مودال دسته‌بندی‌ها -->
+    <div v-if="showCategoriesModal" class="modal-overlay" @click.self="showCategoriesModal = false">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>مدیریت دسته‌بندی‌ها</h2>
+          <button class="modal-close" @click="showCategoriesModal = false">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="cat-form">
+            <input v-model="catForm.fa" type="text" class="form-input" dir="rtl" placeholder="نام فارسی" />
+            <input v-model="catForm.en" type="text" class="form-input" dir="ltr" placeholder="English name" />
+            <button class="btn primary small" @click="saveCategory">{{ catEditingId ? 'ذخیره' : 'افزودن' }}</button>
+            <button v-if="catEditingId" class="btn small" @click="resetCatForm">انصراف</button>
+          </div>
+          <div class="cats-list">
+            <div v-for="cat in categories" :key="cat._id" class="cat-row">
+              <div>
+                <strong>{{ cat.name?.fa }}</strong>
+                <span v-if="cat.name?.en" class="en-title">{{ cat.name.en }}</span>
+                <span class="cat-slug">/{{ cat.slug }}</span>
+              </div>
+              <div class="cat-actions">
+                <button class="btn small" @click="startEditCat(cat)">ویرایش</button>
+                <button class="btn small danger" @click="deleteCat(cat._id)">حذف</button>
+              </div>
+            </div>
+            <div v-if="categories.length === 0" class="empty-cats">دسته‌بندی‌ای وجود ندارد.</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 /**
- * AdminArticles — لیست مدیریت مقالات ماژول جدید
- * جایگزین AdminBlogs پس از سوییچ نهایی.
+ * AdminArticles — مدیریت مقالات
  */
-import { ref, reactive, computed, onMounted } from 'vue'
-import { adminGetArticles, adminBulkArticles, adminDeleteArticle, adminArticleStats } from '../../services/articleApi'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
+import {
+  adminGetArticles, adminBulkArticles, adminDeleteArticle, adminArticleStats,
+  adminGetCategories, adminCreateCategory, adminUpdateCategory, adminDeleteCategory
+} from '../../services/articleApi'
 
 const articles = ref([])
 const loading = ref(true)
@@ -113,6 +147,10 @@ const search = ref('')
 const status = ref('')
 const stats = reactive({ published: 0, drafts: 0, review: 0, scheduled: 0, totalViews: 0 })
 const meta = reactive({ page: 1, limit: 50, total: 0, pages: 1 })
+const categories = ref([])
+const showCategoriesModal = ref(false)
+const catEditingId = ref(null)
+const catForm = reactive({ fa: '', en: '' })
 
 const statusTabs = [
   { value: '', label: 'همه' },
@@ -176,6 +214,49 @@ const view = (a) => {
   window.open(`/fa/news/${a.slug?.fa || a.slug?.en}`, '_blank')
 }
 
+/* ---------------------------- دسته‌بندی‌ها ---------------------------- */
+const fetchCategories = async () => {
+  try {
+    const res = await adminGetCategories()
+    if (res?.success) categories.value = res.data
+  } catch (e) { console.error(e) }
+}
+const saveCategory = async () => {
+  if (!catForm.fa) return alert('نام فارسی الزامی است')
+  try {
+    const payload = { name: { fa: catForm.fa, en: catForm.en } }
+    if (catEditingId.value) {
+      await adminUpdateCategory(catEditingId.value, payload)
+    } else {
+      await adminCreateCategory(payload)
+    }
+    resetCatForm()
+    await fetchCategories()
+  } catch (err) {
+    alert(err.response?.data?.message || err.message)
+  }
+}
+const startEditCat = (cat) => {
+  catEditingId.value = cat._id
+  catForm.fa = cat.name?.fa || ''
+  catForm.en = cat.name?.en || ''
+}
+const resetCatForm = () => {
+  catEditingId.value = null
+  catForm.fa = ''
+  catForm.en = ''
+}
+const deleteCat = async (id) => {
+  if (!confirm('حذف این دسته‌بندی؟ مقالات آن به «بدون دسته» منتقل می‌شوند.')) return
+  try {
+    await adminDeleteCategory(id)
+    await fetchCategories()
+  } catch (err) {
+    alert(err.response?.data?.message || err.message)
+  }
+}
+watch(showCategoriesModal, (open) => { if (open) fetchCategories() })
+
 onMounted(() => { load(); loadStats() })
 </script>
 
@@ -184,7 +265,6 @@ onMounted(() => { load(); loadStats() })
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
 .page-head h1 { margin: 0 0 6px; font-size: 1.5rem; }
 .page-head p { margin: 0; opacity: .6; font-size: .85rem; }
-.badge-new { background: rgba(43,191,158,.15); color: #2bbf9e; font-size: .65rem; padding: 3px 10px; border-radius: 999px; vertical-align: middle; }
 .head-actions { display: flex; gap: 10px; }
 
 .btn { padding: 9px 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; transition: all .2s; }
@@ -226,4 +306,20 @@ td { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.06); vertical-a
 .row-actions .danger:hover { color: #f87171; }
 
 .pagination { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; font-size: .85rem; }
+
+/* مودال دسته‌بندی‌ها */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+.modal-content { width: 100%; max-width: 560px; max-height: 80vh; overflow-y: auto; border-radius: 20px; background: rgba(8,10,18,.97); border: 1px solid rgba(255,255,255,.08); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.modal-header h2 { font-size: 1.1rem; margin: 0; }
+.modal-close { width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; color: #fff; cursor: pointer; }
+.modal-body { padding: 22px; }
+.cat-form { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.form-input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #fff; font: inherit; outline: none; }
+.cats-list { display: flex; flex-direction: column; gap: 8px; }
+.cat-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.05); }
+.cat-slug { font-size: .75rem; opacity: .4; margin-inline-start: 8px; direction: ltr; display: inline-block; }
+.en-title { display: block; font-size: .8rem; color: rgba(255,255,255,.4); }
+.cat-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.empty-cats { text-align: center; padding: 24px; opacity: .5; font-size: .85rem; }
 </style>

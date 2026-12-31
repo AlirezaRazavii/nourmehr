@@ -1,6 +1,6 @@
 /**
  * روت‌های عمومی مقالات — /api/articles
- * آینه‌ی ساختار blogRoutes تا انتقال فرانت بدون تغییر الگو ممکن باشد.
+ * API عمومی مقالات نورمهر.
  */
 const express = require('express');
 const router = express.Router();
@@ -18,7 +18,7 @@ const { optionalAuth } = require('../middleware/optionalAuth');
 
 const langMiddleware = require('../middleware/languageMiddleware');
 
-// زبان درخواست از هدر Accept-Language تعیین می‌شود (همان الگوی بلاگ)
+// زبان درخواست از هدر Accept-Language تعیین می‌شود
 router.use(langMiddleware);
 
 // مسیرهای ثابت قبل از /:slug

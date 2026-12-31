@@ -26,9 +26,6 @@ const ALLOWED = [
   ['GET', /^\/articles(\/|$)/],
   ['POST', /^\/articles(\/|$)/],
   ['PUT', /^\/articles(\/|$)/],
-  ['GET', /^\/blogs(\/|$)/],
-  ['POST', /^\/blogs(\/|$)/],
-  ['PUT', /^\/blogs(\/|$)/],
 ];
 
 const safeEqual = (a, b) => {
@@ -51,7 +48,7 @@ module.exports = async function agentOrProtect(req, res, next) {
   const relPath = req.baseUrl ? req.path : req.path.replace(/^\/api\/admin/, '');
 
   // bulk می‌تواند حذف گروهی بکند → برای ایجنت ممنوع
-  if (/^\/(articles|blogs)\/bulk$/.test(relPath)) {
+  if (/^\/articles\/bulk$/.test(relPath)) {
     return res.status(403).json({ success: false, message: 'این مسیر برای دسترسی ایجنتی مجاز نیست' });
   }
 

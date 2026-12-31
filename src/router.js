@@ -15,7 +15,6 @@ const Login = () => import('./views/Login.vue')
 const CompleteProfile = () => import('./views/CompleteProfile.vue')
 const UserLayout = () => import('./views/user/UserLayout.vue')
 const UserDashboard = () => import('./views/user/UserDashboard.vue')
-const News = () => import('./views/News.vue')
 const Terms = () => import('./views/Terms.vue')
 const Privacy = () => import('./views/Privacy.vue')
 
@@ -50,17 +49,9 @@ const routes = [
   // صفحات حقوقی فوتر (قوانین و مقررات / حریم خصوصی) — دوزبانه
   { path: '/:lang/terms', name: 'Terms', component: Terms },
   { path: '/:lang/privacy', name: 'Privacy', component: Privacy },
-  // ماژول رسانه‌ای — سوییچ بیلد-تایم: در فایل .env سطر VITE_NEW_MEDIA=true
-  // اضافه کنید و npm run build بگیرید (پیش‌فرض = ماژول قدیمی، بدون هیچ تغییری)
-  ...(import.meta.env.VITE_NEW_MEDIA === 'true'
-    ? [
-        { path: '/:lang/news', name: 'NewsCenter', component: () => import('./views/NewsCenter.vue') },
-        { path: '/:lang/news/:slug', name: 'ArticleView', component: () => import('./views/ArticleView.vue') }
-      ]
-    : [
-        { path: '/:lang/news', name: 'News', component: News },
-        { path: '/:lang/news/:slug', name: 'NewsDetails', component: () => import('./views/NewsDetails.vue') }
-      ]),
+  // ماژول مقالات
+  { path: '/:lang/news', name: 'NewsCenter', component: () => import('./views/NewsCenter.vue') },
+  { path: '/:lang/news/:slug', name: 'ArticleView', component: () => import('./views/ArticleView.vue') },
   // صفحات خصوصی: meta.noindex → تگ robots در کلاینت هم noindex می‌شود
   // (لایه اصلی X-Robots-Tag سمت سرور در spaSeoGuard است؛ این ایمنی اضافی است)
   { path: '/:lang/cart', name: 'Cart', component: Cart, meta: { noindex: true } },
@@ -97,9 +88,8 @@ const routes = [
     meta: { requiresAuth: true, adminOnly: true },
     children: [
       { path: '', redirect: '/admin/dashboard' },
-      { path: 'blogs', name: 'AdminBlogs', component: () => import('./views/admin/AdminBlogs.vue') },
-      { path: 'blogs/new', name: 'AdminBlogNew', component: () => import('./views/admin/AdminBlogEditor.vue') },
-      { path: 'blogs/:id/edit', name: 'AdminBlogEdit', component: () => import('./views/admin/AdminBlogEditor.vue') },
+      { path: 'blogs', redirect: '/admin/articles' },
+      { path: 'blogs/:pathMatch(.*)*', redirect: '/admin/articles' },
       { path: 'articles', name: 'AdminArticles', component: () => import('./views/admin/AdminArticles.vue') },
       { path: 'articles/new', name: 'AdminArticleNew', component: () => import('./views/admin/AdminArticleEditor.vue') },
       { path: 'articles/:id/edit', name: 'AdminArticleEdit', component: () => import('./views/admin/AdminArticleEditor.vue') },

@@ -1,5 +1,5 @@
 /**
- * کنترلر ادمین مقالات — سیستم رسانه‌ای جدید
+ * کنترلر ادمین مقالات
  * API: /api/admin/articles/*
  *
  * امکانات نسبت به نسخه قبلی:
@@ -538,6 +538,72 @@ exports.getStats = async (req, res) => {
       success: true,
       data: { published, drafts, review, scheduled, archived, totalViews: totalViews[0]?.sum || 0 }
     });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
+  }
+};
+
+/* --------------------------- دسته‌بندی‌های مقالات --------------------------- */
+// GET /api/admin/article-categories
+exports.getCategories = async (req, res) => {
+  try {
+    const categories = await BlogCategory.find().sort({ order: 1, createdAt: 1 });
+    res.json({ success: true, data: categories });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
+  }
+};
+
+// POST /api/admin/article-categories
+exports.createCategory = async (req, res) => {
+  try {
+    const { name, description = {}, order = 0, isActive = true } = req.body;
+    if (!name?.fa) return res.status(400).json({ success: false, message: 'نام فارسی الزامی است' });
+    const slug = slugify(req.body.slug || name.fa) || `cat-${Date.now()}`;
+    const category = new BlogCategory({ name, slug, description, order, isActive });
+    await category.save();
+    invalidateArticleCache();
+    res.status(201).json({ success: true, data: category });
+  } catch (err) {
+    if (err.code === 11000) return res.status(400).json({ success: false, message: 'دسته‌بندی با این slug وجود دارد' });
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
+  }
+};
+
+// PUT /api/admin/article-categories/:id
+exports.updateCategory = async (req, res) => {
+  try {
+    const category = await BlogCategory.findById(req.params.id);
+    if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
+
+    const { name, description, order, isActive } = req.body;
+    if (name) category.name = name;
+    if (description !== undefined) category.description = description;
+    if (order !== undefined) category.order = order;
+    if (isActive !== undefined) category.isActive = isActive;
+    if (req.body.slug && req.body.slug !== category.slug) {
+      const newSlug = slugify(req.body.slug);
+      const clash = await BlogCategory.findOne({ slug: newSlug, _id: { $ne: category._id } }).lean();
+      if (clash) return res.status(400).json({ success: false, message: 'این slug قبلاً استفاده شده است' });
+      category.slug = newSlug;
+    }
+
+    await category.save();
+    invalidateArticleCache();
+    res.json({ success: true, data: category });
+  } catch (err) {
+    res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
+  }
+};
+
+// DELETE /api/admin/article-categories/:id — مقالات به بدون دسته منتقل می‌شوند
+exports.deleteCategory = async (req, res) => {
+  try {
+    const category = await BlogCategory.findByIdAndDelete(req.params.id);
+    if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
+    await Article.updateMany({ category: category._id }, { $set: { category: null } });
+    invalidateArticleCache();
+    res.json({ success: true, message: 'Category deleted' });
   } catch (err) {
     res.status(500).json({ success: false, message: 'خطای داخلی سرور' });
   }

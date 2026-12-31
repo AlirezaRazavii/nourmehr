@@ -7,7 +7,6 @@ const TYPE_PERMISSIONS = {
   order: PERMISSIONS.ORDERS,
   ticket: PERMISSIONS.TICKETS,
   review: PERMISSIONS.REVIEWS,
-  comment: PERMISSIONS.BLOGS,
   user: PERMISSIONS.USERS,
   system: null,
 };

@@ -23,7 +23,7 @@ const results = ref(null)
 let thumbUrls = []
 let gen = 0
 
-const STORE_LABEL = { products: 'محصولات', blogs: 'اخبار', articles: 'مقالات', hero: 'هیرو (دیتابیس)' }
+const STORE_LABEL = { products: 'محصولات', articles: 'مقالات', hero: 'هیرو (دیتابیس)' }
 const REASON_LABEL = { manual: 'حذف دستی', orphan: 'پاک‌سازی یتیم', auto: 'حذف خودکار' }
 const STATUS_LABEL = {
   restored: 'بازگردانی شد', purged: 'قطعی حذف شد', missing: 'در سطل نیست',

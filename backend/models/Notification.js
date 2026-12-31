@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const notificationSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ['order', 'ticket', 'review', 'comment', 'user', 'system'],
+    enum: ['order', 'ticket', 'review', 'user', 'system'],
     required: true
   },
   title: {
