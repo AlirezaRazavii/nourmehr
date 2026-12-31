@@ -33,7 +33,7 @@ const close = () => {
 }
 
 const campaignName = computed(() => loc(props.offers?.campaign?.name))
-const color = computed(() => props.offers?.campaign?.themeColor || '#c5a059')
+const color = computed(() => props.offers?.campaign?.themeColor || 'var(--nm-gold)')
 
 const message = computed(() => {
   const o = props.offers
@@ -136,30 +136,34 @@ const onFinished = () => { ended.value = true; emit('finished') }
 .cmp-offer {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 14px 16px; margin-bottom: 18px; border-radius: 14px;
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-bg-subtle);
   border: 1px solid var(--cmp);
   border-inline-start: 4px solid var(--cmp);
   animation: cmpOfferIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+  --cmp-ink: var(--cmp);
+}
+html[data-theme='light'] .cmp-offer {
+  --cmp-ink: color-mix(in srgb, var(--cmp) 35%, #2b1d08);
 }
 @keyframes cmpOfferIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .cmp-offer-icon { flex-shrink: 0; font-size: 1.05rem; margin-top: 1px; }
 .cmp-offer-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.cmp-offer-text { margin: 0; font-size: 0.88rem; font-weight: 500; line-height: 1.9; color: rgba(255,255,255,0.88); }
+.cmp-offer-text { margin: 0; font-size: 0.88rem; font-weight: 500; line-height: 1.9; color: var(--nm-text); }
 .cmp-offer-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .cmp-offer-chip {
   padding: 6px 13px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--cmp); background: rgba(0,0,0,0.3);
-  color: var(--cmp); font-size: 0.78rem; font-weight: 600; font-family: inherit;
+  border: 1px solid var(--cmp); background: var(--nm-chip-bg);
+  color: var(--cmp-ink); font-size: 0.78rem; font-weight: 600; font-family: inherit;
   transition: transform 0.15s ease;
 }
 .cmp-offer-chip:hover { transform: translateY(-1px); }
 .cmp-offer-timer { align-self: flex-start; }
 .cmp-offer-close {
   flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
-  border: none; background: transparent; color: rgba(255,255,255,0.5);
+  border: none; background: transparent; color: var(--nm-text-dim);
   cursor: pointer; font-size: 0.8rem;
 }
-.cmp-offer-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.cmp-offer-close:hover { background: var(--nm-bg-hover); color: var(--nm-text); }
 @media (max-width: 768px) {
   .cmp-offer { padding: 12px 14px; }
   .cmp-offer-text { font-size: 0.82rem; }

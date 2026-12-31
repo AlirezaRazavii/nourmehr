@@ -192,30 +192,30 @@ onMounted(fetchDiscounts)
 .discounts-page {
   min-height: 100vh;
   padding: 120px 20px 80px;
-  background: radial-gradient(circle at top, rgba(197,160,89,0.12), transparent 50%), #050814;
-  color: #fff;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 12%, transparent), transparent 50%), var(--nm-bg);
+  color: var(--nm-text);
 }
 .container { max-width: 1100px; margin: 0 auto; }
 .page-head { text-align: center; margin-bottom: 40px; }
 .page-head h1 { font-size: 1.8rem; margin: 0 0 8px; }
-.page-head p { color: rgba(255,255,255,0.5); font-size: 0.95rem; margin: 0; }
+.page-head p { color: var(--nm-text-dim); font-size: 0.95rem; margin: 0; }
 
 .glass {
-  background: rgba(15,18,32,0.6);
+  background: var(--nm-bg-card);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--nm-line);
   border-radius: 20px;
 }
 
 .loading-state, .empty-state {
   display: flex; flex-direction: column; align-items: center;
-  gap: 14px; padding: 80px 0; color: rgba(255,255,255,0.5);
+  gap: 14px; padding: 80px 0; color: var(--nm-text-dim);
 }
 .empty-icon { font-size: 2.5rem; }
 .spinner {
   width: 36px; height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold); border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -230,40 +230,40 @@ onMounted(fetchDiscounts)
   display: flex; flex-direction: column; gap: 16px;
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
-.discount-card:hover { transform: translateY(-4px); border-color: rgba(197,160,89,0.3); }
+.discount-card:hover { transform: translateY(-4px); border-color: var(--nm-line-gold); }
 
 .card-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.discount-badge { font-size: 1.1rem; font-weight: 700; color: #facc6b; }
+.discount-badge { font-size: 1.1rem; font-weight: 700; color: var(--nm-gold-light); }
 .first-badge {
   font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
-  background: rgba(197,160,89,0.15); color: #facc6b;
+  background: var(--nm-gold-soft); color: var(--nm-gold-light);
 }
-.card-desc { font-size: 0.9rem; color: rgba(255,255,255,0.65); line-height: 1.7; margin: 0; }
+.card-desc { font-size: 0.9rem; color: var(--nm-text-dim); line-height: 1.7; margin: 0; }
 
 .card-info { display: flex; flex-direction: column; gap: 8px; }
-.info-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+.info-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--nm-text-dim); }
 
 /* ⭐ چیپ‌های محدودیت: دسته‌ها / محصولات / درگاه‌ها */
 .restriction-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .restriction-chip {
   font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
-  color: #facc6b; background: rgba(197,160,89,0.1);
-  border: 1px solid rgba(197,160,89,0.35);
+  color: var(--nm-gold-light); background: var(--nm-gold-soft);
+  border: 1px solid var(--nm-line-gold);
   line-height: 1.6;
 }
 
 .code-box {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 14px; border-radius: 12px; cursor: pointer;
-  background: rgba(197,160,89,0.1); border: 1px dashed rgba(197,160,89,0.4);
+  background: var(--nm-gold-soft); border: 1px dashed var(--nm-line-gold);
   transition: background 0.2s ease;
 }
-.code-box:hover { background: rgba(197,160,89,0.18); }
+.code-box:hover { background: var(--nm-bg-active); }
 .code-text {
   font-size: 1.2rem; font-weight: 700; letter-spacing: 0.15em;
-  color: #facc6b; font-family: ui-monospace, monospace;
+  color: var(--nm-gold-light); font-family: ui-monospace, monospace;
 }
-.copy-hint { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+.copy-hint { font-size: 0.75rem; color: var(--nm-text-dim); }
 
 @media (max-width: 768px) {
   .discounts-page { padding: 100px 15px 60px; }

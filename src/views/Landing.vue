@@ -211,25 +211,25 @@ injectJsonLd(branch2Ld)
   height: 110px;
   object-fit: contain;
   margin-bottom: 16px;
-  filter: drop-shadow(0 0 30px rgba(197,160,89,0.35));
+  filter: drop-shadow(0 0 30px color-mix(in srgb, var(--nm-gold) 35%, transparent));
 }
 .lp-title {
   font-size: clamp(2rem, 5vw, 2.8rem);
   font-weight: 800;
   margin: 0;
-  background: linear-gradient(120deg, #fff 30%, #c5a059 60%, #fff 90%);
+  background: linear-gradient(120deg, var(--nm-text) 30%, var(--nm-gold) 60%, var(--nm-text) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .lp-subtitle {
-  color: rgba(255,255,255,0.55);
+  color: var(--nm-text-dim);
   margin: 12px 0 0;
   font-size: 1rem;
 }
 .lp-divider { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
-.lp-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent); }
-.lp-divider i { color: #c5a059; font-size: 0.7rem; }
+.lp-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--nm-line-strong), transparent); }
+.lp-divider i { color: var(--nm-gold); font-size: 0.7rem; }
 
 /* ---------- بخش‌ها ---------- */
 .lp-section-title {
@@ -242,8 +242,8 @@ injectJsonLd(branch2Ld)
 /* ---------- کارت شعبه ---------- */
 .lp-branches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .branch-card {
-  background: linear-gradient(165deg, rgba(18,22,36,0.95), rgba(8,10,18,0.98));
-  border: 1px solid rgba(255,255,255,0.05);
+  background: var(--nm-bg-card-gradient);
+  border: 1px solid var(--nm-line-soft);
   border-radius: 20px;
   padding: 28px 24px;
   text-align: center;
@@ -253,19 +253,19 @@ injectJsonLd(branch2Ld)
   gap: 14px;
   transition: border-color 0.3s ease, transform 0.3s ease;
 }
-.branch-card:hover { border-color: rgba(197,160,89,0.3); transform: translateY(-4px); }
+.branch-card:hover { border-color: var(--nm-line-gold); transform: translateY(-4px); }
 
 .branch-badge {
   padding: 5px 16px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.15);
-  border: 1px solid rgba(197,160,89,0.35);
-  color: #facc6b;
+  background: var(--nm-gold-soft);
+  border: 1px solid var(--nm-line-gold);
+  color: var(--nm-gold-light);
   font-size: 0.8rem;
   font-weight: 600;
 }
 .branch-name { margin: 0; font-size: 1.15rem; font-weight: 700; }
-.branch-address { color: rgba(255,255,255,0.6); line-height: 1.9; margin: 0; font-size: 0.9rem; }
+.branch-address { color: var(--nm-text-dim); line-height: 1.9; margin: 0; font-size: 0.9rem; }
 
 .branch-btn {
   display: inline-flex;
@@ -274,16 +274,16 @@ injectJsonLd(branch2Ld)
   margin-top: auto;
   padding: 11px 22px;
   border-radius: 12px;
-  background: rgba(197,160,89,0.15);
-  border: 1px solid rgba(197,160,89,0.35);
-  color: #facc6b;
+  background: var(--nm-gold-soft);
+  border: 1px solid var(--nm-line-gold);
+  color: var(--nm-gold-light);
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 600;
   transition: background 0.3s, color 0.3s;
 }
-.branch-btn:hover { background: #c5a059; color: #000; }
-.branch-btn:hover svg { stroke: #000; }
+.branch-btn:hover { background: var(--nm-gold); color: var(--nm-text-on-gold); }
+.branch-btn:hover svg { stroke: var(--nm-text-on-gold); }
 
 /* ---------- دکمه‌های اجتماعی ---------- */
 .lp-social { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
@@ -319,14 +319,14 @@ injectJsonLd(branch2Ld)
   gap: 10px;
   padding: 16px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   text-decoration: none;
   font-weight: 700;
   font-size: 1rem;
   transition: transform 0.25s, box-shadow 0.25s;
 }
-.lp-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(197,160,89,0.4); }
+.lp-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px color-mix(in srgb, var(--nm-gold) 40%, transparent); }
 
 /* ---------- ساعت کاری و تماس ---------- */
 .lp-hours {
@@ -336,13 +336,13 @@ injectJsonLd(branch2Ld)
   gap: 8px;
   padding: 24px;
   border-radius: 20px;
-  background: linear-gradient(165deg, rgba(18,22,36,0.95), rgba(8,10,18,0.98));
-  border: 1px solid rgba(255,255,255,0.05);
+  background: var(--nm-bg-card-gradient);
+  border: 1px solid var(--nm-line-soft);
 }
-.lp-hours-line { margin: 0; color: rgba(255,255,255,0.75); font-size: 1rem; }
+.lp-hours-line { margin: 0; color: var(--nm-text-dim); font-size: 1rem; }
 .lp-hours-phone {
   margin-top: 6px;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-size: 1.4rem;
   font-weight: 800;
   text-decoration: none;

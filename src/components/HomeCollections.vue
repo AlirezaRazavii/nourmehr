@@ -13,7 +13,7 @@
       :class="{ revealed: revealed[ci] }"
       :ref="el => setBlockRef(el, ci)"
       :data-idx="ci"
-      :style="{ '--accent': col.bgColor || '#c5a059', '--ci': ci }"
+      :style="{ '--accent': col.bgColor || 'var(--nm-gold)', '--ci': ci }"
     >
       <!-- HEADER -->
       <header class="lx-head">
@@ -34,12 +34,12 @@
         <div class="head-side">
           <div class="head-nav">
             <button class="nav-btn" @click="scrollRow(ci, -1)" :aria-label="$t('home_prev_aria')">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15 18l-6-6 6-6"/>
               </svg>
             </button>
             <button class="nav-btn" @click="scrollRow(ci, 1)" :aria-label="$t('home_next_aria')">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 6l6 6-6 6"/>
               </svg>
             </button>
@@ -60,7 +60,7 @@
           :starts-at="col.campaign.startsAt"
           :server-time="col.campaign.serverTime"
           :label="getLocalizedText(col.campaign.countdownLabel)"
-          :color="col.campaign.themeColor || col.bgColor || '#c5a059'"
+          :color="col.campaign.themeColor || col.bgColor || 'var(--nm-gold)'"
           @finished="onCampaignFinished(col._id)"
         />
       </div>
@@ -228,7 +228,7 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 <style scoped>
 .lx-root {
   position: relative;
-  background: #040609;
+  background: var(--nm-bg-section);
   padding: 80px clamp(16px, 4vw, 60px) 90px;
   font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
   overflow: hidden;
@@ -237,14 +237,14 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 .lx-ambient { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 
 .lx-orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.28; }
-.orb-a { width: 500px; height: 500px; top: -150px; right: -100px; background: radial-gradient(circle, rgba(197,160,89,0.4), transparent 70%); }
-.orb-b { width: 420px; height: 420px; bottom: -150px; left: -120px; background: radial-gradient(circle, rgba(56,189,248,0.18), transparent 70%); }
+.orb-a { width: 500px; height: 500px; top: -150px; right: -100px; background: radial-gradient(circle, color-mix(in srgb, var(--nm-gold) 40%, transparent), transparent 70%); }
+.orb-b { width: 420px; height: 420px; bottom: -150px; left: -120px; background: radial-gradient(circle, color-mix(in srgb, var(--nm-blue) 18%, transparent), transparent 70%); }
 
 .lx-grid {
   position: absolute; inset: 0;
   background-image:
-    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+    linear-gradient(var(--nm-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nm-grid-line) 1px, transparent 1px);
   background-size: 70px 70px;
   -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
   mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
@@ -267,18 +267,15 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 
 .head-icon { position: relative; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .icon-glyph {
-  font-size: 1.9rem; color: #fff; z-index: 2;
-  text-shadow: 0 0 20px rgba(197,160,89,0.5);
+  font-size: 1.9rem; color: var(--nm-text); z-index: 2;
   text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .icon-ring {
   position: absolute; inset: 6px; border-radius: 50%;
-  border: 1px solid rgba(197,160,89,0.4);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .icon-ring.ring-2 {
   inset: -2px; border-style: dashed;
-  border-color: rgba(197,160,89,0.22);
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
@@ -289,7 +286,7 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 .head-title {
   position: relative; margin: 0;
   font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.01em;
-  background: linear-gradient(120deg, #fff 30%, var(--accent) 60%, #fff 90%);
+  background: linear-gradient(120deg, var(--nm-text) 30%, var(--accent) 60%, var(--nm-text) 90%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   color: var(--accent);
 }
@@ -298,19 +295,19 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 .head-nav { display: flex; gap: 8px; }
 .nav-btn {
   width: 42px; height: 42px; border-radius: 50%;
-  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.7); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  background: var(--nm-bg-input); border: 1px solid var(--nm-line);
+  color: var(--nm-text-dim); cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
   padding: 0 !important;
 }
-.nav-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; transform: scale(1.08); }
+.nav-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--nm-text-on-gold); transform: scale(1.08); }
 .nav-btn:active { transform: scale(0.94); }
 
 .head-link {
   position: relative; display: inline-flex; align-items: center; gap: 10px;
   padding: 12px 14px 12px 24px; border-radius: 999px;
-  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12);
-  color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600;
+  background: var(--nm-bg-subtle); border: 1px solid var(--nm-line);
+  color: var(--nm-text); text-decoration: none; font-size: 0.85rem; font-weight: 600;
   overflow: hidden; transition: color 0.4s, border-color 0.4s, box-shadow 0.4s;
 }
 .head-link::before {
@@ -319,17 +316,17 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   opacity: 0; transition: opacity 0.4s ease; z-index: 0;
 }
 .head-link:hover::before { opacity: 1; }
-.head-link:hover { color: #000; border-color: transparent; }
+.head-link:hover { color: var(--nm-text-on-gold); border-color: transparent; }
 .link-label, .link-arrow { position: relative; z-index: 1; }
 .link-arrow {
   width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(255,255,255,0.08); transition: background 0.4s, transform 0.4s;
+  background: var(--nm-bg-hover); transition: background 0.4s, transform 0.4s;
 }
-.head-link:hover .link-arrow { background: rgba(0,0,0,0.18); transform: translateX(-4px); }
+.head-link:hover .link-arrow { background: color-mix(in srgb, var(--nm-text-on-gold) 18%, transparent); transform: translateX(-4px); }
 
 .lx-timer-row { display: flex; justify-content: flex-start; margin-top: 14px; }
 .lx-divider { display: flex; align-items: center; gap: 16px; margin: 26px 0 30px; }
-.lx-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent); }
+.lx-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--nm-line-strong), transparent); }
 .lx-divider i { font-size: 0.6rem; color: var(--accent); }
 
 .lx-row {
@@ -337,13 +334,13 @@ onUnmounted(() => { if (observer) observer.disconnect() })
   overflow-x: auto; padding: 10px 6px 22px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
-  scrollbar-color: rgba(197,160,89,0.4) transparent;
+  scrollbar-color: var(--nm-scrollbar-thumb) transparent;
   -webkit-overflow-scrolling: touch;
   align-items: stretch;
 }
 .lx-row::-webkit-scrollbar { height: 6px; }
 .lx-row::-webkit-scrollbar-track { background: transparent; }
-.lx-row::-webkit-scrollbar-thumb { background: rgba(197,160,89,0.4); border-radius: 999px; }
+.lx-row::-webkit-scrollbar-thumb { background: var(--nm-scrollbar-thumb); border-radius: 999px; }
 
 /* ===== کارت محصول: کپی دقیق از صفحه‌ی محصولات، فقط برای اسکرول افقی flex شده ===== */
 .product-card {
@@ -361,14 +358,14 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 
 .card-inner {
   position: relative; z-index: 1; border-radius: 16px;
-  background: linear-gradient(165deg, rgba(18,22,36,0.95), rgba(8,10,18,0.98));
-  border: 1px solid rgba(255,255,255,0.05); overflow: hidden;
+  background: var(--nm-bg-card-gradient);
+  border: 1px solid var(--nm-line-soft); overflow: hidden;
   display: flex; flex-direction: column; height: 100%;
   transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .product-card:hover .card-inner { transform: translateY(-6px); border-color: rgba(197,160,89,0.15); box-shadow: 0 18px 50px rgba(0,0,0,0.5), 0 0 30px rgba(197,160,89,0.05); }
+  .product-card:hover .card-inner { transform: translateY(-6px); border-color: var(--nm-line-gold-soft); box-shadow: var(--nm-card-hover-shadow); }
   .product-card:hover .card-image { transform: scale(1.08); }
   .product-card:hover .title-underline { width: 34px; }
 }
@@ -376,37 +373,37 @@ onUnmounted(() => { if (observer) observer.disconnect() })
 .card-image-wrapper {
   position: relative; overflow: hidden; aspect-ratio: 1/1; width: 100%;
   display: flex; align-items: center; justify-content: center; padding: 14px;
-  background: radial-gradient(circle at 50% 35%, rgba(197,160,89,0.06), transparent 65%);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--nm-gold) 6%, transparent), transparent 65%);
 }
 .card-image {
   width: 100%; height: 100%; object-fit: contain;
-  filter: drop-shadow(0 12px 26px rgba(0,0,0,0.4));
+  filter: drop-shadow(0 12px 26px var(--nm-image-shadow-color));
   transition: transform 0.5s ease;
 }
 
-.discount-tag { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 9px; border-radius: 9px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-size: 0.7rem; font-weight: 800; box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
-.card-badge { position: absolute; bottom: 10px; right: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); font-size: 0.62rem; color: #f5d78e; font-weight: 500; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.discount-tag { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 9px; border-radius: 9px; background: var(--nm-discount-bg); color: var(--nm-badge-red-text); font-size: 0.7rem; font-weight: 800; box-shadow: var(--nm-discount-shadow); }
+.card-badge { position: absolute; bottom: 10px; right: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; background: var(--nm-image-badge-bg); backdrop-filter: blur(10px); border: 1px solid var(--nm-image-badge-border); font-size: 0.62rem; color: var(--nm-on-image-accent); font-weight: 500; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge-icon { font-size: 0.7rem; flex-shrink: 0; }
 
 .card-content { padding: clamp(10px,1.2vw,14px); display: flex; flex-direction: column; gap: 7px; flex: 1; }
-.product-title { font-size: clamp(0.82rem,1vw,0.95rem); font-weight: 700; color: #f0f0f0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.title-underline { width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #c5a059, transparent); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+.product-title { font-size: clamp(0.82rem,1vw,0.95rem); font-weight: 700; color: var(--nm-text); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.title-underline { width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--nm-gold), transparent); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
 
-.desc-box { border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 10px 9px; background: rgba(255,255,255,0.02); }
-.desc-label { display: inline-block; font-size: 0.6rem; color: #c5a059; letter-spacing: 1px; margin-bottom: 4px; }
-.short-desc { font-size: clamp(0.7rem,0.85vw,0.78rem); color: rgba(255,255,255,0.5); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desc-box { border: 1px solid var(--nm-line); border-radius: 10px; padding: 8px 10px 9px; background: var(--nm-bg-subtle); }
+.desc-label { display: inline-block; font-size: 0.6rem; color: var(--nm-gold); letter-spacing: 1px; margin-bottom: 4px; }
+.short-desc { font-size: clamp(0.7rem,0.85vw,0.78rem); color: var(--nm-text-dim); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-.card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.04); }
+.card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--nm-line-soft); }
 
 .card-price-box { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.price-old { font-size: 0.72rem; color: rgba(255, 255, 255, 0.4); text-decoration: line-through; line-height: 1; }
+.price-old { font-size: 0.72rem; color: var(--nm-text-faint); text-decoration: line-through; line-height: 1; }
 .price-current-wrap { display: flex; align-items: center; gap: 4px; line-height: 1.2; }
-.price-prefix { font-size: 0.75rem; color: #c5a059; font-weight: 600; }
-.price-amount { font-size: 0.95rem; font-weight: 700; color: #facc6b; }
-.price-currency { font-size: 0.7rem; color: rgba(255, 255, 255, 0.6); font-weight: 400; }
+.price-prefix { font-size: 0.75rem; color: var(--nm-gold); font-weight: 600; }
+.price-amount { font-size: 0.95rem; font-weight: 700; color: var(--nm-gold-light); }
+.price-currency { font-size: 0.7rem; color: var(--nm-text-dim); font-weight: 400; }
 
-.view-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 11px; background: linear-gradient(135deg, #2bbf9e, #1a8f78); border: none; color: #fff; text-decoration: none; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); flex-shrink: 0; }
-.view-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(43,191,158,0.3); }
+.view-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 11px; background: var(--nm-teal-gradient); border: none; color: #fff; text-decoration: none; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: all 0.35s cubic-bezier(0.16,1,0.3,1); flex-shrink: 0; }
+.view-btn:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 16px color-mix(in srgb, var(--nm-teal) 30%, transparent); }
 .view-arrow { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.18); transition: transform 0.35s; }
 .view-btn:hover .view-arrow { transform: translateX(-3px); }
 

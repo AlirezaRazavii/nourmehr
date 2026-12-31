@@ -216,16 +216,16 @@ onUnmounted(() => {
 
 <style scoped>
 .ms {
-  --ms-gold: #c5a059;
-  --ms-gold-light: #f0cc7a;
-  --ms-gold-dim: rgba(197, 160, 89, 0.14);
-  --ms-line: rgba(255, 255, 255, 0.09);
-  --ms-line-gold: rgba(197, 160, 89, 0.3);
-  --ms-text: #eceef2;
-  --ms-muted: rgba(236, 238, 242, 0.55);
-  --ms-surface: rgba(255, 255, 255, 0.03);
-  --ms-blue: #7cb2f8;
-  --ms-teal: #52d4b6;
+  --ms-gold: var(--nm-gold);
+  --ms-gold-light: var(--nm-gold-light);
+  --ms-gold-dim: var(--nm-gold-soft);
+  --ms-line: var(--nm-line);
+  --ms-line-gold: var(--nm-line-gold);
+  --ms-text: var(--nm-text);
+  --ms-muted: var(--nm-text-dim);
+  --ms-surface: var(--nm-bg-subtle);
+  --ms-blue: var(--nm-blue);
+  --ms-teal: var(--nm-teal);
 
   position: relative;
   max-width: 1240px;
@@ -250,12 +250,12 @@ onUnmounted(() => {
 .ms-glow-1 {
   width: 420px; height: 420px;
   top: -120px; inset-inline-start: -140px;
-  background: radial-gradient(circle, rgba(197, 160, 89, 0.07) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--nm-gold) 7%, transparent) 0%, transparent 70%);
 }
 .ms-glow-2 {
   width: 360px; height: 360px;
   bottom: -100px; inset-inline-end: -120px;
-  background: radial-gradient(circle, rgba(197, 160, 89, 0.05) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--nm-gold) 5%, transparent) 0%, transparent 70%);
 }
 
 .ms-inner { position: relative; z-index: 1; }
@@ -324,7 +324,7 @@ onUnmounted(() => {
 .ms-viewall:hover {
   background: var(--ms-gold);
   border-color: var(--ms-gold);
-  color: #0a0d14;
+  color: var(--nm-text-on-gold);
   transform: translateY(-2px);
 }
 html[dir='rtl'] .ms-viewall svg { transform: rotate(180deg); }
@@ -337,7 +337,7 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
   gap: 18px;
 }
 .ms-skel {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background: var(--nm-skeleton-gradient);
   background-size: 200% 100%;
   animation: ms-shimmer 1.5s infinite;
   border-radius: 20px;
@@ -380,7 +380,7 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
 }
 .ms-hero:hover {
   border-color: var(--ms-line-gold);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--nm-card-hover-shadow);
   transform: translateY(-4px);
 }
 .ms-hero:focus-visible { outline: 2px solid var(--ms-gold); }
@@ -393,14 +393,14 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ms-hero:hover .ms-hero-img { transform: scale(1.05); }
-.ms-hero-nopimg { background: linear-gradient(135deg, #171b26, #0d1017); }
+.ms-hero-nopimg { background: linear-gradient(135deg, var(--nm-bg-elevated), var(--nm-bg-soft)); }
 
 .ms-hero-overlay {
   position: relative;
   z-index: 1;
   width: 100%;
   padding: 30px 32px 28px;
-  background: linear-gradient(to top, rgba(6, 8, 13, 0.94) 0%, rgba(6, 8, 13, 0.66) 46%, transparent 100%);
+  background: var(--nm-media-hero-overlay);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -411,8 +411,8 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
   font-size: clamp(1.3rem, 2.6vw, 1.9rem);
   font-weight: 800;
   line-height: 1.45;
-  color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  color: var(--nm-text);
+  text-shadow: var(--nm-media-title-shadow);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -423,7 +423,7 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.85;
-  color: rgba(236, 238, 242, 0.78);
+  color: var(--nm-text-dim);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -436,7 +436,7 @@ html[dir='rtl'] .ms-viewall:hover svg { transform: rotate(180deg) translateX(3px
   flex-wrap: wrap;
   gap: 10px;
   font-size: 0.8rem;
-  color: rgba(236, 238, 242, 0.6);
+  color: var(--nm-text-dim);
 }
 .ms-hero-meta .sep { opacity: 0.5; }
 .ms-hero-cta {
@@ -475,7 +475,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
 }
 .ms-card:hover {
   border-color: var(--ms-line-gold);
-  background: rgba(197, 160, 89, 0.05);
+  background: color-mix(in srgb, var(--nm-gold) 6%, transparent);
   transform: translateY(-3px);
 }
 .ms-card:focus-visible { outline: 2px solid var(--ms-gold); }
@@ -484,7 +484,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
   height: 92px;
   border-radius: 11px;
   overflow: hidden;
-  background: #12151d;
+  background: var(--nm-bg-soft);
 }
 .ms-card-img img {
   width: 100%;
@@ -511,7 +511,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
   overflow: hidden;
   transition: color 0.25s;
 }
-.ms-card:hover .ms-card-title { color: #fff; }
+.ms-card:hover .ms-card-title { color: var(--nm-text); }
 .ms-card-foot {
   display: flex;
   align-items: center;
@@ -534,7 +534,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
 }
 .ms-card:hover .ms-card-arrow {
   border-color: var(--ms-gold);
-  color: #0a0d14;
+  color: var(--nm-text-on-gold);
   background: var(--ms-gold);
 }
 
@@ -548,12 +548,12 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
   font-weight: 600;
   background: var(--ms-gold-dim);
   color: var(--ms-gold-light);
-  border: 1px solid rgba(197, 160, 89, 0.25);
+  border: 1px solid var(--nm-line-gold-soft);
 }
 .ms-badge.sm { padding: 3px 10px; font-size: 0.66rem; }
-.ms-badge.news { background: rgba(96, 165, 250, 0.14); color: var(--ms-blue); border-color: rgba(96, 165, 250, 0.3); }
-.ms-badge.event { background: rgba(43, 191, 158, 0.13); color: var(--ms-teal); border-color: rgba(43, 191, 158, 0.3); }
-.ms-badge.cat { background: rgba(255, 255, 255, 0.07); color: rgba(236, 238, 242, 0.85); border-color: var(--ms-line); }
+.ms-badge.news { background: var(--nm-blue-soft); color: var(--nm-blue); border-color: color-mix(in srgb, var(--nm-blue) 30%, transparent); }
+.ms-badge.event { background: var(--nm-teal-soft); color: var(--nm-teal); border-color: color-mix(in srgb, var(--nm-teal) 30%, transparent); }
+.ms-badge.cat { background: var(--nm-bg-hover); color: var(--nm-text); border-color: var(--ms-line); }
 
 /* ------------------------------ نوار CTA طلایی ------------------------------ */
 .ms-cta {
@@ -567,7 +567,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
   border-radius: 20px;
   border: 1px solid var(--ms-line-gold);
   background:
-    linear-gradient(120deg, rgba(197, 160, 89, 0.16) 0%, rgba(197, 160, 89, 0.05) 45%, transparent 100%),
+    linear-gradient(120deg, color-mix(in srgb, var(--nm-gold) 16%, transparent) 0%, color-mix(in srgb, var(--nm-gold) 5%, transparent) 45%, transparent 100%),
     var(--ms-surface);
   cursor: pointer;
   font-family: inherit;
@@ -577,16 +577,16 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
 .ms-cta:hover {
   border-color: var(--ms-gold);
   background:
-    linear-gradient(120deg, rgba(197, 160, 89, 0.26) 0%, rgba(197, 160, 89, 0.09) 45%, transparent 100%),
+    linear-gradient(120deg, color-mix(in srgb, var(--nm-gold) 26%, transparent) 0%, color-mix(in srgb, var(--nm-gold) 9%, transparent) 45%, transparent 100%),
     var(--ms-surface);
   transform: translateY(-3px);
-  box-shadow: 0 18px 46px rgba(197, 160, 89, 0.14);
+  box-shadow: 0 18px 46px color-mix(in srgb, var(--nm-gold) 14%, transparent);
 }
 .ms-cta-text { display: flex; flex-direction: column; gap: 6px; }
 .ms-cta-text b {
   font-size: clamp(1.05rem, 2vw, 1.3rem);
   font-weight: 800;
-  color: #fff;
+  color: var(--nm-text);
 }
 .ms-cta-text i {
   font-style: normal;
@@ -601,7 +601,7 @@ html[dir='rtl'] .ms-card-arrow svg { transform: rotate(180deg); }
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--ms-gold), var(--ms-gold-light));
-  color: #0a0d14;
+  color: var(--nm-text-on-gold);
   flex-shrink: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }

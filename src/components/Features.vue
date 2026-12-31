@@ -58,11 +58,11 @@ const features = [
 <style scoped>
 /* ─── Palette (اینجا رنگ‌ها را با تم سایت هماهنگ کنید) ─── */
 .features-section {
-  --gold: var(--brand-gold, #facc6b);
-  --gold-line: rgba(250, 204, 107, 0.28);
-  --gold-line-strong: rgba(250, 204, 107, 0.55);
-  --title-color: var(--text-main, #ffffff);
-  --desc-color: var(--text-muted, rgba(255, 255, 255, 0.55));
+  --gold: var(--nm-gold-light);
+  --gold-line: var(--nm-line-gold);
+  --gold-line-strong: var(--nm-gold-border-hover);
+  --title-color: var(--nm-text);
+  --desc-color: var(--nm-text-dim);
 
   padding: clamp(30px, 5vw, 64px) clamp(14px, 4vw, 32px);
   background: transparent;

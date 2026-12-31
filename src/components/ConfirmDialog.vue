@@ -52,7 +52,7 @@ const visible = ref(props.show)
 
 <style scoped>
 .confirm-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  position: fixed; inset: 0; background: var(--nm-overlay);
   display: flex; align-items: center; justify-content: center;
   z-index: 4000; padding: 20px; backdrop-filter: blur(4px);
 }
@@ -60,19 +60,19 @@ const visible = ref(props.show)
 .confirm-dialog {
   width: 100%; max-width: 420px; border-radius: 20px;
   padding: 32px 28px; text-align: center;
-  background: rgba(5,8,20,0.98); border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  background: var(--nm-bg-glass); border: 1px solid var(--nm-line);
+  box-shadow: var(--nm-shadow);
 }
 
 .confirm-icon { margin-bottom: 16px; }
 
 .confirm-title {
   font-size: 1.3rem; font-weight: 700; margin: 0 0 12px;
-  color: #fff;
+  color: var(--nm-text);
 }
 
 .confirm-message {
-  font-size: 0.95rem; color: rgba(255,255,255,0.6);
+  font-size: 0.95rem; color: var(--nm-text-dim);
   line-height: 1.7; margin: 0 0 24px;
 }
 
@@ -87,10 +87,10 @@ const visible = ref(props.show)
 }
 
 .confirm-btn.cancel {
-  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--nm-bg-input); color: var(--nm-text-dim);
+  border: 1px solid var(--nm-line);
 }
-.confirm-btn.cancel:hover { background: rgba(255,255,255,0.12); }
+.confirm-btn.cancel:hover { background: var(--nm-bg-hover); }
 
 .confirm-btn.warning {
   background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;

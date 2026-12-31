@@ -70,15 +70,13 @@ const stats = [
 
 <style scoped>
 .story {
-  --gold: #d8b46a;
-  --gold-light: #e7ca8f;   /* سر روشن گرادیان */
-  --gold-dark:  #b6974f;   /* سر تیره گرادیان */
-  --gold-line: rgba(216, 180, 106, 0.22);
-  --ink: #211705;                 /* متن روی پنل طلایی */
-  --ink-soft: rgba(33, 23, 5, 0.74);
-  --surface: #0d0d10;
-  --title-color: #f4efe6;
-  --desc-color: rgba(244, 239, 230, 0.55);
+  --gold: var(--nm-gold);
+  --gold-line: var(--nm-gold-panel-line);
+  --ink: var(--nm-gold-panel-ink);                 /* متن روی پنل طلایی */
+  --ink-soft: var(--nm-gold-panel-ink-soft);
+  --surface: var(--nm-bg-elevated);
+  --title-color: var(--nm-text);
+  --desc-color: var(--nm-text-dim);
 
   padding: clamp(36px, 5vw, 84px) clamp(12px, 4vw, 32px);
   direction: rtl;
@@ -129,7 +127,7 @@ const stats = [
   border: 1px solid var(--gold-line);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  box-shadow: var(--nm-shadow-soft);
 }
 
 .years__value {
@@ -151,14 +149,14 @@ const stats = [
   margin-inline-start: clamp(-72px, -5vw, -32px);
   padding: clamp(20px, 2.6vw, 32px);
   border-radius: 18px;
-  background-color: #d8b46a;   /* پشتیبان مطلق */
+  background-color: var(--nm-gold-panel);   /* پشتیبان مطلق */
   background-image: linear-gradient(
     152deg,
-    var(--gold-light) 0%,
-    var(--gold) 46%,
-    var(--gold-dark) 100%
+    var(--nm-gold-panel-light) 0%,
+    var(--nm-gold-panel) 46%,
+    var(--nm-gold-panel-dark) 100%
   );
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+  box-shadow: var(--nm-shadow);
 }
 
 .panel__head {
@@ -168,7 +166,7 @@ const stats = [
   gap: 14px;
   padding-bottom: clamp(12px, 1.8vw, 18px);
   margin-bottom: clamp(12px, 1.8vw, 18px);
-  border-bottom: 1px solid rgba(33, 23, 5, 0.2);
+  border-bottom: 1px solid var(--nm-gold-panel-border);
 }
 
 .panel__title {
@@ -212,8 +210,8 @@ const stats = [
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: clamp(16px, 2.2vw, 22px) 0;
   padding: clamp(12px, 1.6vw, 16px) 0;
-  border-top: 1px solid rgba(33, 23, 5, 0.2);
-  border-bottom: 1px solid rgba(33, 23, 5, 0.2);
+  border-top: 1px solid var(--nm-gold-panel-border);
+  border-bottom: 1px solid var(--nm-gold-panel-border);
 }
 
 .stat {
@@ -222,7 +220,7 @@ const stats = [
   align-items: center;
   gap: 4px;
   padding: 0 6px;
-  border-inline-start: 1px solid rgba(33, 23, 5, 0.18);
+  border-inline-start: 1px solid var(--nm-gold-panel-border);
 }
 .stat:first-child { border-inline-start: 0; }
 
@@ -246,14 +244,14 @@ const stats = [
   border-radius: 999px;
   background: #14110c;
   font-size: 0.8rem;
-  color: var(--gold);
+  color: var(--nm-gold-panel);
   text-decoration: none;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 .panel__cta svg { width: 15px; height: 15px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .panel__cta:hover { background: #241d10; color: #f0dcae; }
+  .panel__cta:hover { background: #241d10; color: var(--nm-gold-panel-light); }
 }
 
 /* ── موبایل: جمع و جور ── */

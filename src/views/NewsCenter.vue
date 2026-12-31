@@ -504,7 +504,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   cursor: pointer;
   transition: background 0.25s ease, color 0.25s ease;
 }
-.jn-pill:hover { background: var(--nm-gold); color: #0b0e18; }
+.jn-pill:hover { background: var(--nm-gold); color: var(--nm-text-on-gold); }
 .jn-pill.clear { border-style: dashed; background: transparent; color: var(--nm-text-dim); }
 .jn-pill.clear:hover { background: color-mix(in srgb, var(--nm-text) 8%, transparent); color: var(--nm-text); }
 
@@ -535,7 +535,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
 .jn-chip.tag { border-style: dashed; font-size: 0.76rem; }
 .jn-chip.active {
   background: var(--nm-gold); border-color: var(--nm-gold);
-  color: #0b0e18; font-weight: 700;
+  color: var(--nm-text-on-gold); font-weight: 700;
 }
 .jn-chip.active .count { opacity: 0.8; }
 .jn-chip:focus-visible { outline: 2px solid var(--nm-gold); outline-offset: 2px; }
@@ -635,7 +635,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   cursor: pointer;
   transition: background 0.3s ease, color 0.3s ease;
 }
-.jn-btn:hover { background: var(--nm-gold); color: #0b0e18; }
+.jn-btn:hover { background: var(--nm-gold); color: var(--nm-text-on-gold); }
 .jn-btn:focus-visible { outline: 2px solid var(--nm-gold); outline-offset: 2px; }
 
 /* ═══════════════ بی‌نهایت اسکرول ═══════════════ */

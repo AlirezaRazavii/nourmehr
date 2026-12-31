@@ -134,8 +134,8 @@ onUnmounted(() => {
 .testimonials-section {
   position: relative;
   padding: 100px 20px;
-  background: #040609;
-  color: #fff;
+  background: var(--nm-bg-section);
+  color: var(--nm-text);
   overflow: hidden;
   font-family: 'Vazirmatn', sans-serif;
 }
@@ -151,7 +151,7 @@ onUnmounted(() => {
 .bg-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(197, 160, 89, 0.06), transparent 60%);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--nm-gold) 6%, transparent), transparent 60%);
   z-index: 0;
   pointer-events: none;
 }
@@ -166,7 +166,7 @@ onUnmounted(() => {
   display: inline-block;
   font-size: 0.8rem;
   letter-spacing: 3px;
-  color: #c5a059;
+  color: var(--nm-gold);
   margin-bottom: 12px;
   text-transform: uppercase;
   opacity: 0;
@@ -182,26 +182,26 @@ onUnmounted(() => {
   font-size: 2.2rem;
   font-weight: 800;
   margin: 0 0 12px;
-  background: linear-gradient(135deg, #fff, #c5a059);
+  background: linear-gradient(135deg, var(--nm-text), var(--nm-gold));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #c5a059; /* fallback برای مرورگرهایی که background-clip را پشتیبانی نمی‌کنند */
+  color: var(--nm-gold); /* fallback برای مرورگرهایی که background-clip را پشتیبانی نمی‌کنند */
 }
 
 .title-line {
   display: block;
   width: 40px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #c5a059);
+  background: linear-gradient(90deg, transparent, var(--nm-gold));
 }
 
 .ts-title .title-line:last-child {
-  background: linear-gradient(90deg, #c5a059, transparent);
+  background: linear-gradient(90deg, var(--nm-gold), transparent);
 }
 
 .ts-subtitle {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--nm-text-dim);
   font-size: 1rem;
   max-width: 500px;
   margin: 0 auto;
@@ -226,8 +226,8 @@ onUnmounted(() => {
 /* کارت */
 .ts-card {
   position: relative;
-  background: linear-gradient(145deg, rgba(18, 22, 36, 0.95), rgba(8, 10, 18, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--nm-bg-card-gradient);
+  border: 1px solid var(--nm-line-soft);
   border-radius: 24px;
   padding: 32px;
   overflow: hidden;
@@ -248,8 +248,8 @@ onUnmounted(() => {
 
 .ts-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(197, 160, 89, 0.3);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(197, 160, 89, 0.05);
+  border-color: var(--nm-line-gold);
+  box-shadow: var(--nm-card-hover-shadow);
 }
 
 .quote-icon {
@@ -257,12 +257,12 @@ onUnmounted(() => {
   top: 24px;
   /* از inset-inline استفاده شده تا در حالت RTL/LTR درست بچرخد */
   inset-inline-start: 24px;
-  color: rgba(197, 160, 89, 0.15);
+  color: color-mix(in srgb, var(--nm-gold) 15%, transparent);
   transition: color 0.3s ease, transform 0.3s ease;
 }
 
 .ts-card:hover .quote-icon {
-  color: rgba(197, 160, 89, 0.25);
+  color: color-mix(in srgb, var(--nm-gold) 25%, transparent);
   transform: scale(1.1);
 }
 
@@ -276,16 +276,17 @@ onUnmounted(() => {
   display: flex;
   gap: 4px;
   margin-bottom: 20px;
-  color: #c5a059;
+  color: var(--nm-gold);
   font-size: 1.2rem;
-  filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.3));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--nm-gold) 30%, transparent));
 }
 
 /* متن */
 .ts-text {
   font-size: 0.95rem;
   line-height: 1.9;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--nm-text);
+  opacity: 0.85;
   margin: 0 0 28px 0;
   font-style: italic;
 }
@@ -296,15 +297,15 @@ onUnmounted(() => {
   align-items: center;
   gap: 14px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--nm-line-soft);
 }
 
 .user-avatar {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(197, 160, 89, 0.2), rgba(197, 160, 89, 0.05));
-  border: 1px solid rgba(197, 160, 89, 0.2);
+  background: linear-gradient(135deg, var(--nm-gold-soft), color-mix(in srgb, var(--nm-gold) 5%, transparent));
+  border: 1px solid var(--nm-line-gold-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -318,13 +319,13 @@ onUnmounted(() => {
 }
 
 .user-details strong {
-  color: #fff;
+  color: var(--nm-text);
   font-size: 0.95rem;
   margin-bottom: 4px;
 }
 
 .user-details span {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--nm-text-faint);
   font-size: 0.8rem;
 }
 
@@ -335,7 +336,7 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #c5a059, #facc6b, #c5a059);
+  background: linear-gradient(90deg, var(--nm-gold), var(--nm-gold-light), var(--nm-gold));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);

@@ -178,8 +178,8 @@ watch(() => route.query.search, (newSearch) => {
 .search-page {
   min-height: 100vh;
   padding: 120px 40px 80px;
-  background: #050814;
-  color: #fff;
+  background: var(--nm-bg);
+  color: var(--nm-text);
   direction: rtl;
 }
 
@@ -206,20 +206,20 @@ watch(() => route.query.search, (newSearch) => {
   margin: 0 auto;
   padding: 16px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--nm-line);
 }
 
 .search-input {
   flex: 1;
   border: none;
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
   font-size: 1rem;
   outline: none;
 }
 
 .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--nm-text-faint);
 }
 
 .clear-btn {
@@ -255,9 +255,9 @@ watch(() => route.query.search, (newSearch) => {
 .filter-group select {
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(15, 23, 42, 0.8);
-  color: #fff;
+  border: 1px solid var(--nm-line-strong);
+  background: var(--nm-bg-input-solid);
+  color: var(--nm-text);
   font-size: 0.9rem;
   cursor: pointer;
   outline: none;
@@ -269,12 +269,12 @@ watch(() => route.query.search, (newSearch) => {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--nm-line);
   font-size: 0.9rem;
 }
 
 .count {
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-weight: 600;
 }
 
@@ -322,7 +322,7 @@ watch(() => route.query.search, (newSearch) => {
 }
 
 .suggestions a {
-  color: #facc6b;
+  color: var(--nm-gold-light);
   text-decoration: none;
 }
 
@@ -336,15 +336,15 @@ watch(() => route.query.search, (newSearch) => {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  background: rgba(5, 8, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .product-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(197, 160, 89, 0.5);
+  border-color: var(--nm-gold-border-hover);
 }
 
 .discount-badge {
@@ -353,8 +353,8 @@ watch(() => route.query.search, (newSearch) => {
   right: 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  color: #fff;
+  background: var(--nm-discount-bg);
+  color: var(--nm-badge-red-text);
   font-size: 0.75rem;
   font-weight: 600;
   z-index: 2;
@@ -362,7 +362,7 @@ watch(() => route.query.search, (newSearch) => {
 
 .card-image {
   height: 200px;
-  background: rgba(15, 23, 42, 0.8);
+  background: var(--nm-bg-soft);
   overflow: hidden;
 }
 
@@ -386,8 +386,8 @@ watch(() => route.query.search, (newSearch) => {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(197, 160, 89, 0.15);
-  color: #facc6b;
+  background: var(--nm-gold-soft);
+  color: var(--nm-gold-light);
   font-size: 0.7rem;
   margin-bottom: 8px;
 }
@@ -425,7 +425,7 @@ watch(() => route.query.search, (newSearch) => {
 .current-price {
   font-size: 1rem;
   font-weight: 700;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 /* انیمیشن */

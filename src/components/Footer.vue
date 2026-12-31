@@ -177,8 +177,8 @@ const openEnamad = (e) => {
 .footer-wrapper {
   position: relative;
   margin-top: 60px;
-  background: #050814;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--nm-bg-footer);
+  border-top: 1px solid var(--nm-line-soft);
   flex-shrink: 0;
   overflow: hidden; /* برای مهار هاله‌ی طلایی که ممکن است از لبه‌ها بیرون بزند */
 }
@@ -187,9 +187,7 @@ const openEnamad = (e) => {
 .glow {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at top left, rgba(197, 160, 89, 0.18), transparent 55%),
-    radial-gradient(circle at top right, rgba(92, 196, 218, 0.1), transparent 55%);
+  background: var(--nm-footer-glow);
   opacity: 0.7;
   pointer-events: none;
 }
@@ -199,7 +197,7 @@ const openEnamad = (e) => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 40px 40px 24px;
-  color: #fff;
+  color: var(--nm-text);
   z-index: 1;
 }
 
@@ -213,11 +211,11 @@ const openEnamad = (e) => {
 
 /* برند — backdrop-filter حذف شد چون روی پس‌زمینه‌ی تقریباً یکدست تأثیر بصری ناچیز داشت اما بار GPU زیادی می‌آورد */
 .brand {
-  background: rgba(12, 16, 30, 0.85);
+  background: var(--nm-bg-card);
   border-radius: 20px;
   padding: 24px 24px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--nm-line-soft);
+  box-shadow: var(--nm-shadow-card);
 }
 
 .logo {
@@ -228,7 +226,7 @@ const openEnamad = (e) => {
 
 .tagline {
   font-size: 1rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   margin-bottom: 10px;
 }
 
@@ -248,7 +246,7 @@ const openEnamad = (e) => {
 .badges span {
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--nm-line-strong);
   font-size: 0.75rem;
   opacity: 0.9;
 }
@@ -277,13 +275,13 @@ const openEnamad = (e) => {
 }
 
 .column a {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--nm-text);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .column a:hover {
-  color: #facc6b;
+  color: var(--nm-gold-light);
   /* از transform منطقی استفاده شده تا در LTR/RTL جهت درست باشد */
   transform: translateX(-2px);
 }
@@ -303,20 +301,20 @@ const openEnamad = (e) => {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--nm-line-strong);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   /* transition: all حذف شد و فقط خاصیت‌های لازم انیمیت می‌شوند */
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--nm-bg-input);
 }
 
 .socials a:hover {
-  background: #c5a059;
-  color: #000;
-  box-shadow: 0 0 14px rgba(197, 160, 89, 0.8);
+  background: var(--nm-gold);
+  color: var(--nm-text-on-gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--nm-gold) 80%, transparent);
 }
 
 .socials svg {
@@ -334,7 +332,7 @@ const openEnamad = (e) => {
   background: linear-gradient(
     to right,
     transparent,
-    rgba(255, 255, 255, 0.4),
+    var(--nm-text-faint),
     transparent
   );
 }
@@ -346,7 +344,7 @@ const openEnamad = (e) => {
   align-items: center;
   gap: 14px;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--nm-text-dim);
 }
 
 .bottom-links {
@@ -362,7 +360,7 @@ const openEnamad = (e) => {
 }
 
 .bottom-links a:hover {
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .dot {
@@ -373,11 +371,11 @@ const openEnamad = (e) => {
 .powered-by {
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--nm-line-soft);
   text-align: center;
   font-size: 0.78rem;
   letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--nm-text-faint);
   direction: ltr;
 }
 
@@ -386,7 +384,7 @@ const openEnamad = (e) => {
 }
 
 .powered-by a {
-  color: #facc6b; /* طلایی برند */
+  color: var(--nm-gold-light); /* طلایی برند */
   text-decoration: none;
   letter-spacing: 1px;
   display: inline-block;
@@ -395,15 +393,15 @@ const openEnamad = (e) => {
 
 /* افکت ملایم و لوکس هنگام قرار گرفتن ماوس روی لینک */
 .powered-by a:hover {
-  color: #ffe08a; /* کمی روشن‌تر شدن طلایی */
-  text-shadow: 0 0 8px rgba(250, 204, 107, 0.45); /* هاله محو طلایی */
+  color: var(--nm-gold-hover); /* کمی روشن‌تر شدن طلایی */
+  text-shadow: 0 0 8px color-mix(in srgb, var(--nm-gold) 45%, transparent); /* هاله محو طلایی */
   transform: translateY(-1px);
 }
 /* بخش نماد اعتماد الکترونیکی (ای‌نماد) */
 .trust-badge-wrapper {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  border-top: 1px dashed var(--nm-line);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -411,7 +409,7 @@ const openEnamad = (e) => {
 
 .trust-badge-title {
   font-size: 0.82rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-weight: 600;
   letter-spacing: 0.3px;
 }
@@ -431,8 +429,8 @@ const openEnamad = (e) => {
   background: #ffffff;
   border-radius: 14px;
   padding: 10px;
-  border: 1px solid rgba(197, 160, 89, 0.4);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(197, 160, 89, 0.15);
+  border: 1px solid var(--nm-line-gold);
+  box-shadow: var(--nm-shadow-soft), 0 0 15px var(--nm-gold-soft);
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
   cursor: pointer;
   overflow: hidden;
@@ -441,8 +439,8 @@ const openEnamad = (e) => {
 
 .enamad-link:hover {
   transform: translateY(-4px) scale(1.03);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 22px rgba(197, 160, 89, 0.4);
-  border-color: #c5a059;
+  box-shadow: var(--nm-shadow-card), 0 0 22px var(--nm-gold-soft);
+  border-color: var(--nm-gold);
 }
 
 .enamad-img {

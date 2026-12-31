@@ -169,8 +169,8 @@ const stats = [
 <style scoped>
 .about-page {
   min-height: 100vh;
-  background: #050814;
-  color: #fff;
+  background: var(--nm-bg);
+  color: var(--nm-text);
 }
 
 .container {
@@ -193,14 +193,14 @@ const stats = [
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at top, rgba(197,160,89,0.25), transparent 50%),
-              radial-gradient(circle at bottom right, rgba(56,189,248,0.15), transparent 50%);
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 25%, transparent), transparent 50%),
+              radial-gradient(circle at bottom right, color-mix(in srgb, var(--nm-blue) 15%, transparent), transparent 50%);
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at bottom, #050814, transparent);
+  background: radial-gradient(circle at bottom, var(--nm-bg), transparent);
 }
 
 .hero-content {
@@ -214,10 +214,10 @@ const stats = [
   display: inline-block;
   padding: 8px 20px;
   border-radius: 999px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(197,160,89,0.5);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line-gold-strong);
   font-size: 0.85rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   margin-bottom: 24px;
 }
 
@@ -237,7 +237,7 @@ const stats = [
 .title-highlight {
   display: block;
   font-weight: 700;
-  background: linear-gradient(135deg, #c5a059, #facc6b);
+  background: linear-gradient(135deg, var(--nm-gold), var(--nm-gold-light));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -268,7 +268,7 @@ const stats = [
 .scroll-line {
   width: 1px;
   height: 40px;
-  background: linear-gradient(to bottom, #c5a059, transparent);
+  background: linear-gradient(to bottom, var(--nm-gold), transparent);
   animation: scrollPulse 2s ease-in-out infinite;
 }
 
@@ -292,8 +292,8 @@ const stats = [
   display: inline-block;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.15);
-  color: #facc6b;
+  background: var(--nm-gold-soft);
+  color: var(--nm-gold-light);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 1px;
@@ -309,7 +309,7 @@ const stats = [
   font-size: 1.1rem;
   line-height: 1.9;
   margin-bottom: 16px;
-  color: rgba(255,255,255,0.95);
+  color: var(--nm-text);
 }
 
 .story-text {
@@ -341,19 +341,19 @@ const stats = [
   height: 22px;
   flex: none;
   border-radius: 50%;
-  background: rgba(197,160,89,0.2);
-  border: 1px solid rgba(197,160,89,0.6);
+  background: var(--nm-gold-soft);
+  border: 1px solid var(--nm-line-gold-strong);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-size: 0.75rem;
 }
 
 /* آمار */
 .stats-section {
   padding: 60px 0;
-  background: linear-gradient(180deg, transparent, rgba(197,160,89,0.05), transparent);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--nm-gold) 5%, transparent), transparent);
 }
 
 .stats-grid {
@@ -366,22 +366,22 @@ const stats = [
   text-align: center;
   padding: 30px 20px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   transition: all 0.3s ease;
 }
 
 .stat-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(197,160,89,0.5);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  border-color: var(--nm-gold-border-hover);
+  box-shadow: var(--nm-shadow-hover);
 }
 
 .stat-value {
   display: block;
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #c5a059, #facc6b);
+  background: linear-gradient(135deg, var(--nm-gold), var(--nm-gold-light));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -418,15 +418,15 @@ const stats = [
 .value-card {
   padding: 30px 24px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   text-align: center;
   transition: all 0.3s ease;
 }
 
 .value-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(197,160,89,0.5);
+  border-color: var(--nm-gold-border-hover);
 }
 
 .value-icon {
@@ -434,13 +434,13 @@ const stats = [
   height: 60px;
   margin: 0 auto 20px;
   border-radius: 50%;
-  background: rgba(197,160,89,0.15);
-  border: 1px solid rgba(197,160,89,0.3);
+  background: var(--nm-gold-soft);
+  border: 1px solid var(--nm-line-gold);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .value-title {
@@ -458,7 +458,7 @@ const stats = [
 .value-line {
   width: 40px;
   height: 2px;
-  background: linear-gradient(to right, #c5a059, transparent);
+  background: linear-gradient(to right, var(--nm-gold), transparent);
   margin: 20px auto 0;
 }
 
@@ -474,15 +474,15 @@ const stats = [
   padding: 50px;
   border-radius: 24px;
   background:
-    radial-gradient(circle at 15% 50%, rgba(197,160,89,0.16), transparent 60%),
-    rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.08);
+    radial-gradient(circle at 15% 50%, color-mix(in srgb, var(--nm-gold) 16%, transparent), transparent 60%),
+    var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   transition: all 0.3s ease;
 }
 
 .branches-card:hover {
-  border-color: rgba(197,160,89,0.45);
-  box-shadow: 0 24px 50px rgba(0,0,0,0.5);
+  border-color: var(--nm-gold-border-hover);
+  box-shadow: var(--nm-shadow-hover);
 }
 
 .branches-figure {
@@ -499,7 +499,7 @@ const stats = [
   font-size: 4.5rem;
   font-weight: 700;
   line-height: 1;
-  background: linear-gradient(135deg, #c5a059, #facc6b);
+  background: linear-gradient(135deg, var(--nm-gold), var(--nm-gold-light));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -509,8 +509,8 @@ const stats = [
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgba(197,160,89,0.4);
-  border-top-color: rgba(197,160,89,0.9);
+  border: 1px solid var(--nm-line-gold);
+  border-top-color: var(--nm-gold);
   animation: ringSpin 12s linear infinite;
 }
 
@@ -545,15 +545,15 @@ const stats = [
 .team-card {
   padding: 36px 24px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   text-align: center;
   transition: all 0.3s ease;
 }
 
 .team-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(197,160,89,0.5);
+  border-color: var(--nm-gold-border-hover);
 }
 
 .member-name {
@@ -565,14 +565,14 @@ const stats = [
 .member-role {
   display: block;
   font-size: 0.82rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   opacity: 0.85;
 }
 
 .member-line {
   width: 40px;
   height: 2px;
-  background: linear-gradient(to right, #c5a059, transparent);
+  background: linear-gradient(to right, var(--nm-gold), transparent);
   margin: 20px auto 0;
 }
 
@@ -589,10 +589,10 @@ const stats = [
   padding: 50px;
   border-radius: 24px;
   background:
-    linear-gradient(135deg, rgba(197,160,89,0.15), transparent),
-    rgba(5,8,20,0.9);
-  border: 1px solid rgba(197,160,89,0.3);
-  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    linear-gradient(135deg, color-mix(in srgb, var(--nm-gold) 15%, transparent), transparent),
+    var(--nm-bg-card);
+  border: 1px solid var(--nm-line-gold);
+  box-shadow: var(--nm-shadow-hover);
 }
 
 .cta-content h2 {
@@ -622,30 +622,30 @@ const stats = [
 }
 
 .cta-btn.primary {
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
-  box-shadow: 0 4px 20px rgba(197,160,89,0.4);
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--nm-gold) 40%, transparent);
 }
 
 .cta-btn.primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(197,160,89,0.6);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--nm-gold) 60%, transparent);
 }
 
 .cta-btn.secondary {
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.3);
-  color: #fff;
+  border: 1px solid var(--nm-line-strong);
+  color: var(--nm-text);
 }
 
 .cta-btn.secondary:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.5);
+  background: var(--nm-bg-hover);
+  border-color: color-mix(in srgb, var(--nm-text) 40%, transparent);
 }
 
 /* Glass effect */
 .glass {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--nm-bg-subtle);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }

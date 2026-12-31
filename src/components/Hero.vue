@@ -49,7 +49,7 @@ const writeCache = (data) => {
 /* ───────── derived ───────── */
 const active = computed(() => slides.value[index.value] || {})
 const total = computed(() => slides.value.length)
-const accent = computed(() => active.value.themeColor || '#c5a059')
+const accent = computed(() => active.value.themeColor || 'var(--nm-gold)')
 
 const canAutoplay = computed(() =>
   settings.value.autoplay &&
@@ -477,9 +477,10 @@ watch(locale, () => { stop(); seen.clear(); load() })
 
 .hero {
    --nav-h: var(--nav-total, 112px);
-  --accent: #c5a059;
-  --ink: #f2f2f4;
-  --muted: rgba(242, 242, 244, 0.58);
+  --accent: var(--nm-gold);
+  --accent-ink: var(--accent);
+  --ink: var(--nm-hero-text);
+  --muted: var(--nm-hero-muted);
 
   position: relative;
   isolation: isolate;
@@ -488,7 +489,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
   display: flex;
   align-items: center;
   overflow: hidden;
-  background: #050814;
+  background: var(--nm-hero-bg);
   color: var(--ink);
   font-family: 'Vazirmatn', system-ui, sans-serif;
   user-select: none;
@@ -496,6 +497,10 @@ watch(locale, () => { stop(); seen.clear(); load() })
      سوایپ افقی مال ما، اسکرول عمودی مال مرورگر.
      بدون این خط، مرورگر ژست لمسی را می‌گیرد و pointerup هرگز اجرا نمی‌شود */
   touch-action: pan-y;
+}
+
+html[data-theme='light'] .hero {
+  --accent-ink: color-mix(in srgb, var(--accent) 35%, #2b1d08);
 }
 
 /* ── پس‌زمینه ── */
@@ -508,9 +513,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
 }
 .hero__veil {
   position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgba(5,8,20,.15), rgba(5,8,20,.78) 78%),
-    linear-gradient(to bottom, rgba(5,8,20,.35), rgba(5,8,20,.06) 40%, rgba(5,8,20,.92));
+  background: var(--nm-hero-veil);
 }
 
 /* ── چیدمان ── */
@@ -541,7 +544,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
   display: inline-flex; align-items: center; gap: 9px;
   font-size: .74rem; font-weight: 600;
   letter-spacing: .26em; text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .eyebrow.fa { letter-spacing: .08em; text-transform: none; font-size: .86rem; }
 .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
@@ -552,16 +555,16 @@ watch(locale, () => { stop(); seen.clear(); load() })
   font-weight: 800;
   line-height: 1.16;
   letter-spacing: -.015em;
-  background: linear-gradient(105deg, #fff 25%, var(--accent) 78%);
+  background: linear-gradient(105deg, var(--nm-hero-title-from) 25%, var(--accent-ink) 78%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .title.fa { font-weight: 800; line-height: 1.34; }
 
 .rule {
   width: 56px; height: 2px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: linear-gradient(90deg, var(--accent-ink), transparent);
 }
 
 .desc {
@@ -578,9 +581,9 @@ watch(locale, () => { stop(); seen.clear(); load() })
   display: inline-flex; align-items: center; gap: 10px;
   padding: 13px 26px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-ink) 12%, transparent);
+  color: var(--accent-ink);
   font-size: .9rem; font-weight: 700;
   text-decoration: none;
   transition: background-color .35s ease, color .35s ease, gap .3s ease, box-shadow .35s ease;
@@ -609,14 +612,14 @@ watch(locale, () => { stop(); seen.clear(); load() })
   max-height: min(62vh, 560px);
   width: auto; height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 26px 46px rgba(0,0,0,.55));
+  filter: drop-shadow(var(--nm-hero-shot-shadow));
 }
 .shadow {
   position: absolute; bottom: 6%; left: 50%;
   width: min(56%, 260px); height: 26px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: rgba(0,0,0,.5);
+  background: var(--nm-hero-ground-shadow);
   filter: blur(18px);
 }
 
@@ -634,9 +637,9 @@ watch(locale, () => { stop(); seen.clear(); load() })
   width: 38px; height: 38px;
   padding: 0 !important;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.14) !important;
-  background: rgba(255,255,255,.05) !important;
-  color: rgba(255,255,255,.72) !important;
+  border: 1px solid var(--nm-hero-control-border) !important;
+  background: var(--nm-hero-control-bg) !important;
+  color: var(--nm-hero-control-text) !important;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
   transition: background-color .3s ease, color .3s ease, border-color .3s ease;
@@ -650,7 +653,7 @@ watch(locale, () => { stop(); seen.clear(); load() })
   padding: 0 !important;
   border: none !important;
   border-radius: 999px !important;
-  background: rgba(255,255,255,.16) !important;
+  background: var(--nm-hero-dot-bg) !important;
   cursor: pointer;
   overflow: hidden;
   transition: width .35s ease, background-color .3s ease;
@@ -670,10 +673,10 @@ watch(locale, () => { stop(); seen.clear(); load() })
 .counter {
   font-family: ui-monospace, monospace;
   font-size: .78rem;
-  color: rgba(255,255,255,.4);
+  color: var(--nm-text-faint);
   direction: ltr;
 }
-.counter b { color: var(--accent); font-weight: 700; }
+.counter b { color: var(--accent-ink); font-weight: 700; }
 
 /* ── ترنزیشن‌ها (فقط opacity/transform) ── */
 .bg-enter-active { transition: opacity .9s ease; }
@@ -712,9 +715,9 @@ watch(locale, () => { stop(); seen.clear(); load() })
 
 /* ── hover فقط روی دسکتاپ ── */
 @media (hover: hover) and (pointer: fine) {
-  .cta:hover { background: var(--accent); color: #08090d; gap: 15px; box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 32%, transparent); }
-  .arrow:hover { background: var(--accent) !important; color: #08090d !important; border-color: var(--accent) !important; }
-  .dot-btn:hover { background: rgba(255,255,255,.3) !important; }
+  .cta:hover { background: var(--accent); color: var(--nm-text-on-gold); gap: 15px; box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 32%, transparent); }
+  .arrow:hover { background: var(--accent) !important; color: var(--nm-text-on-gold) !important; border-color: var(--accent) !important; }
+  .dot-btn:hover { background: var(--nm-hero-dot-hover) !important; }
 }
 
 /* ── ریسپانسیو ── */
@@ -754,8 +757,8 @@ watch(locale, () => { stop(); seen.clear(); load() })
 .hero--skeleton { display: flex; align-items: center; justify-content: center; }
 .sk-ring {
   width: 42px; height: 42px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.12);
-  border-top-color: #c5a059;
+  border: 2px solid var(--nm-hero-skeleton-border);
+  border-top-color: var(--nm-gold);
   animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }

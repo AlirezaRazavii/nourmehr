@@ -112,7 +112,7 @@ onUnmounted(() => {
           <!-- هشدار خارج از ساعت کاری -->
           <Transition name="sp-warning">
             <div v-if="!isWorkingNow" class="sp-offline">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sp-offline-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sp-offline-icon">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                 <line x1="12" y1="9" x2="12" y2="13"/>
                 <line x1="12" y1="17" x2="12.01" y2="17"/>
@@ -291,9 +291,9 @@ onUnmounted(() => {
   justify-content: center;
   flex-shrink: 0;
 
-  color: #1a1206;
-  background: linear-gradient(135deg, #facc6b, #c5a059);
-  box-shadow: 0 6px 24px rgba(197, 160, 89, 0.45);
+  color: var(--nm-text-on-gold);
+  background: var(--nm-gold-gradient);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--nm-gold) 45%, transparent);
 
   /* انیمیشن نرم */
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -309,7 +309,7 @@ onUnmounted(() => {
 
 .sp-btn:hover {
   transform: scale(1.1) rotate(5deg);
-  box-shadow: 0 8px 32px rgba(197, 160, 89, 0.6);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--nm-gold) 60%, transparent);
 }
 
 .sp-btn:active {
@@ -319,21 +319,21 @@ onUnmounted(() => {
 /* حالت باز */
 .sp-root.is-open .sp-btn {
   animation: none;
-  background: #0f1220;
-  color: #facc6b;
-  border: 2px solid rgba(197, 160, 89, 0.5);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  background: var(--nm-bg-elevated);
+  color: var(--nm-gold-light);
+  border: 2px solid var(--nm-gold-border-hover);
+  box-shadow: var(--nm-shadow-soft);
 }
 
 /* نبض */
 @keyframes sp-breathe {
   0%, 100% {
-    box-shadow: 0 6px 24px rgba(197,160,89,0.45),
-                0 0 0 0 rgba(197,160,89,0.35);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--nm-gold) 45%, transparent),
+                0 0 0 0 color-mix(in srgb, var(--nm-gold) 35%, transparent);
   }
   50% {
-    box-shadow: 0 6px 24px rgba(197,160,89,0.45),
-                0 0 0 14px rgba(197,160,89,0);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--nm-gold) 45%, transparent),
+                0 0 0 14px color-mix(in srgb, var(--nm-gold) 0%, transparent);
   }
 }
 
@@ -372,16 +372,16 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
 
-  background: rgba(15, 18, 32, 0.97);
-  border: 1px solid rgba(197, 160, 89, 0.45);
-  color: #facc6b;
+  background: var(--nm-popover-bg);
+  border: 1px solid var(--nm-line-gold);
+  color: var(--nm-gold-light);
   font-size: 0.82rem;
   font-weight: 600;
 
   padding: 9px 16px;
   border-radius: 14px;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--nm-popover-shadow);
 
   animation: sp-hint-bounce 2s ease-in-out infinite;
 }
@@ -393,7 +393,7 @@ onUnmounted(() => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #facc6b;
+  background: var(--nm-gold-light);
   flex-shrink: 0;
 }
 
@@ -424,14 +424,14 @@ onUnmounted(() => {
   width: var(--panel-width);
   max-width: calc(100vw - 32px);
 
-  background: rgba(13, 16, 30, 0.98);
+  background: var(--nm-popover-bg);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--nm-line);
   border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6),
-              0 0 0 1px rgba(197, 160, 89, 0.08) inset;
+  box-shadow: var(--nm-popover-shadow),
+              0 0 0 1px var(--nm-gold-soft) inset;
 
   overflow: hidden;
 }
@@ -460,22 +460,22 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 16px 18px;
-  background: linear-gradient(135deg, rgba(197,160,89,0.18), transparent 70%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, var(--nm-gold-soft), transparent 70%);
+  border-bottom: 1px solid var(--nm-line);
 }
 
 .sp-header-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .sp-header-title h3 {
   margin: 0;
   font-size: 0.98rem;
   font-weight: 700;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .sp-close {
@@ -484,9 +484,9 @@ onUnmounted(() => {
   min-width: 32px;
   min-height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--nm-line-strong);
+  background: var(--nm-bg-input);
+  color: var(--nm-text-dim);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -498,9 +498,9 @@ onUnmounted(() => {
 }
 
 .sp-close:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #ef4444;
+  background: var(--nm-danger-soft);
+  border-color: color-mix(in srgb, var(--nm-danger) 40%, transparent);
+  color: var(--nm-danger);
   transform: rotate(90deg) scale(1.05);
 }
 
@@ -514,16 +514,16 @@ onUnmounted(() => {
   margin: 12px 14px 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: var(--nm-warning-soft);
+  border: 1px solid color-mix(in srgb, var(--nm-warning) 25%, transparent);
 }
 
-.sp-offline-icon { flex-shrink: 0; margin-top: 2px; }
+.sp-offline-icon { flex-shrink: 0; margin-top: 2px; color: var(--nm-warning); }
 
 .sp-offline-text strong {
   display: block;
   font-size: 0.8rem;
-  color: #fbbf24;
+  color: var(--nm-warning);
   margin-bottom: 4px;
 }
 
@@ -531,7 +531,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 0.73rem;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--nm-text-dim);
 }
 
 .sp-warning-enter-active {
@@ -579,7 +579,7 @@ onUnmounted(() => {
 }
 
 .sp-option:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--nm-bg-hover);
   transform: translateX(-4px);
 }
 
@@ -607,9 +607,9 @@ onUnmounted(() => {
 }
 
 .sp-icon-phone {
-  background: rgba(197, 160, 89, 0.15);
-  color: #facc6b;
-  border: 1px solid rgba(197, 160, 89, 0.25);
+  background: var(--nm-gold-soft);
+  color: var(--nm-gold-light);
+  border: 1px solid var(--nm-line-gold);
 }
 
 .sp-icon-whatsapp {
@@ -628,9 +628,9 @@ onUnmounted(() => {
 }
 
 .sp-icon-email {
-  background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: var(--nm-blue-soft);
+  color: var(--nm-blue);
+  border: 1px solid color-mix(in srgb, var(--nm-blue) 25%, transparent);
 }
 
 /* متن */
@@ -645,12 +645,12 @@ onUnmounted(() => {
 .sp-name {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--nm-text);
 }
 
 .sp-desc {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--nm-text-faint);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -658,14 +658,14 @@ onUnmounted(() => {
 
 /* فلش */
 .sp-arrow {
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--nm-text-faint);
   flex-shrink: 0;
 
   transition: color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .sp-option:hover .sp-arrow {
-  color: #facc6b;
+  color: var(--nm-gold-light);
   transform: translate(-3px, -3px) scale(1.15);
 }
 
@@ -675,12 +675,12 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 12px 18px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.02);
+  border-top: 1px solid var(--nm-line-soft);
+  background: var(--nm-bg-subtle);
 }
 
 .sp-hours-icon {
-  color: rgba(197, 160, 89, 0.7);
+  color: color-mix(in srgb, var(--nm-gold) 70%, transparent);
   flex-shrink: 0;
 }
 
@@ -692,12 +692,12 @@ onUnmounted(() => {
 
 .sp-hours-label {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--nm-text-faint);
 }
 
 .sp-hours-value {
   font-size: 0.79rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--nm-text-dim);
 }
 
 /* ================================================================

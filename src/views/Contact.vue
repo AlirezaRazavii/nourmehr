@@ -379,8 +379,8 @@ const faqItems = [
 <style scoped>
 .contact-page {
   min-height: 100vh;
-  background: #050814;
-  color: #fff;
+  background: var(--nm-bg);
+  color: var(--nm-text);
 }
 
 .container {
@@ -400,13 +400,13 @@ const faqItems = [
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at top, rgba(197,160,89,0.15), transparent 50%);
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 15%, transparent), transparent 50%);
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at bottom, #050814, transparent);
+  background: radial-gradient(circle at bottom, var(--nm-bg), transparent);
 }
 
 .hero-content {
@@ -418,10 +418,10 @@ const faqItems = [
   display: inline-block;
   padding: 8px 20px;
   border-radius: 999px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(197,160,89,0.5);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line-gold-strong);
   font-size: 0.85rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   margin-bottom: 20px;
 }
 
@@ -455,9 +455,9 @@ const faqItems = [
 .form-card {
   padding: 40px;
   border-radius: 24px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.08);
-  box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
+  box-shadow: var(--nm-shadow);
 }
 
 .form-title {
@@ -475,9 +475,9 @@ const faqItems = [
 .form-alert {
   padding: 12px 16px;
   border-radius: 12px;
-  background: rgba(239,68,68,0.12);
-  border: 1px solid rgba(239,68,68,0.4);
-  color: #fca5a5;
+  background: var(--nm-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--nm-danger) 40%, transparent);
+  color: var(--nm-danger);
   font-size: 0.9rem;
   margin-bottom: 20px;
 }
@@ -505,7 +505,7 @@ const faqItems = [
 }
 
 .required {
-  color: #ef4444;
+  color: var(--nm-danger);
 }
 
 .form-group input,
@@ -513,9 +513,9 @@ const faqItems = [
 .form-group textarea {
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.15);
-  background: rgba(15,23,42,0.8);
-  color: #fff;
+  border: 1px solid var(--nm-line-strong);
+  background: var(--nm-bg-input-solid);
+  color: var(--nm-text);
   font-size: 16px; /* جلوگیری از زوم خودکار در iOS */
   font-family: inherit;
   outline: none;
@@ -525,14 +525,14 @@ const faqItems = [
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
 }
 
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: rgba(197,160,89,0.6);
-  box-shadow: 0 0 0 3px rgba(197,160,89,0.15);
+  border-color: color-mix(in srgb, var(--nm-gold) 60%, transparent);
+  box-shadow: 0 0 0 3px var(--nm-gold-soft);
 }
 
 .form-group select {
@@ -540,7 +540,7 @@ const faqItems = [
 }
 
 .form-group select option {
-  background: #0f172a;
+  background: var(--nm-bg-input-solid);
 }
 
 .form-group textarea {
@@ -557,8 +557,8 @@ const faqItems = [
   padding: 16px;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -574,7 +574,7 @@ const faqItems = [
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(197,160,89,0.5);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .submit-btn:disabled {
@@ -585,8 +585,8 @@ const faqItems = [
 .loading-spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(0,0,0,0.2);
-  border-top-color: #000;
+  border: 2px solid color-mix(in srgb, var(--nm-text-on-gold) 20%, transparent);
+  border-top-color: var(--nm-text-on-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -628,16 +628,16 @@ const faqItems = [
 .reset-btn {
   padding: 12px 24px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid var(--nm-line-strong);
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
   font-size: 0.9rem;
   cursor: pointer;
   transition: background 0.25s ease;
 }
 
 .reset-btn:hover {
-  background: rgba(255,255,255,0.1);
+  background: var(--nm-bg-hover);
 }
 
 /* اطلاعات تماس */
@@ -652,8 +652,8 @@ const faqItems = [
 .map-card {
   padding: 28px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
 }
 
 .info-title,
@@ -675,15 +675,15 @@ const faqItems = [
   gap: 14px;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(15,23,42,0.5);
+  background: var(--nm-bg-soft);
   text-decoration: none;
-  color: #fff;
+  color: var(--nm-text);
   transition: background 0.25s ease, transform 0.25s ease;
 }
 
 /* استفاده از خاصیت منطقی برای پشتیبانی خودکار RTL/LTR */
 .contact-item:not(.no-link):hover {
-  background: rgba(197,160,89,0.15);
+  background: var(--nm-gold-soft);
   transform: translateX(4px);
 }
 
@@ -733,9 +733,9 @@ const faqItems = [
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(15,23,42,0.8);
-  color: #facc6b;
+  border: 1px solid var(--nm-line-strong);
+  background: var(--nm-bg-input-solid);
+  color: var(--nm-gold-light);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -743,17 +743,17 @@ const faqItems = [
 }
 
 .social-link:hover {
-  background: #c5a059;
-  color: #000;
+  background: var(--nm-gold);
+  color: var(--nm-text-on-gold);
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(197,160,89,0.4);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--nm-gold) 40%, transparent);
 }
 
 /* نقشه */
 .map-placeholder {
   height: 150px;
   border-radius: 12px;
-  background: rgba(15,23,42,0.8);
+  background: var(--nm-bg-input-solid);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -769,7 +769,7 @@ const faqItems = [
 }
 
 .map-link:hover {
-  background: rgba(197,160,89,0.12);
+  background: var(--nm-gold-soft);
   transform: translateY(-2px);
 }
 
@@ -786,7 +786,7 @@ const faqItems = [
 /* FAQ */
 .faq-section {
   padding: 80px 0;
-  background: radial-gradient(circle at center, rgba(197,160,89,0.08), transparent 60%);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--nm-gold) 8%, transparent), transparent 60%);
 }
 
 .section-header {
@@ -798,8 +798,8 @@ const faqItems = [
   display: inline-block;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.15);
-  color: #facc6b;
+  background: var(--nm-gold-soft);
+  color: var(--nm-gold-light);
   font-size: 0.8rem;
   font-weight: 600;
   margin-bottom: 12px;
@@ -819,19 +819,19 @@ const faqItems = [
 .faq-item {
   padding: 24px;
   border-radius: 16px;
-  background: rgba(5,8,20,0.8);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   transition: border-color 0.25s ease;
 }
 
 .faq-item:hover {
-  border-color: rgba(197,160,89,0.4);
+  border-color: var(--nm-line-gold);
 }
 
 .faq-item h4 {
   font-size: 1rem;
   margin: 0 0 10px;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .faq-item p {

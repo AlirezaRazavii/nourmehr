@@ -211,9 +211,9 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   padding: 120px 20px 80px;
-  background: radial-gradient(circle at top, rgba(197, 160, 89, 0.12), transparent 50%),
-              #050814;
-  color: #fff;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 12%, transparent), transparent 50%),
+              var(--nm-bg);
+  color: var(--nm-text);
   direction: rtl;
 }
 
@@ -223,8 +223,8 @@ onMounted(() => {
 }
 
 .glass {
-  background: rgba(5, 8, 20, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
   border-radius: 24px;
 }
 
@@ -237,8 +237,8 @@ onMounted(() => {
 .loader-ring {
   width: 60px;
   height: 60px;
-  border: 3px solid rgba(197, 160, 89, 0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 24px;
@@ -270,11 +270,11 @@ onMounted(() => {
 }
 
 .payment-result.success h1 {
-  color: #4ade80;
+  color: var(--nm-success);
 }
 
 .payment-result.failed h1 {
-  color: #ef4444;
+  color: var(--nm-danger);
 }
 
 .result-desc {
@@ -289,12 +289,12 @@ onMounted(() => {
   align-items: center;
   padding: 16px 20px;
   border-radius: 12px;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--nm-bg-card);
   margin-bottom: 12px;
 }
 
 .detail-box strong {
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-size: 1.1rem;
 }
 
@@ -318,22 +318,22 @@ onMounted(() => {
 
 .primary-btn {
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
 }
 
 .primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(197, 160, 89, 0.4);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--nm-gold) 40%, transparent);
 }
 
 .secondary-btn {
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--nm-line-strong);
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
 }
 
 .secondary-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--nm-bg-hover);
 }
 </style>

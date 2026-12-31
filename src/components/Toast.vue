@@ -29,7 +29,7 @@ const close = () => emit('close')
   z-index: 10000;
   cursor: pointer;
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  box-shadow: var(--nm-shadow-card);
 }
 .toast.success { background: rgba(74,222,128,0.9); color: #000; }
 .toast.error { background: rgba(239,68,68,0.9); color: #fff; }

@@ -68,10 +68,10 @@ const children = computed(() => {
 /* Base styles for item matching Navbar.vue */
 .dropdown-item { 
   display: flex; align-items: center; gap: 12px; padding: 10px 18px; 
-  text-decoration: none; color: #fff; transition: background-color 0.2s ease; 
+  text-decoration: none; color: var(--nm-text); transition: background-color 0.2s ease; 
 }
-.dropdown-item:hover { background: rgba(255,255,255,0.06); }
-.item-icon { color: #c5a059; font-size: 1.1rem; flex-shrink: 0; }
+.dropdown-item:hover { background: var(--nm-bg-hover); }
+.item-icon { color: var(--nm-gold); font-size: 1.1rem; flex-shrink: 0; }
 .item-content { flex: 1; min-width: 0; }
 .item-title { display: block; font-weight: 600; font-size: 0.85rem; }
 
@@ -79,10 +79,10 @@ const children = computed(() => {
   position: absolute;
   top: 0;
   width: 220px;
-  background: rgba(8, 10, 18, 0.98);
-  border: 1px solid rgba(197,160,89,0.3);
+  background: var(--nm-popover-bg);
+  border: 1px solid var(--nm-line-gold);
   border-radius: 12px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+  box-shadow: var(--nm-popover-shadow);
   overflow: hidden;
   z-index: 100;
 }

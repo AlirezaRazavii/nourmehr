@@ -613,7 +613,7 @@ const renderStars = (rating) => {
         <!-- Error State -->
         <div v-if="!productsLoading && loadError" class="empty-state">
           <div class="empty-visual">
-            <div class="empty-circle" style="color:#ef4444;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.06)">
+            <div class="empty-circle is-error">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
                 <line x1="12" y1="8" x2="12" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -701,13 +701,14 @@ const renderStars = (rating) => {
    FOUNDATION
    ═══════════════════════════════════════ */
 .collection-page {
-  --bg: #08090e;
-  --bg-card: #0f1119;
-  --bg-elevated: #151722;
-  --text: #e8e6e3;
-  --text-secondary: #9b99a1;
-  --border: rgba(255,255,255,0.06);
-  --border-hover: rgba(255,255,255,0.12);
+  --bg: var(--nm-bg);
+  --bg-card: var(--nm-bg-card);
+  --bg-elevated: var(--nm-bg-elevated);
+  --text: var(--nm-text);
+  --text-secondary: var(--nm-text-dim);
+  --border: var(--nm-line-soft);
+  --border-hover: var(--nm-line-strong);
+  --accent-ink: var(--accent);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
@@ -754,7 +755,7 @@ const renderStars = (rating) => {
   height: 600px;
   top: -200px;
   right: -100px;
-  background: rgba(var(--accent-rgb), 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   animation: orbFloat 20s ease-in-out infinite;
 }
 
@@ -763,7 +764,7 @@ const renderStars = (rating) => {
   height: 500px;
   bottom: -200px;
   left: -150px;
-  background: rgba(var(--accent-rgb), 0.05);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
   animation: orbFloat 25s ease-in-out infinite reverse;
 }
 
@@ -773,7 +774,7 @@ const renderStars = (rating) => {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(var(--accent-rgb), 0.03);
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
   animation: orbPulse 10s ease-in-out infinite;
 }
 
@@ -844,8 +845,8 @@ const renderStars = (rating) => {
   transition: color 0.2s;
 }
 
-.breadcrumb a:hover { color: var(--accent); }
-.breadcrumb .current { color: var(--accent); }
+.breadcrumb a:hover { color: var(--accent-ink); }
+.breadcrumb .current { color: var(--accent-ink); }
 .breadcrumb svg { opacity: 0.4; }
 
 .hero-layout {
@@ -865,10 +866,10 @@ const renderStars = (rating) => {
   gap: 10px;
   padding: 8px 18px 8px 12px;
   border-radius: 999px;
-  background: rgba(var(--accent-rgb), 0.08);
-  border: 1px solid rgba(var(--accent-rgb), 0.15);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
   font-size: 0.82rem;
-  color: var(--accent);
+  color: var(--accent-ink);
   letter-spacing: 2px;
   text-transform: uppercase;
   margin-bottom: 24px;
@@ -901,7 +902,7 @@ const renderStars = (rating) => {
   display: inline-block;
   opacity: 0;
   animation: titleReveal 1s var(--ease-out) forwards;
-  background: linear-gradient(135deg, #fff 40%, var(--accent));
+  background: linear-gradient(135deg, var(--nm-text) 40%, var(--accent-ink));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -940,7 +941,7 @@ const renderStars = (rating) => {
   padding: 14px 18px;
   margin: 0 0 28px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--nm-bg-subtle);
   border: 1px solid var(--cmp, var(--accent));
   opacity: 0;
   animation: fadeUp 0.8s var(--ease-out) 0.55s forwards;
@@ -952,14 +953,14 @@ const renderStars = (rating) => {
   background: var(--cmp, var(--accent));
   box-shadow: 0 0 12px var(--cmp, var(--accent));
 }
-.cmp-name { font-size: 0.95rem; font-weight: 700; color: var(--cmp, var(--accent)); }
+.cmp-name { font-size: 0.95rem; font-weight: 700; color: var(--cmp-ink, var(--cmp, var(--accent))); }
 .cmp-ended {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   font-size: 0.86rem; color: var(--text-secondary);
 }
 .cmp-link {
   padding: 7px 16px; border-radius: 999px; text-decoration: none;
-  background: var(--cmp, var(--accent)); color: #050814;
+  background: var(--cmp, var(--accent)); color: var(--nm-text-on-gold);
   font-size: 0.82rem; font-weight: 600;
 }
 @media (max-width: 768px) {
@@ -985,7 +986,7 @@ const renderStars = (rating) => {
 .stat-number {
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .stat-label {
@@ -1019,11 +1020,11 @@ const renderStars = (rating) => {
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: rgba(var(--accent-rgb), 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--accent-ink);
   flex-shrink: 0;
 }
 
@@ -1048,7 +1049,7 @@ const renderStars = (rating) => {
 .frame-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(var(--accent-rgb), 0.1);
+  border: 1px solid color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .ring-1 {
@@ -1068,7 +1069,7 @@ const renderStars = (rating) => {
   width: 60%;
   height: 60%;
   animation: ringRotate 15s linear infinite;
-  border-color: rgba(var(--accent-rgb), 0.2);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 @keyframes ringRotate {
@@ -1077,8 +1078,8 @@ const renderStars = (rating) => {
 
 .visual-icon {
   font-size: 5rem;
-  color: var(--accent);
-  text-shadow: 0 0 80px rgba(var(--accent-rgb), 0.6);
+  color: var(--accent-ink);
+  text-shadow: 0 0 80px color-mix(in srgb, var(--accent) 60%, transparent);
   animation: iconFloat 4s ease-in-out infinite;
   position: relative;
   z-index: 2;
@@ -1149,15 +1150,15 @@ const renderStars = (rating) => {
 }
 
 .search-bar-wrapper.focused .search-bar {
-  border-color: rgba(var(--accent-rgb), 0.4);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   background: var(--bg-elevated);
   box-shadow:
-    0 0 0 4px rgba(var(--accent-rgb), 0.06),
-    0 8px 32px rgba(0,0,0,0.3);
+    0 0 0 4px color-mix(in srgb, var(--accent) 6%, transparent),
+    var(--nm-shadow-soft);
 }
 
 .search-bar-wrapper.has-query .search-bar {
-  border-color: rgba(var(--accent-rgb), 0.25);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .search-icon {
@@ -1170,7 +1171,7 @@ const renderStars = (rating) => {
 }
 
 .search-bar-wrapper.focused .search-icon {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .search-input {
@@ -1182,7 +1183,7 @@ const renderStars = (rating) => {
   color: var(--text);
   font-size: 0.95rem;
   font-family: inherit;
-  caret-color: var(--accent);
+  caret-color: var(--accent-ink);
 }
 
 .search-input::placeholder {
@@ -1203,7 +1204,7 @@ const renderStars = (rating) => {
   height: 32px;
   border-radius: 8px;
   border: none;
-  background: rgba(255,255,255,0.06);
+  background: var(--nm-bg-hover);
   color: var(--text-secondary);
   cursor: pointer;
   flex-shrink: 0;
@@ -1211,8 +1212,8 @@ const renderStars = (rating) => {
 }
 
 .search-clear:hover {
-  background: rgba(239,68,68,0.15);
-  color: #ef4444;
+  background: var(--nm-danger-soft);
+  color: var(--nm-danger);
 }
 
 .search-shortcut {
@@ -1231,8 +1232,8 @@ const renderStars = (rating) => {
   height: 24px;
   padding: 0 6px;
   border-radius: 6px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-bg-input);
+  border: 1px solid var(--nm-line);
   font-size: 0.68rem;
   font-family: inherit;
   color: var(--text-secondary);
@@ -1251,10 +1252,10 @@ const renderStars = (rating) => {
   gap: 4px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(var(--accent-rgb), 0.1);
-  border: 1px solid rgba(var(--accent-rgb), 0.15);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
   font-size: 0.75rem;
-  color: var(--accent);
+  color: var(--accent-ink);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1270,7 +1271,7 @@ const renderStars = (rating) => {
   left: 50%;
   width: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background: linear-gradient(90deg, transparent, var(--accent-ink), transparent);
   border-radius: 2px;
   transform: translateX(-50%);
   transition: width 0.5s var(--ease-out);
@@ -1331,7 +1332,7 @@ const renderStars = (rating) => {
   width: 4px;
   height: 24px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--accent-ink);
 }
 
 .results-meta {
@@ -1349,7 +1350,7 @@ const renderStars = (rating) => {
 }
 
 .search-hint em {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-style: normal;
   font-weight: 500;
 }
@@ -1410,14 +1411,14 @@ const renderStars = (rating) => {
   padding: 10px 24px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-primary, #fff);
+  background: var(--nm-bg-subtle);
+  color: var(--text);
   font-family: inherit;
   font-size: 0.88rem;
   cursor: pointer;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
-.page-nav:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.page-nav:hover:not(:disabled) { border-color: var(--accent-ink); transform: translateY(-1px); }
 .page-nav:disabled { opacity: 0.35; cursor: not-allowed; }
 .page-status { font-size: 0.85rem; color: var(--text-secondary); }
 
@@ -1427,10 +1428,10 @@ const renderStars = (rating) => {
 .product-card { position: relative; border-radius: 16px; opacity: 0; transform: translateY(30px); animation: cardReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards; animation-delay: var(--delay); }
 @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
 
-.card-inner { position: relative; z-index: 1; border-radius: 16px; background: linear-gradient(165deg, rgba(18,22,36,0.95), rgba(8,10,18,0.98)); border: 1px solid rgba(255,255,255,0.05); overflow: hidden; display: flex; flex-direction: column; height: 100%; transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s; }
+.card-inner { position: relative; z-index: 1; border-radius: 16px; background: var(--nm-bg-card-gradient); border: 1px solid var(--nm-line-soft); overflow: hidden; display: flex; flex-direction: column; height: 100%; transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s; }
 
 @media (hover: hover) {
-  .product-card:hover .card-inner { transform: translateY(-4px); border-color: rgba(197,160,89,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .product-card:hover .card-inner { transform: translateY(-4px); border-color: var(--nm-line-gold-soft); box-shadow: var(--nm-shadow-card); }
   .product-card:hover .card-image { transform: scale(1.05); }
   .product-card:hover .title-underline { width: 34px; }
 }
@@ -1445,17 +1446,17 @@ const renderStars = (rating) => {
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: radial-gradient(circle at 50% 35%, rgba(197,160,89,0.06), transparent 65%);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--nm-gold) 6%, transparent), transparent 65%);
 }
 .card-image {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 12px 26px rgba(0,0,0,0.4));
+  filter: drop-shadow(0 12px 26px var(--nm-image-shadow-color));
   transition: transform 0.5s ease;
 }
 
-.discount-tag { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 9px; border-radius: 9px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-size: 0.7rem; font-weight: 800; box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+.discount-tag { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 4px 9px; border-radius: 9px; background: var(--nm-discount-bg); color: var(--nm-badge-red-text); font-size: 0.7rem; font-weight: 800; box-shadow: var(--nm-discount-shadow); }
 .wishlist-heart {
   position: absolute; top: 10px; right: 10px; z-index: 4;
   width: 36px !important; height: 36px !important; border-radius: 50% !important;
@@ -1480,7 +1481,7 @@ const renderStars = (rating) => {
 .product-title {
   font-size: clamp(0.82rem, 1vw, 0.95rem);
   font-weight: 700;
-  color: #f0f0f0;
+  color: var(--nm-text);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -1492,28 +1493,28 @@ const renderStars = (rating) => {
   width: 28px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #c5a059, transparent);
+  background: linear-gradient(90deg, var(--nm-gold), transparent);
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .desc-box {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--nm-line);
   border-radius: 10px;
   padding: 8px 10px 9px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--nm-bg-subtle);
 }
 
 .desc-label {
   display: inline-block;
   font-size: 0.6rem;
-  color: #c5a059;
+  color: var(--nm-gold);
   letter-spacing: 1px;
   margin-bottom: 4px;
 }
 
 .short-desc {
   font-size: clamp(0.7rem, 0.85vw, 0.78rem);
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--nm-text-dim);
   line-height: 1.6;
   margin: 0;
   display: -webkit-box;
@@ -1529,7 +1530,7 @@ const renderStars = (rating) => {
   gap: 8px;
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--nm-line-soft);
 }
 
 .card-price-box {
@@ -1541,7 +1542,7 @@ const renderStars = (rating) => {
 
 .price-old {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--nm-text-faint);
   text-decoration: line-through;
   line-height: 1;
 }
@@ -1555,19 +1556,19 @@ const renderStars = (rating) => {
 
 .price-prefix {
   font-size: 0.75rem;
-  color: #c5a059;
+  color: var(--nm-gold);
   font-weight: 600;
 }
 
 .price-amount {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .price-currency {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--nm-text-dim);
   font-weight: 400;
 }
 
@@ -1577,7 +1578,7 @@ const renderStars = (rating) => {
   gap: 6px;
   padding: 7px 12px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #2bbf9e, #1a8f78);
+  background: var(--nm-teal-gradient);
   border: none;
   color: #fff;
   text-decoration: none;
@@ -1591,7 +1592,7 @@ const renderStars = (rating) => {
 .view-btn:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(43, 191, 158, 0.3);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--nm-teal) 30%, transparent);
 }
 
 .view-arrow {
@@ -1617,7 +1618,7 @@ const renderStars = (rating) => {
   100% { background-position: 600px 0; }
 }
 .skeleton-pulse {
-  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 75%);
+  background: var(--nm-skeleton-gradient);
   background-size: 1200px 100%;
   animation: shimmer 1.4s infinite linear;
 }
@@ -1643,12 +1644,12 @@ const renderStars = (rating) => {
   height: 100px;
   margin: 0 auto 24px;
   border-radius: 50%;
-  background: rgba(var(--accent-rgb), 0.06);
-  border: 1px solid rgba(var(--accent-rgb), 0.12);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 12%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .empty-state h3 {
@@ -1679,7 +1680,7 @@ const renderStars = (rating) => {
   padding: 14px 28px;
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: #000;
+  color: var(--nm-text-on-gold);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
@@ -1688,7 +1689,7 @@ const renderStars = (rating) => {
 
 .empty-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .empty-btn-outline {
@@ -1707,9 +1708,9 @@ const renderStars = (rating) => {
 }
 
 .empty-btn-outline:hover {
-  border-color: rgba(239,68,68,0.4);
-  color: #ef4444;
-  background: rgba(239,68,68,0.05);
+  border-color: color-mix(in srgb, var(--nm-danger) 40%, transparent);
+  color: var(--nm-danger);
+  background: var(--nm-danger-soft);
 }
 
 /* ═══════════════════════════════════════
@@ -1762,11 +1763,11 @@ const renderStars = (rating) => {
   font-size: 0.78rem;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
   margin-bottom: 12px;
   padding: 4px 14px;
   border-radius: 6px;
-  background: rgba(var(--accent-rgb), 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .cta-text h2 {
@@ -1797,7 +1798,7 @@ const renderStars = (rating) => {
   padding: 16px 32px;
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: #000;
+  color: var(--nm-text-on-gold);
   text-decoration: none;
   font-weight: 700;
   font-size: 0.95rem;
@@ -1807,7 +1808,7 @@ const renderStars = (rating) => {
 
 .cta-btn-primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 40px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .cta-btn-primary svg {
@@ -1834,10 +1835,23 @@ const renderStars = (rating) => {
   white-space: nowrap;
 }
 
+/* light theme accents */
+html[data-theme='light'] .collection-page {
+  --accent-ink: color-mix(in srgb, var(--accent) 35%, #2b1d08);
+}
+html[data-theme='light'] .campaign-banner {
+  --cmp-ink: color-mix(in srgb, var(--cmp, var(--accent)) 35%, #2b1d08);
+}
+.empty-circle.is-error {
+  color: var(--nm-danger);
+  border-color: color-mix(in srgb, var(--nm-danger) 30%, transparent);
+  background: color-mix(in srgb, var(--nm-danger) 6%, transparent);
+}
+
 .cta-btn-secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.05);
+  border-color: var(--accent-ink);
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
 /* ═══════════════════════════════════════
@@ -1969,7 +1983,7 @@ const renderStars = (rating) => {
 .cta-btn-primary:focus-visible,
 .search-input:focus-visible,
 .search-clear:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 

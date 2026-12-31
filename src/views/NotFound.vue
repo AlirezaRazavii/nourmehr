@@ -65,9 +65,9 @@ const goToProducts = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at top, rgba(197, 160, 89, 0.15), transparent 50%),
-              #050814;
-  color: #fff;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--nm-gold) 15%, transparent), transparent 50%),
+              var(--nm-bg);
+  color: var(--nm-text);
   direction: rtl;
   padding: 40px 20px;
 }
@@ -84,7 +84,7 @@ const goToProducts = () => {
 .error-code {
   font-size: 8rem;
   font-weight: 900;
-  background: linear-gradient(135deg, rgba(197, 160, 89, 0.3), transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nm-gold) 30%, transparent), transparent);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -130,40 +130,40 @@ h1 {
 
 .btn.primary {
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
-  box-shadow: 0 8px 25px rgba(197, 160, 89, 0.35);
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
+  box-shadow: 0 8px 25px color-mix(in srgb, var(--nm-gold) 35%, transparent);
 }
 
 .btn.primary:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 35px rgba(197, 160, 89, 0.5);
+  box-shadow: 0 12px 35px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .btn.secondary {
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--nm-line-strong);
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
 }
 
 .btn.secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(197, 160, 89, 0.5);
-  color: #facc6b;
+  background: var(--nm-bg-hover);
+  border-color: var(--nm-gold-border-hover);
+  color: var(--nm-gold-light);
 }
 
 .help-text {
   margin-top: 40px;
   padding: 24px;
   border-radius: 16px;
-  background: rgba(5, 8, 20, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nm-bg-card);
+  border: 1px solid var(--nm-line);
 }
 
 .help-text p {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   margin: 0 0 12px;
 }
 

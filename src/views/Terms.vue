@@ -418,58 +418,58 @@ watch(locale, applySeo)
 .legal-page {
   min-height: 100vh;
   padding: clamp(40px, 6vw, 80px) clamp(14px, 4vw, 48px) clamp(60px, 8vw, 100px);
-  background: #040609;
-  color: #fff;
+  background: var(--nm-bg-section);
+  color: var(--nm-text);
   position: relative;
   overflow-x: hidden;
   font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
 }
 
 /* هاله‌های طلایی پس‌زمینه */
-.bg-glow { position: absolute; top: -12%; inset-inline-end: -8%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(197,160,89,0.16), transparent 70%); pointer-events: none; }
-.bg-glow.second { top: auto; bottom: 5%; inset-inline-end: auto; inset-inline-start: -10%; background: radial-gradient(circle, rgba(197,160,89,0.09), transparent 70%); }
+.bg-glow { position: absolute; top: -12%; inset-inline-end: -8%; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--nm-gold) 16%, transparent), transparent 70%); pointer-events: none; }
+.bg-glow.second { top: auto; bottom: 5%; inset-inline-end: auto; inset-inline-start: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--nm-gold) 9%, transparent), transparent 70%); }
 
 .legal-container { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 22px; }
 
 /* سربرگ */
 .legal-hero { text-align: center; }
-.hero-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: rgba(197,160,89,0.08); border: 1px solid rgba(197,160,89,0.25); font-size: 0.72rem; letter-spacing: 3px; color: #c5a059; margin-bottom: 18px; }
-.hero-badge .dot { width: 4px; height: 4px; border-radius: 50%; background: #c5a059; }
-.legal-hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0; background: linear-gradient(135deg, #fff 30%, #c5a059 70%, #fff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.updated { margin: 12px 0 0; font-size: 0.78rem; color: rgba(197,160,89,0.75); }
-.intro { margin: 16px auto 0; max-width: 680px; font-size: clamp(0.85rem, 1.8vw, 0.95rem); line-height: 2; color: rgba(255,255,255,0.6); text-align: start; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 16px 20px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: var(--nm-gold-soft); border: 1px solid var(--nm-line-gold); font-size: 0.72rem; letter-spacing: 3px; color: var(--nm-gold); margin-bottom: 18px; }
+.hero-badge .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--nm-gold); }
+.legal-hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0; background: linear-gradient(135deg, var(--nm-text) 30%, var(--nm-gold) 70%, var(--nm-text) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.updated { margin: 12px 0 0; font-size: 0.78rem; color: color-mix(in srgb, var(--nm-gold) 75%, transparent); }
+.intro { margin: 16px auto 0; max-width: 680px; font-size: clamp(0.85rem, 1.8vw, 0.95rem); line-height: 2; color: var(--nm-text-dim); text-align: start; background: var(--nm-bg-subtle); border: 1px solid var(--nm-line); border-radius: 16px; padding: 16px 20px; }
 
-.glass { background: linear-gradient(165deg, rgba(18,22,36,0.85), rgba(8,10,18,0.92)); border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; }
+.glass { background: var(--nm-bg-card-gradient); border: 1px solid var(--nm-line); border-radius: 18px; }
 
 /* فهرست مطالب */
 .toc { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-.toc-title { font-size: 0.85rem; font-weight: 700; color: #f5d78e; }
+.toc-title { font-size: 0.85rem; font-weight: 700; color: var(--nm-gold-light); }
 .toc-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 18px; }
-.toc-items a { font-size: 0.82rem; color: rgba(255,255,255,0.62); text-decoration: none; transition: color 0.25s ease; cursor: pointer; }
-.toc-items a:hover { color: #f5d78e; }
+.toc-items a { font-size: 0.82rem; color: var(--nm-text-dim); text-decoration: none; transition: color 0.25s ease; cursor: pointer; }
+.toc-items a:hover { color: var(--nm-gold-light); }
 
 /* بخش‌ها */
-.legal-section { scroll-margin-top: 96px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: clamp(16px, 2.4vw, 26px); }
-.legal-section h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 700; color: #f0f0f0; margin: 0 0 14px; }
-.sec-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; color: #f5d78e; background: rgba(197,160,89,0.12); border: 1px solid rgba(197,160,89,0.3); }
-.legal-text { font-size: clamp(0.84rem, 1.7vw, 0.92rem); line-height: 2.1; color: rgba(255,255,255,0.65); margin: 0 0 12px; }
+.legal-section { scroll-margin-top: 96px; background: var(--nm-bg-subtle); border: 1px solid var(--nm-line-soft); border-radius: 16px; padding: clamp(16px, 2.4vw, 26px); }
+.legal-section h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 700; color: var(--nm-text); margin: 0 0 14px; }
+.sec-num { flex-shrink: 0; width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 800; color: var(--nm-gold-light); background: var(--nm-gold-soft); border: 1px solid var(--nm-line-gold); }
+.legal-text { font-size: clamp(0.84rem, 1.7vw, 0.92rem); line-height: 2.1; color: var(--nm-text-dim); margin: 0 0 12px; }
 .legal-text:last-child { margin-bottom: 0; }
 .legal-list { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.legal-list li { position: relative; padding-inline-start: 22px; font-size: clamp(0.84rem, 1.7vw, 0.92rem); line-height: 1.95; color: rgba(255,255,255,0.65); }
-.legal-list li::before { content: '◆'; position: absolute; inset-inline-start: 0; top: 1px; font-size: 0.5rem; color: rgba(197,160,89,0.75); }
+.legal-list li { position: relative; padding-inline-start: 22px; font-size: clamp(0.84rem, 1.7vw, 0.92rem); line-height: 1.95; color: var(--nm-text-dim); }
+.legal-list li::before { content: '◆'; position: absolute; inset-inline-start: 0; top: 1px; font-size: 0.5rem; color: color-mix(in srgb, var(--nm-gold) 75%, transparent); }
 
 /* کارت تماس */
 .contact-card { padding: clamp(18px, 2.6vw, 28px); }
-.contact-card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 700; color: #f5d78e; margin: 0 0 10px; }
-.contact-diamond { font-size: 0.6rem; color: #c5a059; }
-.contact-intro { font-size: 0.87rem; line-height: 1.9; color: rgba(255,255,255,0.6); margin: 0 0 16px; }
+.contact-card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 700; color: var(--nm-gold-light); margin: 0 0 10px; }
+.contact-diamond { font-size: 0.6rem; color: var(--nm-gold); }
+.contact-intro { font-size: 0.87rem; line-height: 1.9; color: var(--nm-text-dim); margin: 0 0 16px; }
 .contact-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .contact-list li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 0.88rem; }
-.contact-label { color: rgba(255,255,255,0.5); }
-.contact-list a { color: #f5d78e; text-decoration: none; border-bottom: 1px dashed rgba(197,160,89,0.4); transition: color 0.25s ease, border-color 0.25s ease; }
-.contact-list a:hover { color: #fff; border-color: rgba(255,255,255,0.5); }
-.contact-value { color: #f5d78e; }
-.contact-hint { flex-basis: 100%; font-size: 0.74rem; color: rgba(255,255,255,0.35); }
+.contact-label { color: var(--nm-text-dim); }
+.contact-list a { color: var(--nm-gold-light); text-decoration: none; border-bottom: 1px dashed var(--nm-line-gold); transition: color 0.25s ease, border-color 0.25s ease; }
+.contact-list a:hover { color: var(--nm-text); border-color: var(--nm-line-strong); }
+.contact-value { color: var(--nm-gold-light); }
+.contact-hint { flex-basis: 100%; font-size: 0.74rem; color: var(--nm-text-faint); }
 
 @media (max-width: 640px) {
   .toc-items { grid-template-columns: 1fr; }

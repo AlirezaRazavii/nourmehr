@@ -33,13 +33,28 @@
   --nm-bg-hover: rgba(255, 255, 255, 0.07);
   --nm-bg-active: rgba(197, 160, 89, 0.16);
   --nm-bg-nav: rgba(6, 9, 20, 0.96);
-  --nm-bg-footer: #070b18;
+  --nm-bg-footer: #050814;
+  --nm-bg-section: #040609;
+  --nm-bg-subtle: rgba(255, 255, 255, 0.02);
+  --nm-chip-bg: rgba(0, 0, 0, 0.35);
+  --nm-bg-card-gradient: linear-gradient(165deg, rgba(18, 22, 36, 0.95), rgba(8, 10, 18, 0.98));
+  --nm-bg-input-solid: #0f172a;
+  --nm-popover-bg: #0a0d18;
+  --nm-mega-bg: #080b16;
+  --nm-nav-drawer-bg: #070a14;
   --nm-overlay: rgba(0, 0, 0, 0.65);
 
   /* خطوط و متن */
   --nm-line-soft: rgba(255, 255, 255, 0.06);
   --nm-line-gold: rgba(197, 160, 89, 0.35);
+  --nm-line-gold-soft: rgba(197, 160, 89, 0.18);
+  --nm-line-gold-strong: rgba(197, 160, 89, 0.55);
+  --nm-popover-border: rgba(197, 160, 89, 0.22);
+  --nm-nav-drawer-border: rgba(197, 160, 89, 0.16);
   --nm-text-on-gold: #0a0a0a;
+  --nm-on-image-text: #ffffff;
+  --nm-on-image-accent: #f5d78e;
+  --nm-gold-hover: #ffe08a;
 
   /* وضعیت‌ها */
   --nm-success: #34d399;
@@ -48,16 +63,34 @@
   --nm-danger-soft: rgba(248, 113, 113, 0.12);
   --nm-warning: #fbbf24;
   --nm-warning-soft: rgba(251, 191, 36, 0.12);
+  --nm-badge-red-bg: #ef4444;
+  --nm-badge-red-text: #ffffff;
+  --nm-discount-bg: linear-gradient(135deg, #ef4444, #b91c1c);
+  --nm-discount-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
 
   /* پس‌زمینه و سایه‌های سراسری */
   --nm-page-bg: radial-gradient(circle at top, #141a24, #070a0f);
   --nm-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.3);
   --nm-shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.4);
   --nm-shadow-lift: 0 15px 40px rgba(0, 0, 0, 0.2);
+  --nm-nav-shadow: 0 6px 28px rgba(0, 0, 0, 0.45);
+  --nm-nav-shadow-shrunk: 0 8px 34px rgba(0, 0, 0, 0.6);
+  --nm-popover-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+  --nm-popup-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --nm-popup-mix: #ffffff;
+  --nm-popup-media-top: rgba(5, 8, 16, 0.45);
+  --nm-mega-shadow: 0 26px 60px rgba(0, 0, 0, 0.75);
+  --nm-nav-drawer-shadow: -18px 0 50px rgba(0, 0, 0, 0.6);
+  --nm-nav-drawer-shadow-ltr: 18px 0 50px rgba(0, 0, 0, 0.6);
+  --nm-card-hover-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(197, 160, 89, 0.05);
+  --nm-image-shadow-color: rgba(0, 0, 0, 0.4);
   --nm-gold-border-hover: rgba(212, 175, 55, 0.5);
+  --nm-gold-gradient: linear-gradient(135deg, #c5a059, #8f7032);
   --nm-drawer-bg: linear-gradient(165deg, rgba(18, 22, 36, 0.98), rgba(8, 10, 18, 0.99));
   --nm-teal-gradient: linear-gradient(135deg, #2bbf9e, #1a8f78);
+  --nm-success-gradient: linear-gradient(135deg, #4ade80, #22c55e);
   --nm-switch-bg: rgba(255, 255, 255, 0.12);
+  --nm-skeleton-gradient: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
 
   /* اسکرول‌بار و انتخاب متن */
   --nm-scrollbar-track: #0a0d14;
@@ -67,15 +100,35 @@
   --nm-selection-color: #fff;
 
   /* هیرو و بخش‌های تصویری برند */
-  --nm-hero-bg: linear-gradient(180deg, #0a0f24, #050814);
-  --nm-hero-veil: linear-gradient(180deg, rgba(5, 8, 20, 0.1), rgba(5, 8, 20, 0.85));
+  --nm-hero-bg: #050814;
+  --nm-hero-veil: radial-gradient(120% 90% at 50% 0%, rgba(5, 8, 20, 0.15), rgba(5, 8, 20, 0.78) 78%), linear-gradient(to bottom, rgba(5, 8, 20, 0.35), rgba(5, 8, 20, 0.06) 40%, rgba(5, 8, 20, 0.92));
   --nm-hero-title-from: #ffffff;
-  --nm-hero-title-to: #facc6b;
-  --nm-hero-text: #f4f6fb;
-  --nm-hero-muted: rgba(244, 246, 251, 0.62);
-  --nm-hero-control-bg: rgba(5, 8, 20, 0.55);
-  --nm-hero-control-border: rgba(255, 255, 255, 0.16);
-  --nm-hero-control-text: #f4f6fb;
+  --nm-hero-text: #f2f2f4;
+  --nm-hero-muted: rgba(242, 242, 244, 0.58);
+  --nm-hero-control-bg: rgba(255, 255, 255, 0.05);
+  --nm-hero-control-border: rgba(255, 255, 255, 0.14);
+  --nm-hero-control-text: rgba(255, 255, 255, 0.72);
+  --nm-hero-dot-bg: rgba(255, 255, 255, 0.16);
+  --nm-hero-dot-hover: rgba(255, 255, 255, 0.3);
+  --nm-hero-shot-shadow: 0 26px 46px rgba(0, 0, 0, 0.55);
+  --nm-hero-ground-shadow: rgba(0, 0, 0, 0.5);
+  --nm-hero-skeleton-border: rgba(255, 255, 255, 0.12);
+  --nm-gold-panel-light: #e7ca8f;
+  --nm-gold-panel: #d8b46a;
+  --nm-gold-panel-dark: #b6974f;
+  --nm-gold-panel-line: rgba(216, 180, 106, 0.22);
+  --nm-gold-panel-border: rgba(33, 23, 5, 0.2);
+  --nm-gold-panel-ink: #211705;
+  --nm-gold-panel-ink-soft: rgba(33, 23, 5, 0.74);
+  --nm-footer-glow: radial-gradient(circle at top left, rgba(197, 160, 89, 0.18), transparent 55%), radial-gradient(circle at top right, rgba(92, 196, 218, 0.1), transparent 55%);
+  --nm-grid-line: rgba(255, 255, 255, 0.012);
+  --nm-image-scrim: linear-gradient(to top, rgba(4, 6, 14, 0.94), rgba(4, 6, 14, 0.3));
+  --nm-image-badge-bg: rgba(0, 0, 0, 0.5);
+  --nm-image-badge-border: rgba(255, 255, 255, 0.08);
+  --nm-tile-scrim: linear-gradient(to top, rgba(3, 5, 11, 0.94) 0%, rgba(3, 5, 11, 0.72) 26%, rgba(3, 5, 11, 0.1) 58%, rgba(3, 5, 11, 0.3) 100%);
+  --nm-tile-text-shadow: 0 3px 18px rgba(0, 0, 0, 0.85);
+  --nm-media-hero-overlay: linear-gradient(to top, rgba(6, 8, 13, 0.94) 0%, rgba(6, 8, 13, 0.66) 46%, transparent 100%);
+  --nm-media-title-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 
   /* پنل مدیریت (زمینه خنثی‌تر در روشن) */
   --nm-bg-admin: #050814;
@@ -113,12 +166,27 @@
   --nm-bg-active: rgba(169, 127, 47, 0.12);
   --nm-bg-nav: rgba(250, 247, 240, 0.94);
   --nm-bg-footer: #f3eee2;
+  --nm-bg-section: #f6f1e6;
+  --nm-bg-subtle: rgba(60, 50, 30, 0.03);
+  --nm-chip-bg: rgba(60, 50, 30, 0.06);
+  --nm-bg-card-gradient: linear-gradient(165deg, #ffffff, #fbf7ee);
+  --nm-bg-input-solid: #ffffff;
+  --nm-popover-bg: #ffffff;
+  --nm-mega-bg: #fffdf8;
+  --nm-nav-drawer-bg: #fbf8f2;
   --nm-overlay: rgba(35, 32, 26, 0.42);
 
   /* خطوط و متن */
   --nm-line-soft: rgba(60, 50, 30, 0.08);
   --nm-line-gold: rgba(169, 127, 47, 0.35);
-  --nm-text-on-gold: #1a1206;
+  --nm-line-gold-soft: rgba(169, 127, 47, 0.22);
+  --nm-line-gold-strong: rgba(169, 127, 47, 0.55);
+  --nm-popover-border: rgba(169, 127, 47, 0.24);
+  --nm-nav-drawer-border: rgba(169, 127, 47, 0.2);
+  --nm-text-on-gold: #0a0a0a;
+  --nm-on-image-text: #ffffff;
+  --nm-on-image-accent: #f5d78e;
+  --nm-gold-hover: #7d5f1f;
 
   /* وضعیت‌ها */
   --nm-success: #0f7b4f;
@@ -127,16 +195,34 @@
   --nm-danger-soft: rgba(192, 57, 43, 0.09);
   --nm-warning: #a16207;
   --nm-warning-soft: rgba(161, 98, 7, 0.1);
+  --nm-badge-red-bg: #ef4444;
+  --nm-badge-red-text: #ffffff;
+  --nm-discount-bg: linear-gradient(135deg, #ef4444, #b91c1c);
+  --nm-discount-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
 
   /* پس‌زمینه و سایه‌های سراسری */
   --nm-page-bg: radial-gradient(circle at top, #fffdf8, #faf7f0);
   --nm-shadow-card: 0 10px 30px rgba(60, 50, 30, 0.1);
   --nm-shadow-hover: 0 15px 40px rgba(60, 50, 30, 0.16);
   --nm-shadow-lift: 0 15px 40px rgba(60, 50, 30, 0.12);
+  --nm-nav-shadow: 0 6px 24px rgba(60, 50, 30, 0.12);
+  --nm-nav-shadow-shrunk: 0 8px 28px rgba(60, 50, 30, 0.16);
+  --nm-popover-shadow: 0 20px 48px rgba(60, 50, 30, 0.18);
+  --nm-popup-shadow: 0 32px 80px -12px rgba(60, 50, 30, 0.22), 0 8px 24px rgba(60, 50, 30, 0.12), 0 0 0 1px rgba(60, 50, 30, 0.06);
+  --nm-popup-mix: #23201a;
+  --nm-popup-media-top: rgba(250, 247, 240, 0.35);
+  --nm-mega-shadow: 0 26px 60px rgba(60, 50, 30, 0.2);
+  --nm-nav-drawer-shadow: -18px 0 40px rgba(60, 50, 30, 0.18);
+  --nm-nav-drawer-shadow-ltr: 18px 0 40px rgba(60, 50, 30, 0.18);
+  --nm-card-hover-shadow: 0 18px 40px rgba(60, 50, 30, 0.14), 0 0 24px rgba(169, 127, 47, 0.08);
+  --nm-image-shadow-color: rgba(60, 50, 30, 0.16);
   --nm-gold-border-hover: rgba(169, 127, 47, 0.5);
+  --nm-gold-gradient: linear-gradient(135deg, #d8b46a, #b08a3a);
   --nm-drawer-bg: linear-gradient(165deg, #ffffff, #f6f1e6);
   --nm-teal-gradient: linear-gradient(135deg, #14917a, #0f6f5d);
+  --nm-success-gradient: linear-gradient(135deg, #4ade80, #22c55e);
   --nm-switch-bg: rgba(60, 50, 30, 0.2);
+  --nm-skeleton-gradient: linear-gradient(90deg, rgba(60, 50, 30, 0.04), rgba(60, 50, 30, 0.09), rgba(60, 50, 30, 0.04));
 
   /* اسکرول‌بار و انتخاب متن */
   --nm-scrollbar-track: #f0eadc;
@@ -147,14 +233,34 @@
 
   /* هیرو و بخش‌های تصویری برند */
   --nm-hero-bg: linear-gradient(180deg, #fffdf8, #f3eee2);
-  --nm-hero-veil: linear-gradient(180deg, rgba(250, 247, 240, 0.05), rgba(250, 247, 240, 0.85));
+  --nm-hero-veil: radial-gradient(120% 90% at 50% 0%, rgba(250, 247, 240, 0.25), rgba(250, 247, 240, 0.82) 78%), linear-gradient(to bottom, rgba(250, 247, 240, 0.35), rgba(250, 247, 240, 0.1) 40%, rgba(250, 247, 240, 0.94));
   --nm-hero-title-from: #23201a;
-  --nm-hero-title-to: #a97f2f;
   --nm-hero-text: #23201a;
   --nm-hero-muted: rgba(35, 32, 26, 0.65);
-  --nm-hero-control-bg: rgba(255, 255, 255, 0.75);
+  --nm-hero-control-bg: rgba(255, 255, 255, 0.78);
   --nm-hero-control-border: rgba(60, 50, 30, 0.16);
   --nm-hero-control-text: #23201a;
+  --nm-hero-dot-bg: rgba(60, 50, 30, 0.18);
+  --nm-hero-dot-hover: rgba(60, 50, 30, 0.32);
+  --nm-hero-shot-shadow: 0 26px 46px rgba(60, 50, 30, 0.16);
+  --nm-hero-ground-shadow: rgba(60, 50, 30, 0.16);
+  --nm-hero-skeleton-border: rgba(60, 50, 30, 0.15);
+  --nm-gold-panel-light: #e7ca8f;
+  --nm-gold-panel: #d8b46a;
+  --nm-gold-panel-dark: #b6974f;
+  --nm-gold-panel-line: rgba(169, 127, 47, 0.22);
+  --nm-gold-panel-border: rgba(33, 23, 5, 0.2);
+  --nm-gold-panel-ink: #211705;
+  --nm-gold-panel-ink-soft: rgba(33, 23, 5, 0.74);
+  --nm-footer-glow: radial-gradient(circle at top left, rgba(169, 127, 47, 0.12), transparent 55%), radial-gradient(circle at top right, rgba(20, 145, 122, 0.08), transparent 55%);
+  --nm-grid-line: rgba(60, 50, 30, 0.05);
+  --nm-image-scrim: linear-gradient(to top, rgba(4, 6, 14, 0.94), rgba(4, 6, 14, 0.3));
+  --nm-image-badge-bg: rgba(0, 0, 0, 0.5);
+  --nm-image-badge-border: rgba(255, 255, 255, 0.08);
+  --nm-tile-scrim: linear-gradient(to top, rgba(250, 247, 240, 0.97) 0%, rgba(250, 247, 240, 0.86) 26%, rgba(250, 247, 240, 0.22) 58%, rgba(250, 247, 240, 0.38) 100%);
+  --nm-tile-text-shadow: 0 2px 12px rgba(250, 247, 240, 0.9);
+  --nm-media-hero-overlay: linear-gradient(to top, rgba(250, 247, 240, 0.97) 0%, rgba(250, 247, 240, 0.86) 46%, transparent 100%);
+  --nm-media-title-shadow: 0 2px 18px rgba(250, 247, 240, 0.65);
 
   /* پنل مدیریت (زمینه خنثی‌تر در روشن) */
   --nm-bg-admin: #f5f3ee;

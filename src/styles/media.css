@@ -38,7 +38,7 @@
 }
 .nm-cover-hero:hover {
   border-color: color-mix(in srgb, var(--nm-gold) 55%, transparent);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--nm-shadow-hover);
   transform: translateY(-4px);
 }
 .nm-cover-hero:focus-visible { outline: 2px solid var(--nm-gold); }
@@ -105,8 +105,8 @@
   margin-inline-start: auto;
   padding: 9px 20px;
   border-radius: 999px;
-  background: linear-gradient(120deg, var(--nm-gold), var(--nm-gold-light));
-  color: #0a0d14;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
@@ -390,8 +390,7 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 }
 .nm-badge.news { background: var(--nm-blue-soft); color: var(--nm-blue); border-color: color-mix(in srgb, var(--nm-blue) 35%, transparent); }
 .nm-badge.event { background: var(--nm-teal-soft); color: var(--nm-teal); border-color: color-mix(in srgb, var(--nm-teal) 35%, transparent); }
-.nm-badge.cat { background: rgba(255, 255, 255, 0.07); color: var(--nm-text-dim); border-color: var(--nm-line); }
-[data-theme='light'] .nm-badge.cat { background: rgba(60, 50, 30, 0.06); }
+.nm-badge.cat { background: var(--nm-chip-bg); color: var(--nm-text-dim); border-color: var(--nm-line); }
 
 /* ------------------------------- اسکلتون ------------------------------- */
 .nm-skeleton {
@@ -440,7 +439,7 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-article-hero.no-img {
   min-height: 0;
   background:
-    radial-gradient(600px 200px at 15% 0%, rgba(197, 160, 89, 0.12), transparent 70%),
+    radial-gradient(600px 200px at 15% 0%, color-mix(in srgb, var(--nm-gold) 12%, transparent), transparent 70%),
     var(--nm-surface);
 }
 .nm-article-hero-overlay {
@@ -539,7 +538,7 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-prose h3 { margin: 1.4em 0 0.6em; font-size: 1.22rem; line-height: 1.55; }
 .nm-prose h4 { margin: 1.2em 0 0.5em; font-size: 1.06rem; line-height: 1.6; color: var(--nm-text); }
 /* ⭐ هایلایت متن (mark) */
-.nm-prose mark { background: rgba(197,160,89,.28); color: inherit; padding: 1px 4px; border-radius: 5px; }
+.nm-prose mark { background: color-mix(in srgb, var(--nm-gold) 28%, transparent); color: inherit; padding: 1px 4px; border-radius: 5px; }
 .nm-prose s, .nm-prose del { opacity: .65; }
 .nm-prose ul, .nm-prose ol { margin: 0 0 1.5em; padding-inline-start: 1.6em; }
 .nm-prose li { margin-bottom: 0.5em; }
@@ -617,9 +616,9 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-links-head-ico {
   width: 36px; height: 36px; border-radius: 11px; flex: none;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #0a0d14;
-  box-shadow: 0 6px 16px -6px rgba(197, 160, 89, 0.55);
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--nm-gold) 55%, transparent);
 }
 .nm-links-head h2 { font-size: 1.18rem; margin: 0; }
 .nm-links-head-line { flex: 1; height: 1px; background: linear-gradient(to left, color-mix(in srgb, var(--nm-gold) 55%, transparent), transparent); }
@@ -668,8 +667,8 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
   transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease;
 }
 .nm-link-card:hover .nm-link-arrow {
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #0a0d14;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   transform: translateX(-4px);
 }
 [dir='ltr'] .nm-link-card:hover .nm-link-arrow { transform: translateX(4px); }

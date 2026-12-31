@@ -298,7 +298,7 @@ onUnmounted(() => {
           role="dialog"
           :aria-modal="current.layout === 'modal' ? 'true' : undefined"
           :aria-label="current.title || 'popup'"
-          :style="{ '--nm-accent': current.themeColor || '#c5a059' }"
+          :style="{ '--nm-accent': current.themeColor || 'var(--nm-gold)' }"
         >
           <button
             ref="closeBtn"
@@ -356,7 +356,7 @@ onUnmounted(() => {
                   :starts-at="current.campaign.startsAt"
                   :server-time="store.serverTime"
                   :label="current.campaign.countdownLabel || t('popup_ends_in')"
-                  :color="current.themeColor || '#c5a059'"
+                  :color="current.themeColor || 'var(--nm-gold)'"
                   @finished="close(false)"
                 />
               </div>
@@ -396,7 +396,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: radial-gradient(90% 70% at 50% 40%, rgba(5, 8, 20, 0.55), rgba(3, 5, 10, 0.84));
+  background: var(--nm-overlay);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   overflow-y: auto;
@@ -447,21 +447,18 @@ onUnmounted(() => {
 
 /* ───── کارت ───── */
 .nm-popup-card {
-  --nm-ink: #0b101d;
+  --nm-ink: var(--nm-bg-elevated);
   --nm-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Crect x='10' y='10' width='36' height='36'/%3E%3Crect x='10' y='10' width='36' height='36' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='6'/%3E%3Cpath d='M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E");
   position: relative;
   isolation: isolate;
-  color: #fff;
+  color: var(--nm-text);
   background:
     radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--nm-accent) 15%, transparent), transparent 62%),
     radial-gradient(100% 60% at 50% 100%, color-mix(in srgb, var(--nm-accent) 6%, transparent), transparent 70%),
     var(--nm-ink);
-  border: 1px solid color-mix(in srgb, var(--nm-accent) 32%, rgba(255, 255, 255, 0.08));
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 32%, var(--nm-line));
   border-radius: var(--nm-radius, 22px);
-  box-shadow:
-    0 32px 80px -12px rgba(0, 0, 0, 0.72),
-    0 8px 24px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--nm-popup-shadow);
   overflow: hidden;
   font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
   line-height: 1.7;
@@ -514,9 +511,9 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--nm-accent) 26%, rgba(255, 255, 255, 0.12));
-  background: rgba(7, 10, 20, 0.55);
-  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 26%, var(--nm-line));
+  background: var(--nm-bg-glass);
+  color: var(--nm-text);
   font-size: 0;
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -537,7 +534,7 @@ onUnmounted(() => {
   position: relative;
   z-index: 1;
   overflow: hidden;
-  background: #080b14;
+  background: var(--nm-bg-soft);
 }
 .nm-popup-media img {
   display: block;
@@ -551,8 +548,8 @@ onUnmounted(() => {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(5, 8, 16, 0.45), transparent 32%),
-    linear-gradient(to top, var(--nm-ink, #0b101d) 0%, rgba(11, 16, 29, 0.7) 16%, transparent 50%);
+    linear-gradient(to bottom, var(--nm-popup-media-top), transparent 32%),
+    linear-gradient(to top, var(--nm-ink) 0%, color-mix(in srgb, var(--nm-ink) 70%, transparent) 16%, transparent 50%);
 }
 
 .nm-popup-body {
@@ -580,7 +577,7 @@ onUnmounted(() => {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nm-accent) 72%, #fff);
+  color: color-mix(in srgb, var(--nm-accent) 72%, var(--nm-popup-mix));
 }
 .nm-popup-brand img { width: 18px; height: 18px; object-fit: contain; }
 [dir='rtl'] .nm-popup-brand { letter-spacing: 0.02em; font-size: 0.74rem; }
@@ -591,11 +588,11 @@ onUnmounted(() => {
   font-weight: 800;
   line-height: 1.5;
   letter-spacing: -0.01em;
-  background: linear-gradient(105deg, #ffffff 28%, color-mix(in srgb, var(--nm-accent) 72%, #fff) 100%);
+  background: linear-gradient(105deg, var(--nm-text) 28%, color-mix(in srgb, var(--nm-accent) 72%, var(--nm-popup-mix)) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #fff;
+  color: var(--nm-text);
   text-wrap: balance;
 }
 [dir='rtl'] .nm-popup-title { line-height: 1.6; letter-spacing: 0; }
@@ -623,7 +620,7 @@ onUnmounted(() => {
   width: 6px;
   height: 6px;
   transform: rotate(45deg);
-  border: 1px solid color-mix(in srgb, var(--nm-accent) 82%, #fff);
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 82%, var(--nm-popup-mix));
   background: color-mix(in srgb, var(--nm-accent) 25%, transparent);
 }
 
@@ -638,7 +635,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 0.9rem;
   line-height: 2;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--nm-text-dim);
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: pretty;
@@ -671,7 +668,7 @@ onUnmounted(() => {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nm-accent) 78%, #fff);
+  color: color-mix(in srgb, var(--nm-accent) 78%, var(--nm-popup-mix));
 }
 [dir='rtl'] .nm-code-label { letter-spacing: 0.02em; font-size: 0.72rem; }
 
@@ -691,7 +688,7 @@ onUnmounted(() => {
   letter-spacing: 0.16em;
   direction: ltr;
   text-align: center;
-  color: color-mix(in srgb, var(--nm-accent) 52%, #fff);
+  color: color-mix(in srgb, var(--nm-accent) 52%, var(--nm-popup-mix));
   text-shadow: 0 0 18px color-mix(in srgb, var(--nm-accent) 45%, transparent);
   user-select: all;
   white-space: nowrap;
@@ -706,7 +703,7 @@ onUnmounted(() => {
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, var(--nm-accent) 42%, transparent);
   background: color-mix(in srgb, var(--nm-accent) 12%, transparent);
-  color: color-mix(in srgb, var(--nm-accent) 70%, #fff);
+  color: color-mix(in srgb, var(--nm-accent) 70%, var(--nm-popup-mix));
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 700;
@@ -734,12 +731,12 @@ onUnmounted(() => {
   justify-content: center;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--nm-bg-input);
   border: 1px solid color-mix(in srgb, var(--nm-accent) 22%, transparent);
   gap: 10px;
 }
 .nm-popup-countdown :deep(.cmp-box) {
-  background: rgba(0, 0, 0, 0.42);
+  background: var(--nm-chip-bg);
   border: 1px solid color-mix(in srgb, var(--nm-accent) 16%, transparent);
 }
 
@@ -756,7 +753,7 @@ onUnmounted(() => {
   margin-top: 2px;
   padding: 12px 22px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--nm-accent) 55%, #fff);
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 55%, var(--nm-popup-mix));
   background: linear-gradient(135deg, color-mix(in srgb, var(--nm-accent) 52%, #fff) 0%, var(--nm-accent) 44%, color-mix(in srgb, var(--nm-accent) 78%, #2a1c05) 100%);
   color: #1a1305;
   font-family: inherit;
@@ -786,7 +783,7 @@ onUnmounted(() => {
     inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .nm-popup-cta:active { transform: scale(0.97); filter: brightness(0.98); }
-.nm-popup-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.nm-popup-cta:focus-visible { outline: 2px solid var(--nm-text); outline-offset: 2px; }
 
 .nm-cta-arrow { transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1); }
 .nm-popup-cta:hover .nm-cta-arrow { transform: translateX(3px); }
@@ -799,14 +796,14 @@ onUnmounted(() => {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--nm-text-faint);
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
   transition: color 0.18s ease;
 }
-.nm-popup-dismiss:hover { color: rgba(255, 255, 255, 0.85); background: transparent; filter: none; }
+.nm-popup-dismiss:hover { color: var(--nm-text); background: transparent; filter: none; }
 .nm-popup-dismiss:focus-visible { outline: 2px solid var(--nm-accent); outline-offset: 2px; }
 
 /* ───── نشان برند (بنر بالای صفحه) ───── */
@@ -817,9 +814,9 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.35));
+  background: var(--nm-bg-soft);
   border: 1px solid color-mix(in srgb, var(--nm-accent) 38%, transparent);
-  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 3px var(--nm-bg-input);
 }
 .nm-popup-emblem img { width: 34px; height: 34px; object-fit: contain; }
 
