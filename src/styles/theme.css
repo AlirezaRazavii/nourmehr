@@ -56,6 +56,7 @@
   --nm-text-on-gold: #0a0a0a;
   --nm-on-image-text: #ffffff;
   --nm-on-image-accent: #f5d78e;
+  --nm-on-image-danger: #fca5a5;
   --nm-gold-hover: #ffe08a;
 
   /* وضعیت‌ها */
@@ -148,6 +149,30 @@
   --nm-bg-admin: #050814;
   --nm-bg-admin-soft: #0a0f1c;
   --nm-bg-admin-card: rgba(15, 23, 42, 0.8);
+  --nm-admin-panel: rgba(255, 255, 255, 0.03);
+  --nm-admin-panel-solid: #0a0f24;
+  --nm-admin-modal: #0a0d14;
+  --nm-admin-dropdown: rgba(8, 10, 18, 0.97);
+  --nm-admin-glass: rgba(5, 8, 20, 0.9);
+  --nm-admin-sidebar-bg: rgba(5, 8, 20, 0.98);
+  --nm-admin-header-bg: rgba(5, 8, 20, 0.95);
+  --nm-admin-main-bg: radial-gradient(circle at top left, rgba(197, 160, 89, 0.03), transparent 50%), #050814;
+  --nm-admin-field-bg: rgba(0, 0, 0, 0.3);
+  --nm-admin-input-navy: rgba(5, 8, 20, 0.6);
+  --nm-admin-toast-bg: rgba(60, 70, 90, 0.95);
+  --nm-gold-deep: #8f7032;
+  --nm-on-accent-text: #ffffff;
+  --nm-danger-btn-gradient: linear-gradient(135deg, #ef4444, #b91c1c);
+  --nm-info-btn-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  --nm-success-btn-gradient: linear-gradient(135deg, #22c55e, #16a34a);
+  --nm-status-success-bright: #4ade80;
+  --nm-status-purple-bright: #a78bfa;
+  --nm-status-indigo: #818cf8;
+  --nm-status-indigo-bg: rgba(99, 102, 241, 0.15);
+  --nm-status-sky: #38bdf8;
+  --nm-status-sky-bg: rgba(56, 189, 248, 0.15);
+  --nm-status-pink: #f472b6;
+  --nm-status-pink-bg: rgba(236, 72, 153, 0.15);
 }
 
 [data-theme='light'] {
@@ -159,14 +184,14 @@
   --nm-line: rgba(60, 50, 30, 0.12);
   --nm-line-strong: rgba(60, 50, 30, 0.2);
   --nm-text: #23201a;
-  --nm-text-dim: rgba(35, 32, 26, 0.65);
-  --nm-text-faint: rgba(35, 32, 26, 0.45);
+  --nm-text-dim: rgba(35, 32, 26, 0.72);
+  --nm-text-faint: rgba(35, 32, 26, 0.64);
   --nm-gold: #a97f2f;
-  --nm-gold-light: #8a6a24;
+  --nm-gold-light: #6f5318;
   --nm-gold-soft: rgba(169, 127, 47, 0.12);
   --nm-teal: #14917a;
   --nm-teal-soft: rgba(20, 145, 122, 0.1);
-  --nm-blue: #2563eb;
+  --nm-blue: #1d4ed8;
   --nm-blue-soft: rgba(37, 99, 235, 0.1);
   --nm-shadow: 0 20px 40px rgba(60, 50, 30, 0.14);
   --nm-shadow-soft: 0 8px 24px rgba(60, 50, 30, 0.08);
@@ -202,25 +227,26 @@
   --nm-text-on-gold: #0a0a0a;
   --nm-on-image-text: #ffffff;
   --nm-on-image-accent: #f5d78e;
+  --nm-on-image-danger: #fca5a5;
   --nm-gold-hover: #7d5f1f;
 
   /* وضعیت‌ها */
-  --nm-success: #0f7b4f;
+  --nm-success: #0c6b45;
   --nm-success-soft: rgba(15, 123, 79, 0.1);
-  --nm-danger: #c0392b;
+  --nm-danger: #a93226;
   --nm-danger-soft: rgba(192, 57, 43, 0.09);
-  --nm-warning: #a16207;
+  --nm-warning: #8a5206;
   --nm-warning-soft: rgba(161, 98, 7, 0.1);
   --nm-status-warning-bg: rgba(161, 98, 7, 0.1);
-  --nm-status-warning: #a16207;
+  --nm-status-warning: #8a5206;
   --nm-status-success-bg: rgba(15, 123, 79, 0.1);
-  --nm-status-success: #0f7b4f;
+  --nm-status-success: #0c6b45;
   --nm-status-info-bg: rgba(37, 99, 235, 0.1);
-  --nm-status-info: #2563eb;
+  --nm-status-info: #1d4ed8;
   --nm-status-purple-bg: rgba(109, 40, 217, 0.1);
   --nm-status-purple: #6d28d9;
   --nm-status-danger-bg: rgba(192, 57, 43, 0.09);
-  --nm-status-danger: #c0392b;
+  --nm-status-danger: #a93226;
   --nm-status-neutral-bg: rgba(60, 50, 30, 0.06);
   --nm-status-neutral: rgba(35, 32, 26, 0.65);
   --nm-badge-red-bg: #ef4444;
@@ -294,6 +320,30 @@
   --nm-bg-admin: #f5f3ee;
   --nm-bg-admin-soft: #eceae4;
   --nm-bg-admin-card: #ffffff;
+  --nm-admin-panel: #ffffff;
+  --nm-admin-panel-solid: #ffffff;
+  --nm-admin-modal: #ffffff;
+  --nm-admin-dropdown: #ffffff;
+  --nm-admin-glass: #ffffff;
+  --nm-admin-sidebar-bg: #f3eee2;
+  --nm-admin-header-bg: rgba(255, 255, 255, 0.92);
+  --nm-admin-main-bg: radial-gradient(circle at top left, rgba(169, 127, 47, 0.06), transparent 50%), #f5f3ee;
+  --nm-admin-field-bg: rgba(60, 50, 30, 0.04);
+  --nm-admin-input-navy: #ffffff;
+  --nm-admin-toast-bg: #3a352c;
+  --nm-gold-deep: #7a5c1c;
+  --nm-on-accent-text: #ffffff;
+  --nm-danger-btn-gradient: linear-gradient(135deg, #dc2626, #991b1b);
+  --nm-info-btn-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+  --nm-success-btn-gradient: linear-gradient(135deg, #15803d, #166534);
+  --nm-status-success-bright: #0f7b4f;
+  --nm-status-purple-bright: #6d28d9;
+  --nm-status-indigo: #4338ca;
+  --nm-status-indigo-bg: rgba(67, 56, 202, 0.1);
+  --nm-status-sky: #0369a1;
+  --nm-status-sky-bg: rgba(3, 105, 161, 0.1);
+  --nm-status-pink: #be185d;
+  --nm-status-pink-bg: rgba(190, 24, 93, 0.1);
 }
 
 html {

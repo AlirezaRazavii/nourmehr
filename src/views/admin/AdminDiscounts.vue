@@ -38,9 +38,9 @@ const PAYMENT_METHOD_OPTIONS = [
 ]
 
 const statusColors = {
-  active: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'فعال' },
-  inactive: { bg: 'rgba(251,191,36,0.15)', color: '#fbbf24', text: 'غیرفعال' },
-  expired: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', text: 'منقضی شده' },
+  active: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'فعال' },
+  inactive: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-warning)', text: 'غیرفعال' },
+  expired: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', text: 'منقضی شده' },
 }
 
 // تابع کمکی: نام دوزبانه → رشته‌ی زبان فعال
@@ -747,8 +747,8 @@ const deleteDiscount = async (id) => {
   padding: 10px 20px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -757,14 +757,14 @@ const deleteDiscount = async (id) => {
 }
 
 .create-btn.secondary {
-  background: rgba(197,160,89,0.12);
-  color: #facc6b;
-  border: 1px solid rgba(197,160,89,0.35);
+  background: color-mix(in srgb, var(--nm-gold) 12%, transparent);
+  color: var(--nm-gold-light);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 35%, transparent);
 }
 
 .create-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(197,160,89,0.5);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .loading-state {
@@ -773,14 +773,14 @@ const deleteDiscount = async (id) => {
   align-items: center;
   gap: 12px;
   padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -798,8 +798,8 @@ const deleteDiscount = async (id) => {
 .discount-card {
   padding: 24px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -807,7 +807,7 @@ const deleteDiscount = async (id) => {
 }
 
 .discount-card:hover {
-  border-color: rgba(197,160,89,0.3);
+  border-color: color-mix(in srgb, var(--nm-gold) 30%, transparent);
   transform: translateY(-2px);
 }
 
@@ -831,9 +831,9 @@ const deleteDiscount = async (id) => {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(197,160,89,0.35);
-  background: rgba(197,160,89,0.1);
-  color: #facc6b;
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 35%, transparent);
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -841,11 +841,11 @@ const deleteDiscount = async (id) => {
   font-family: inherit;
   flex-shrink: 0;
 }
-.copy-btn:hover { background: rgba(197,160,89,0.2); }
+.copy-btn:hover { background: color-mix(in srgb, var(--nm-gold) 20%, transparent); }
 .copy-btn.copied {
-  background: rgba(34,197,94,0.15);
-  border-color: rgba(34,197,94,0.4);
-  color: #22c55e;
+  background: var(--nm-status-success-bg);
+  border-color: color-mix(in srgb, var(--nm-status-success) 40%, transparent);
+  color: var(--nm-status-success);
 }
 
 .code-input-row { display: flex; gap: 8px; }
@@ -855,7 +855,7 @@ const deleteDiscount = async (id) => {
   font-size: 1.3rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-family: ui-monospace, monospace;
 }
 
@@ -881,9 +881,9 @@ const deleteDiscount = async (id) => {
   gap: 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(197,160,89,0.08);
-  border: 1px dashed rgba(197,160,89,0.35);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 8%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--nm-gold) 35%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.8rem;
   line-height: 1.6;
   flex-wrap: wrap;
@@ -901,10 +901,10 @@ const deleteDiscount = async (id) => {
   font-size: 0.85rem;
 }
 
-.detail-label { opacity: 0.5; }
+.detail-label { opacity: 0.72; }
 
 .detail-value { font-weight: 500; }
-.detail-value.highlight { color: #facc6b; }
+.detail-value.highlight { color: var(--nm-gold-light); }
 
 .discount-usage {
   display: flex;
@@ -915,13 +915,13 @@ const deleteDiscount = async (id) => {
 .usage-bar {
   height: 6px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--nm-text) 8%, transparent);
   overflow: hidden;
 }
 
 .usage-fill {
   height: 100%;
-  background: linear-gradient(to right, #c5a059, #facc6b);
+  background: linear-gradient(to right, var(--nm-gold), var(--nm-gold-light));
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -948,23 +948,23 @@ const deleteDiscount = async (id) => {
 }
 
 .action-btn.edit {
-  background: rgba(197,160,89,0.15);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  color: var(--nm-gold-light);
 }
 
-.action-btn.edit:hover { background: rgba(197,160,89,0.25); }
+.action-btn.edit:hover { background: color-mix(in srgb, var(--nm-gold) 25%, transparent); }
 
 .action-btn.delete {
-  background: rgba(239,68,68,0.15);
-  color: #ef4444;
+  background: var(--nm-status-danger-bg);
+  color: var(--nm-status-danger);
 }
 
-.action-btn.delete:hover { background: rgba(239,68,68,0.25); }
+.action-btn.delete:hover { background: color-mix(in srgb, var(--nm-status-danger) 25%, transparent); }
 
 .empty-state {
   text-align: center;
   padding: 60px;
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
   grid-column: 1 / -1;
 }
 
@@ -978,7 +978,7 @@ const deleteDiscount = async (id) => {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: var(--nm-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -993,6 +993,8 @@ const deleteDiscount = async (id) => {
   overflow-y: auto;
   border-radius: 20px;
   padding: 0;
+  background: var(--nm-admin-modal);
+  border: 1px solid var(--nm-line);
 }
 
 .modal-header {
@@ -1000,7 +1002,7 @@ const deleteDiscount = async (id) => {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--nm-line-soft);
 }
 
 .modal-header h2 {
@@ -1014,7 +1016,7 @@ const deleteDiscount = async (id) => {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1022,7 +1024,7 @@ const deleteDiscount = async (id) => {
   transition: all 0.2s ease;
 }
 
-.modal-close:hover { background: rgba(255,255,255,0.1); }
+.modal-close:hover { background: color-mix(in srgb, var(--nm-text) 10%, transparent); }
 
 .modal-body {
   padding: 24px;
@@ -1055,25 +1057,25 @@ const deleteDiscount = async (id) => {
 .form-input {
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   font-size: 0.9rem;
   font-family: inherit;
   outline: none;
   transition: border-color 0.2s ease;
 }
 
-.form-input:focus { border-color: rgba(197,160,89,0.5); }
+.form-input:focus { border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent); }
 
-.form-input::placeholder { color: rgba(255,255,255,0.3); }
+.form-input::placeholder { color: var(--nm-text-faint); }
 
 .form-select {
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   font-size: 0.9rem;
   font-family: inherit;
   outline: none;
@@ -1081,8 +1083,8 @@ const deleteDiscount = async (id) => {
 }
 
 .form-select option {
-  background: #0a0d14;
-  color: #fff;
+  background: var(--nm-admin-modal);
+  color: var(--nm-text);
 }
 
 .form-textarea {
@@ -1100,23 +1102,23 @@ const deleteDiscount = async (id) => {
 .cancel-btn {
   padding: 10px 24px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid var(--nm-line);
   background: transparent;
-  color: rgba(255,255,255,0.7);
+  color: var(--nm-text-dim);
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
-.cancel-btn:hover { background: rgba(255,255,255,0.06); }
+.cancel-btn:hover { background: color-mix(in srgb, var(--nm-text) 6%, transparent); }
 
 .submit-btn {
   padding: 10px 24px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -1126,7 +1128,7 @@ const deleteDiscount = async (id) => {
 
 .submit-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(197,160,89,0.5);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .modal-enter-active,
@@ -1150,7 +1152,7 @@ const deleteDiscount = async (id) => {
 .checkbox-row input {
   width: 18px;
   height: 18px;
-  accent-color: #c5a059;
+  accent-color: var(--nm-gold);
   cursor: pointer;
 }
 .checkbox-hint {
@@ -1167,8 +1169,8 @@ const deleteDiscount = async (id) => {
   gap: 14px;
   padding: 16px;
   border-radius: 14px;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-bg-subtle);
+  border: 1px solid var(--nm-line-soft);
 }
 
 .restrictions-title {
@@ -1204,9 +1206,9 @@ const deleteDiscount = async (id) => {
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.12);
-  border: 1px solid rgba(197,160,89,0.35);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 35%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -1214,26 +1216,26 @@ const deleteDiscount = async (id) => {
 .chip-remove {
   background: none;
   border: none;
-  color: rgba(250,204,107,0.7);
+  color: var(--nm-gold-light);
   cursor: pointer;
   padding: 0;
   font-size: 0.75rem;
   font-family: inherit;
 }
-.chip-remove:hover { color: #ef4444; }
+.chip-remove:hover { color: var(--nm-status-danger); }
 
 .chip.toggle {
   cursor: pointer;
-  background: rgba(255,255,255,0.04);
-  border-color: rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.65);
+  background: var(--nm-admin-panel);
+  border-color: var(--nm-line);
+  color: var(--nm-text-dim);
   font-family: inherit;
   transition: all 0.15s ease;
 }
 .chip.toggle.active {
-  background: rgba(197,160,89,0.15);
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .product-search {
@@ -1250,8 +1252,8 @@ const deleteDiscount = async (id) => {
 .product-results {
   margin-top: 8px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.08);
-  background: rgba(5,8,20,0.95);
+  border: 1px solid var(--nm-line);
+  background: var(--nm-admin-header-bg);
   max-height: 220px;
   overflow-y: auto;
   display: flex;
@@ -1266,8 +1268,8 @@ const deleteDiscount = async (id) => {
   padding: 10px 14px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.85);
+  border-bottom: 1px solid var(--nm-line-soft);
+  color: var(--nm-text);
   font-size: 0.85rem;
   cursor: pointer;
   text-align: right;
@@ -1275,7 +1277,7 @@ const deleteDiscount = async (id) => {
   transition: background 0.15s ease;
 }
 .product-result:last-child { border-bottom: none; }
-.product-result:hover { background: rgba(197,160,89,0.08); }
+.product-result:hover { background: color-mix(in srgb, var(--nm-gold) 8%, transparent); }
 .product-result.selected { opacity: 0.45; }
 
 .result-price {
@@ -1301,7 +1303,7 @@ const deleteDiscount = async (id) => {
 .payment-check input {
   width: 16px;
   height: 16px;
-  accent-color: #c5a059;
+  accent-color: var(--nm-gold);
   cursor: pointer;
 }
 
@@ -1312,14 +1314,14 @@ const deleteDiscount = async (id) => {
   gap: 12px;
   padding: 16px;
   border-radius: 14px;
-  background: rgba(34,197,94,0.06);
-  border: 1px solid rgba(34,197,94,0.25);
+  background: color-mix(in srgb, var(--nm-status-success) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-status-success) 25%, transparent);
 }
 
 .bulk-results h4 {
   margin: 0;
   font-size: 0.95rem;
-  color: #22c55e;
+  color: var(--nm-status-success);
 }
 
 .bulk-codes {

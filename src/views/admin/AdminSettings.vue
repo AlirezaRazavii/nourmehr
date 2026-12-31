@@ -457,8 +457,8 @@ const removeAdminPhone = (idx) => {
   padding: 10px 24px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -468,7 +468,7 @@ const removeAdminPhone = (idx) => {
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(197,160,89,0.5);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .submit-btn:disabled {
@@ -479,8 +479,8 @@ const removeAdminPhone = (idx) => {
 .loading-spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(0,0,0,0.2);
-  border-top-color: #000;
+  border: 2px solid color-mix(in srgb, var(--nm-text) 20%, transparent);
+  border-top-color: var(--nm-text-on-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   display: inline-block;
@@ -501,15 +501,15 @@ const removeAdminPhone = (idx) => {
 .settings-section {
   padding: 24px;
   border-radius: 16px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
 }
 
 .section-title {
   font-size: 1rem;
   font-weight: 600;
   margin: 0 0 16px;
-  color: #facc6b;
+  color: var(--nm-gold-light);
 }
 
 .settings-grid {
@@ -536,9 +536,9 @@ const removeAdminPhone = (idx) => {
 .form-input {
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   font-size: 0.9rem;
   font-family: inherit;
   outline: none;
@@ -546,11 +546,11 @@ const removeAdminPhone = (idx) => {
 }
 
 .form-input:focus {
-  border-color: rgba(197,160,89,0.5);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .form-input::placeholder {
-  color: rgba(255,255,255,0.3);
+  color: var(--nm-text-faint);
 }
 
 .form-textarea {
@@ -569,7 +569,7 @@ const removeAdminPhone = (idx) => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--nm-line-soft);
 }
 
 .toggle-item:last-child {
@@ -608,7 +608,7 @@ const removeAdminPhone = (idx) => {
 .toggle-slider {
   position: absolute;
   inset: 0;
-  background: rgba(255,255,255,0.1);
+  background: color-mix(in srgb, var(--nm-text) 10%, transparent);
   border-radius: 999px;
   transition: all 0.3s ease;
   cursor: pointer;
@@ -627,7 +627,7 @@ const removeAdminPhone = (idx) => {
 }
 
 .toggle-switch input:checked + .toggle-slider {
-  background: #c5a059;
+  background: var(--nm-gold);
 }
 
 .toggle-switch input:checked + .toggle-slider::before {
@@ -645,26 +645,26 @@ const removeAdminPhone = (idx) => {
 .tag {
   padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.1);
-  border: 1px solid rgba(197,160,89,0.3);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 30%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tag:hover {
-  background: rgba(239,68,68,0.15);
-  border-color: rgba(239,68,68,0.4);
-  color: #f87171;
+  background: var(--nm-status-danger-bg);
+  border-color: color-mix(in srgb, var(--nm-status-danger) 40%, transparent);
+  color: var(--nm-danger);
 }
 
 .add-tag-btn {
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px dashed rgba(255,255,255,0.2);
+  border: 1px dashed var(--nm-line-strong);
   background: transparent;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -672,8 +672,8 @@ const removeAdminPhone = (idx) => {
 }
 
 .add-tag-btn:hover {
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .loading-state {
@@ -682,14 +682,14 @@ const removeAdminPhone = (idx) => {
   align-items: center;
   gap: 12px;
   padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -719,19 +719,19 @@ const removeAdminPhone = (idx) => {
   margin: 14px 0 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(197,160,89,0.08);
-  border: 1px solid rgba(197,160,89,0.25);
+  background: color-mix(in srgb, var(--nm-gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 25%, transparent);
   font-size: 0.8rem;
   line-height: 1.9;
-  color: rgba(255,255,255,0.6);
+  color: var(--nm-text-dim);
 }
 
 .add-shipping-btn {
   padding: 8px 16px;
   border-radius: 10px;
-  border: 1px dashed rgba(197,160,89,0.5);
-  background: rgba(197,160,89,0.08);
-  color: #facc6b;
+  border: 1px dashed color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  background: color-mix(in srgb, var(--nm-gold) 8%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -740,8 +740,8 @@ const removeAdminPhone = (idx) => {
 }
 
 .add-shipping-btn:hover {
-  background: rgba(197,160,89,0.2);
-  border-color: #c5a059;
+  background: color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-color: var(--nm-gold);
 }
 
 
@@ -767,9 +767,9 @@ const removeAdminPhone = (idx) => {
 .empty-shipping {
   padding: 24px;
   text-align: center;
-  border: 1px dashed rgba(255,255,255,0.1);
+  border: 1px dashed var(--nm-line);
   border-radius: 12px;
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
   font-size: 0.88rem;
 }
 
@@ -780,8 +780,8 @@ const removeAdminPhone = (idx) => {
 }
 
 .shipping-card-item {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -791,7 +791,7 @@ const removeAdminPhone = (idx) => {
 }
 
 .shipping-card-item:hover {
-  border-color: rgba(197,160,89,0.3);
+  border-color: color-mix(in srgb, var(--nm-gold) 30%, transparent);
 }
 
 .shipping-card-header {
@@ -811,15 +811,15 @@ const removeAdminPhone = (idx) => {
   height: 42px;
   text-align: center;
   font-size: 1.2rem;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
+  border: 1px solid var(--nm-line-strong);
   border-radius: 10px;
-  color: #fff;
+  color: var(--nm-text);
   outline: none;
 }
 
 .icon-input:focus {
-  border-color: #c5a059;
+  border-color: var(--nm-gold);
 }
 
 .shipping-title-group {
@@ -841,9 +841,9 @@ const removeAdminPhone = (idx) => {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(239,68,68,0.3);
-  background: rgba(239,68,68,0.1);
-  color: #f87171;
+  border: 1px solid color-mix(in srgb, var(--nm-status-danger) 30%, transparent);
+  background: var(--nm-danger-soft);
+  color: var(--nm-danger);
   font-size: 0.9rem;
   cursor: pointer;
   display: flex;
@@ -853,8 +853,8 @@ const removeAdminPhone = (idx) => {
 }
 
 .delete-shipping-btn:hover {
-  background: rgba(239,68,68,0.25);
-  color: #fff;
+  background: var(--nm-status-danger);
+  color: var(--nm-on-accent-text);
 }
 
 .shipping-card-body {
@@ -871,13 +871,13 @@ const removeAdminPhone = (idx) => {
   gap: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .postpaid-row.active {
-  background: rgba(197,160,89,0.12);
-  border-color: rgba(197,160,89,0.4);
+  background: color-mix(in srgb, var(--nm-gold) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 40%, transparent);
 }
 
 @media (max-width: 640px) {

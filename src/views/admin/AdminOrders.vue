@@ -65,14 +65,14 @@ const isOrderPostPaid = (order) => {
 }
 
 const statusColors = {
-  pending: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'در انتظار' },
-  awaiting_payment: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'در انتظار پرداخت' },
-  confirmed: { bg: 'rgba(59,130,246,0.15)', color: '#60a5fa', text: 'تایید شده' },
-  processing: { bg: 'rgba(59,130,246,0.15)', color: '#3b82f6', text: 'در حال پردازش' },
-  shipped: { bg: 'rgba(139,92,246,0.15)', color: '#8b5cf6', text: 'ارسال شده' },
-  delivered: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'تحویل داده شده' },
-  cancelled: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', text: 'لغو شده' },
-  refunded: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', text: 'عودت داده شده' },
+  pending: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'در انتظار' },
+  awaiting_payment: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'در انتظار پرداخت' },
+  confirmed: { bg: 'var(--nm-status-info-bg)', color: 'var(--nm-blue)', text: 'تایید شده' },
+  processing: { bg: 'var(--nm-status-info-bg)', color: 'var(--nm-status-info)', text: 'در حال پردازش' },
+  shipped: { bg: 'var(--nm-status-purple-bg)', color: 'var(--nm-status-purple)', text: 'ارسال شده' },
+  delivered: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'تحویل داده شده' },
+  cancelled: { bg: 'var(--nm-status-danger-bg)', color: 'var(--nm-status-danger)', text: 'لغو شده' },
+  refunded: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', text: 'عودت داده شده' },
 }
 
 const tabs = [
@@ -726,8 +726,8 @@ const applySnappayCancel = async () => {
 .stat-pill {
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.1);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -741,22 +741,22 @@ const applySnappayCancel = async () => {
 .tab {
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid var(--nm-line);
   background: transparent;
-  color: rgba(255,255,255,0.7);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab:hover {
-  background: rgba(255,255,255,0.06);
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
 }
 
 .tab.active {
-  background: rgba(197,160,89,0.15);
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .loading-state {
@@ -765,14 +765,14 @@ const applySnappayCancel = async () => {
   align-items: center;
   gap: 12px;
   padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -783,8 +783,8 @@ const applySnappayCancel = async () => {
 
 .glass-card {
   border-radius: 16px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
 }
 
 .table-wrapper {
@@ -801,7 +801,7 @@ const applySnappayCancel = async () => {
 .data-table td {
   padding: 14px 16px;
   text-align: right;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--nm-line-soft);
   white-space: nowrap;
 }
 
@@ -812,7 +812,7 @@ const applySnappayCancel = async () => {
 }
 
 .data-table tbody tr:hover {
-  background: rgba(255,255,255,0.02);
+  background: var(--nm-bg-subtle);
 }
 
 .customer-cell {
@@ -841,8 +841,8 @@ const applySnappayCancel = async () => {
   font-size: 0.8rem;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(255,255,255,0.04);
-  color: rgba(255,255,255,0.8);
+  background: var(--nm-admin-panel);
+  color: var(--nm-text);
 }
 
 .font-mono {
@@ -858,9 +858,9 @@ const applySnappayCancel = async () => {
   font-weight: 500;
 }
 
-.payment-badge.paid { background: rgba(34,197,94,0.15); color: #22c55e; }
-.payment-badge.pending { background: rgba(245,158,11,0.15); color: #f59e0b; }
-.payment-badge.refunded { background: rgba(156,163,175,0.15); color: #9ca3af; }
+.payment-badge.paid { background: var(--nm-status-success-bg); color: var(--nm-status-success); }
+.payment-badge.pending { background: var(--nm-status-warning-bg); color: var(--nm-status-warning); }
+.payment-badge.refunded { background: var(--nm-status-neutral-bg); color: var(--nm-status-neutral); }
 
 .status-badge {
   display: inline-flex;
@@ -885,18 +885,18 @@ const applySnappayCancel = async () => {
 }
 
 .action-btn.view {
-  background: rgba(197,160,89,0.15);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .action-btn.view:hover {
-  background: rgba(197,160,89,0.25);
+  background: color-mix(in srgb, var(--nm-gold) 25%, transparent);
 }
 
 .empty-row {
   text-align: center;
   padding: 60px !important;
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -913,9 +913,9 @@ const applySnappayCancel = async () => {
   line-height: 1.8;
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(245,158,11,0.08);
-  border: 1px solid rgba(245,158,11,0.3);
-  color: #fbbf24;
+  background: color-mix(in srgb, var(--nm-status-warning) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-status-warning) 30%, transparent);
+  color: var(--nm-warning);
 }
 
 /* ---------- صفحه‌بندی ---------- */
@@ -926,7 +926,7 @@ const applySnappayCancel = async () => {
   flex-wrap: wrap;
   gap: 12px;
   padding: 16px;
-  border-top: 1px solid rgba(255,255,255,0.05);
+  border-top: 1px solid var(--nm-line-soft);
 }
 .pagination-info { font-size: 0.82rem; opacity: 0.6; }
 .pagination-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -935,19 +935,19 @@ const applySnappayCancel = async () => {
   height: 36px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.03);
-  color: rgba(255,255,255,0.7);
+  border: 1px solid var(--nm-line);
+  background: var(--nm-admin-panel);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.2s ease;
 }
-.page-btn:hover:not(:disabled) { border-color: rgba(197,160,89,0.4); color: #facc6b; }
+.page-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--nm-gold) 40%, transparent); color: var(--nm-gold-light); }
 .page-btn.active {
-  background: rgba(197,160,89,0.15);
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
   font-weight: 600;
 }
 .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -957,7 +957,7 @@ const applySnappayCancel = async () => {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: var(--nm-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -972,7 +972,7 @@ const applySnappayCancel = async () => {
   overflow-y: auto;
   border-radius: 20px;
   padding: 0;
-  background: rgba(5,8,20,0.97);
+  background: var(--nm-admin-modal);
 }
 
 .modal-header {
@@ -980,7 +980,7 @@ const applySnappayCancel = async () => {
   justify-content: space-between;
   align-items: flex-start;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--nm-line-soft);
 }
 
 .modal-header h2 {
@@ -1000,7 +1000,7 @@ const applySnappayCancel = async () => {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1009,7 +1009,7 @@ const applySnappayCancel = async () => {
 }
 
 .modal-close:hover {
-  background: rgba(255,255,255,0.1);
+  background: color-mix(in srgb, var(--nm-text) 10%, transparent);
 }
 
 .modal-body {
@@ -1031,7 +1031,7 @@ const applySnappayCancel = async () => {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.04);
+  background: var(--nm-admin-panel);
   font-size: 0.9rem;
 }
 
@@ -1041,9 +1041,9 @@ const applySnappayCancel = async () => {
 }
 
 .inline-select {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -1052,8 +1052,8 @@ const applySnappayCancel = async () => {
 }
 
 .inline-select option {
-  background: #0a0d14;
-  color: #fff;
+  background: var(--nm-admin-modal);
+  color: var(--nm-text);
 }
 
 .order-address {
@@ -1061,13 +1061,13 @@ const applySnappayCancel = async () => {
   line-height: 1.8;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-admin-panel);
 }
 
 .order-address strong {
   display: block;
   margin-bottom: 4px;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
 }
 
@@ -1076,34 +1076,34 @@ const applySnappayCancel = async () => {
   font-size: 0.9rem;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(197,160,89,0.06);
-  border: 1px dashed rgba(197,160,89,0.3);
+  background: color-mix(in srgb, var(--nm-gold) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--nm-gold) 30%, transparent);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.tracking-title { color: #facc6b; font-size: 0.85rem; }
+.tracking-title { color: var(--nm-gold-light); font-size: 0.85rem; }
 .tracking-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .tracking-input {
   flex: 1;
   min-width: 140px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   padding: 9px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
   font-family: inherit;
   outline: none;
 }
-.tracking-input:focus { border-color: rgba(197,160,89,0.5); }
+.tracking-input:focus { border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent); }
 .tracking-code-input { direction: ltr; font-family: ui-monospace, monospace; }
 .tracking-save-btn {
   padding: 9px 20px;
   border-radius: 8px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1111,7 +1111,7 @@ const applySnappayCancel = async () => {
   flex-shrink: 0;
 }
 .tracking-save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.tracking-current { font-size: 0.8rem; color: #facc6b; }
+.tracking-current { font-size: 0.8rem; color: var(--nm-gold-light); }
 .tracking-hint { font-size: 0.75rem; opacity: 0.5; }
 
 .order-items-list {
@@ -1126,7 +1126,7 @@ const applySnappayCancel = async () => {
   align-items: center;
   padding: 10px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-admin-panel);
   font-size: 0.88rem;
   gap: 10px;
 }
@@ -1135,22 +1135,22 @@ const applySnappayCancel = async () => {
 .item-size-tag {
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.12);
-  border: 1px solid rgba(197,160,89,0.3);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 30%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.75rem;
   font-weight: 500;
   flex-shrink: 0;
 }
 .item-qty { opacity: 0.6; }
-.item-price { color: #facc6b; font-weight: 600; white-space: nowrap; }
+.item-price { color: var(--nm-gold-light); font-weight: 600; white-space: nowrap; }
 
 .order-totals {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--nm-line-soft);
 }
 
 .total-row {
@@ -1164,15 +1164,15 @@ const applySnappayCancel = async () => {
   font-size: 0.8rem;
   opacity: 0.65;
 }
-.total-row.fee-included span:last-child { color: #facc6b; }
+.total-row.fee-included span:last-child { color: var(--nm-gold-light); }
 
-.total-row .postpaid-text { color: #facc6b; font-weight: 600; }
+.total-row .postpaid-text { color: var(--nm-gold-light); font-weight: 600; }
 .postpaid-mini {
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.15);
-  border: 1px solid rgba(197,160,89,0.4);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 40%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.72rem;
   font-weight: 600;
   margin-inline-start: 6px;
@@ -1181,10 +1181,10 @@ const applySnappayCancel = async () => {
 .total-row.final {
   font-size: 1rem;
   font-weight: 700;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   opacity: 1;
   padding-top: 8px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--nm-line-soft);
 }
 
 .modal-enter-active,
@@ -1209,17 +1209,17 @@ const applySnappayCancel = async () => {
 .search-input {
   flex: 0 1 340px;
   min-width: 220px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   padding: 10px 16px;
   border-radius: 999px;
   font-size: 0.85rem;
   font-family: inherit;
   outline: none;
 }
-.search-input:focus { border-color: rgba(197,160,89,0.5); }
-.search-input::placeholder { color: rgba(255,255,255,0.35); }
+.search-input:focus { border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent); }
+.search-input::placeholder { color: var(--nm-text-faint); }
 
 /* بج کد تراکنش زیر شماره سفارش */
 .ref-id-chip {
@@ -1227,7 +1227,7 @@ const applySnappayCancel = async () => {
   margin-top: 4px;
   direction: ltr;
   font-size: 0.7rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   opacity: 0.85;
   cursor: pointer;
   max-width: 140px;
@@ -1250,21 +1250,21 @@ const applySnappayCancel = async () => {
 .copy-mini {
   padding: 2px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(197,160,89,0.4);
-  background: rgba(197,160,89,0.12);
-  color: #facc6b;
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 40%, transparent);
+  background: color-mix(in srgb, var(--nm-gold) 12%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.72rem;
   cursor: pointer;
   font-family: inherit;
 }
-.copy-mini:hover { background: rgba(197,160,89,0.25); }
+.copy-mini:hover { background: color-mix(in srgb, var(--nm-gold) 25%, transparent); }
 
 /* ---------- اسنپ‌پی: مرجوع جزئی/کل ---------- */
 .snappay-actions {
   padding: 14px;
   border-radius: 12px;
-  background: rgba(59,130,246,0.06);
-  border: 1px dashed rgba(59,130,246,0.35);
+  background: color-mix(in srgb, var(--nm-status-info) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--nm-status-info) 35%, transparent);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1276,15 +1276,15 @@ const applySnappayCancel = async () => {
   gap: 10px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-admin-panel);
   font-size: 0.85rem;
 }
 .refund-current { font-size: 0.75rem; opacity: 0.5; flex-shrink: 0; }
 .refund-input {
   width: 74px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -1292,16 +1292,16 @@ const applySnappayCancel = async () => {
   outline: none;
   text-align: center;
 }
-.refund-input:focus { border-color: rgba(59,130,246,0.6); }
+.refund-input:focus { border-color: color-mix(in srgb, var(--nm-status-info) 60%, transparent); }
 .snappay-new-total { font-size: 0.85rem; opacity: 0.8; }
-.snappay-new-total strong { color: #facc6b; }
+.snappay-new-total strong { color: var(--nm-gold-light); }
 .snappay-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .snappay-update-btn {
   padding: 10px 18px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: #fff;
+  background: var(--nm-info-btn-gradient);
+  color: var(--nm-on-accent-text);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1311,9 +1311,9 @@ const applySnappayCancel = async () => {
 .snappay-cancel-btn {
   padding: 10px 18px;
   border-radius: 10px;
-  border: 1px solid rgba(239,68,68,0.5);
-  background: rgba(239,68,68,0.12);
-  color: #ef4444;
+  border: 1px solid color-mix(in srgb, var(--nm-status-danger) 50%, transparent);
+  background: color-mix(in srgb, var(--nm-status-danger) 12%, transparent);
+  color: var(--nm-status-danger);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1329,7 +1329,7 @@ const applySnappayCancel = async () => {
   flex-direction: column;
   gap: 14px;
 }
-.confirm-title { margin: 0; font-size: 1.05rem; color: #facc6b; }
+.confirm-title { margin: 0; font-size: 1.05rem; color: var(--nm-gold-light); }
 .confirm-message {
   margin: 0;
   font-size: 0.88rem;
@@ -1341,9 +1341,9 @@ const applySnappayCancel = async () => {
 .confirm-no {
   padding: 9px 18px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid var(--nm-line-strong);
   background: transparent;
-  color: rgba(255,255,255,0.7);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   font-family: inherit;
@@ -1352,8 +1352,8 @@ const applySnappayCancel = async () => {
   padding: 9px 18px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #ef4444, #b91c1c);
-  color: #fff;
+  background: var(--nm-danger-btn-gradient);
+  color: var(--nm-on-accent-text);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -1369,17 +1369,17 @@ const applySnappayCancel = async () => {
   padding: 6px 0;
   border-radius: 8px;
   font-size: 0.78rem;
-  border: 1px solid rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.4);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text-faint);
 }
 .confirm-steps .step.active {
-  border-color: rgba(250,204,107,0.6);
-  color: #facc6b;
-  background: rgba(197,160,89,0.1);
+  border-color: color-mix(in srgb, var(--nm-gold-light) 60%, transparent);
+  color: var(--nm-gold-light);
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
 }
 .confirm-steps .step.done {
-  border-color: rgba(34,197,94,0.5);
-  color: #22c55e;
+  border-color: color-mix(in srgb, var(--nm-status-success) 50%, transparent);
+  color: var(--nm-status-success);
 }
 .confirm-check {
   display: flex;
@@ -1387,12 +1387,12 @@ const applySnappayCancel = async () => {
   gap: 10px;
   padding: 12px;
   border-radius: 10px;
-  background: rgba(239,68,68,0.08);
-  border: 1px solid rgba(239,68,68,0.3);
+  background: color-mix(in srgb, var(--nm-status-danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nm-status-danger) 30%, transparent);
   font-size: 0.85rem;
   line-height: 1.8;
   cursor: pointer;
 }
-.confirm-check input { margin-top: 6px; accent-color: #ef4444; cursor: pointer; }
+.confirm-check input { margin-top: 6px; accent-color: var(--nm-status-danger); cursor: pointer; }
 
 </style>

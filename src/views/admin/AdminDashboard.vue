@@ -10,14 +10,14 @@ const topProducts = ref([])
 const recentOrders = ref([])
 
 const statusColors = {
-  pending: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'در انتظار' },
-  processing: { bg: 'rgba(59,130,246,0.15)', color: '#3b82f6', text: 'در حال پردازش' },
-  shipped: { bg: 'rgba(139,92,246,0.15)', color: '#8b5cf6', text: 'ارسال شده' },
-  delivered: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'تحویل داده شده' },
-  cancelled: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', text: 'لغو شده' },
-  paid: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'پرداخت شده' },
-  pending_payment: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'در انتظار پرداخت' },
-  refunded: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', text: 'بازگشت وجه' },
+  pending: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'در انتظار' },
+  processing: { bg: 'var(--nm-status-info-bg)', color: 'var(--nm-status-info)', text: 'در حال پردازش' },
+  shipped: { bg: 'var(--nm-status-purple-bg)', color: 'var(--nm-status-purple)', text: 'ارسال شده' },
+  delivered: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'تحویل داده شده' },
+  cancelled: { bg: 'var(--nm-status-danger-bg)', color: 'var(--nm-status-danger)', text: 'لغو شده' },
+  paid: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'پرداخت شده' },
+  pending_payment: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'در انتظار پرداخت' },
+  refunded: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', text: 'بازگشت وجه' },
 }
 
 onMounted(async () => {
@@ -257,14 +257,14 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   align-items: center;
   gap: 16px;
   padding: 80px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -285,15 +285,15 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   gap: 12px;
   padding: 20px;
   border-radius: 16px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line-soft);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden; /* جلوگیری از بیرون زدن محتوا */
 }
 
 .kpi-card:hover {
-  border-color: rgba(197,160,89,0.3);
+  border-color: color-mix(in srgb, var(--nm-gold) 30%, transparent);
   transform: translateY(-2px);
 }
 
@@ -306,12 +306,12 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   justify-content: center;
 }
 
-.kpi-icon.revenue { background: rgba(197,160,89,0.15); color: #facc6b; }
-.kpi-icon.orders { background: rgba(59,130,246,0.15); color: #60a5fa; }
-.kpi-icon.users { background: rgba(34,197,94,0.15); color: #4ade80; }
-.kpi-icon.tickets { background: rgba(245,158,11,0.15); color: #fbbf24; }
-.kpi-icon.products { background: rgba(139,92,246,0.15); color: #a78bfa; }
-.kpi-icon.discount { background: rgba(236,72,153,0.15); color: #f472b6; }
+.kpi-icon.revenue { background: color-mix(in srgb, var(--nm-gold) 15%, transparent); color: var(--nm-gold-light); }
+.kpi-icon.orders { background: var(--nm-status-info-bg); color: var(--nm-blue); }
+.kpi-icon.users { background: var(--nm-status-success-bg); color: var(--nm-status-success-bright); }
+.kpi-icon.tickets { background: var(--nm-status-warning-bg); color: var(--nm-warning); }
+.kpi-icon.products { background: var(--nm-status-purple-bg); color: var(--nm-status-purple-bright); }
+.kpi-icon.discount { background: var(--nm-status-pink-bg); color: var(--nm-status-pink); }
 
 .kpi-info {
   min-width: 0;
@@ -320,7 +320,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 .kpi-value {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--nm-text);
   display: block;
   white-space: nowrap;
   overflow: hidden;
@@ -342,14 +342,14 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   font-size: 0.75rem;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.7);
+  background: var(--nm-admin-panel);
+  color: var(--nm-text-dim);
 }
 
-.kpi-sub-item.pending { background: rgba(245,158,11,0.1); color: #fbbf24; }
-.kpi-sub-item.processing { background: rgba(59,130,246,0.1); color: #60a5fa; }
-.kpi-sub-item.up { background: rgba(34,197,94,0.1); color: #4ade80; }
-.kpi-sub-item.danger { background: rgba(239,68,68,0.1); color: #f87171; }
+.kpi-sub-item.pending { background: color-mix(in srgb, var(--nm-status-warning) 10%, transparent); color: var(--nm-warning); }
+.kpi-sub-item.processing { background: color-mix(in srgb, var(--nm-status-info) 10%, transparent); color: var(--nm-blue); }
+.kpi-sub-item.up { background: color-mix(in srgb, var(--nm-status-success) 10%, transparent); color: var(--nm-status-success-bright); }
+.kpi-sub-item.danger { background: var(--nm-danger-soft); color: var(--nm-danger); }
 
 .kpi-trend {
   position: absolute;
@@ -362,7 +362,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   font-weight: 600;
 }
 
-.kpi-trend.up { color: #22c55e; background: rgba(34,197,94,0.1); padding: 3px 8px; border-radius: 999px; }
+.kpi-trend.up { color: var(--nm-status-success); background: color-mix(in srgb, var(--nm-status-success) 10%, transparent); padding: 3px 8px; border-radius: 999px; }
 
 .dashboard-grid {
   display: grid;
@@ -373,8 +373,8 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 .glass-card {
   padding: 24px;
   border-radius: 20px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
   overflow: hidden; /* مهم برای جلوگیری از بیرون زدن جدول و چارت */
 }
 
@@ -399,13 +399,13 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   font-size: 0.75rem;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.1);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .view-all {
   font-size: 0.85rem;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   text-decoration: none;
 }
 
@@ -449,7 +449,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 .bar {
   width: 100%;
   max-width: 50px;
-  background: linear-gradient(to top, rgba(197,160,89,0.3), rgba(197,160,89,0.8));
+  background: linear-gradient(to top, color-mix(in srgb, var(--nm-gold) 30%, transparent), color-mix(in srgb, var(--nm-gold) 80%, transparent));
   border-radius: 6px 6px 0 0;
   position: relative;
   transition: all 0.3s ease;
@@ -458,7 +458,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 }
 
 .bar:hover {
-  background: linear-gradient(to top, rgba(197,160,89,0.5), #c5a059);
+  background: linear-gradient(to top, color-mix(in srgb, var(--nm-gold) 50%, transparent), var(--nm-gold));
 }
 
 .bar-value {
@@ -467,7 +467,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.65rem;
-  color: rgba(255,255,255,0.7);
+  color: var(--nm-text-dim);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -490,19 +490,19 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
   gap: 12px;
   padding: 12px;
   border-radius: 12px;
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-admin-panel);
   transition: background 0.2s ease;
 }
 
 .product-rank-item:hover {
-  background: rgba(255,255,255,0.06);
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
 }
 
 .rank-num {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.1);
+  background: color-mix(in srgb, var(--nm-text) 10%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -512,8 +512,8 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 }
 
 .rank-num.top {
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
 }
 
 .product-rank-info {
@@ -538,7 +538,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 .product-rank-revenue {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #facc6b;
+  color: var(--nm-gold-light);
   white-space: nowrap;
   flex-shrink: 0; /* جلوگیری از فشرده شدن این بخش */
 }
@@ -560,7 +560,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 .data-table td {
   padding: 14px 16px;
   text-align: right;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--nm-line-soft);
   white-space: nowrap;
 }
 
@@ -577,7 +577,7 @@ const barHeight = (v) => Math.min(90, Math.round(((Number(v) || 0) / maxRevenue.
 }
 
 .data-table tbody tr:hover {
-  background: rgba(255,255,255,0.03);
+  background: var(--nm-admin-panel);
 }
 
 .font-mono {

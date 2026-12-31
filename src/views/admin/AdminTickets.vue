@@ -14,16 +14,16 @@ const statusFilter = ref('all')
 const sending = ref(false)
 
 const statusColors = {
-  open: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'باز' },
-  in_progress: { bg: 'rgba(59,130,246,0.15)', color: '#3b82f6', text: 'در حال بررسی' },
-  resolved: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'حل شده' },
-  closed: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', text: 'بسته شده' },
+  open: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'باز' },
+  in_progress: { bg: 'var(--nm-status-info-bg)', color: 'var(--nm-status-info)', text: 'در حال بررسی' },
+  resolved: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'حل شده' },
+  closed: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', text: 'بسته شده' },
 }
 
 const priorityColors = {
-  high: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', text: 'زیاد' },
-  medium: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', text: 'متوسط' },
-  low: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'پایین' },
+  high: { bg: 'var(--nm-status-danger-bg)', color: 'var(--nm-status-danger)', text: 'زیاد' },
+  medium: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', text: 'متوسط' },
+  low: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'پایین' },
 }
 
 const tabs = [
@@ -258,8 +258,8 @@ const changeStatus = async (status) => {
 .stat-pill {
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.1);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -273,22 +273,22 @@ const changeStatus = async (status) => {
 .tab {
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid var(--nm-line);
   background: transparent;
-  color: rgba(255,255,255,0.7);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tab:hover {
-  background: rgba(255,255,255,0.06);
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
 }
 
 .tab.active {
-  background: rgba(197,160,89,0.15);
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
 }
 
 .loading-state {
@@ -297,14 +297,14 @@ const changeStatus = async (status) => {
   align-items: center;
   gap: 12px;
   padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -326,14 +326,14 @@ const changeStatus = async (status) => {
   gap: 16px;
   padding: 20px;
   border-radius: 16px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .ticket-card:hover {
-  border-color: rgba(197,160,89,0.3);
+  border-color: color-mix(in srgb, var(--nm-gold) 30%, transparent);
   transform: translateY(-2px);
 }
 
@@ -389,7 +389,7 @@ const changeStatus = async (status) => {
 .empty-state {
   text-align: center;
   padding: 60px;
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -404,7 +404,7 @@ const changeStatus = async (status) => {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: var(--nm-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,6 +419,8 @@ const changeStatus = async (status) => {
   overflow-y: auto;
   border-radius: 20px;
   padding: 0;
+  background: var(--nm-admin-modal);
+  border: 1px solid var(--nm-line);
 }
 
 .modal-header {
@@ -426,7 +428,7 @@ const changeStatus = async (status) => {
   justify-content: space-between;
   align-items: flex-start;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--nm-line-soft);
 }
 
 .modal-header h2 {
@@ -446,7 +448,7 @@ const changeStatus = async (status) => {
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #fff;
+  color: var(--nm-text);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -455,7 +457,7 @@ const changeStatus = async (status) => {
 }
 
 .modal-close:hover {
-  background: rgba(255,255,255,0.1);
+  background: color-mix(in srgb, var(--nm-text) 10%, transparent);
 }
 
 .modal-body {
@@ -477,7 +479,7 @@ const changeStatus = async (status) => {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.04);
+  background: var(--nm-admin-panel);
   font-size: 0.9rem;
 }
 
@@ -487,9 +489,9 @@ const changeStatus = async (status) => {
 }
 
 .inline-select {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: #fff;
+  background: color-mix(in srgb, var(--nm-text) 6%, transparent);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 0.85rem;
@@ -498,8 +500,8 @@ const changeStatus = async (status) => {
 }
 
 .inline-select option {
-  background: #0a0d14;
-  color: #fff;
+  background: var(--nm-admin-modal);
+  color: var(--nm-text);
 }
 
 .messages-thread {
@@ -532,13 +534,13 @@ const changeStatus = async (status) => {
 }
 
 .message.customer .message-bubble {
-  background: rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--nm-text) 8%, transparent);
   border-bottom-left-radius: 4px;
 }
 
 .message.admin .message-bubble {
-  background: linear-gradient(135deg, rgba(197,160,89,0.2), rgba(197,160,89,0.1));
-  border: 1px solid rgba(197,160,89,0.3);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nm-gold) 20%, transparent), color-mix(in srgb, var(--nm-gold) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--nm-gold) 30%, transparent);
   border-bottom-right-radius: 4px;
 }
 
@@ -563,9 +565,9 @@ const changeStatus = async (status) => {
   width: 100%;
   padding: 14px;
   border-radius: 12px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   font-size: 0.9rem;
   font-family: inherit;
   resize: vertical;
@@ -573,11 +575,11 @@ const changeStatus = async (status) => {
 }
 
 .reply-input:focus {
-  border-color: rgba(197,160,89,0.5);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .reply-input::placeholder {
-  color: rgba(255,255,255,0.3);
+  color: var(--nm-text-faint);
 }
 
 .submit-btn {
@@ -585,8 +587,8 @@ const changeStatus = async (status) => {
   padding: 10px 24px;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
-  color: #000;
+  background: var(--nm-gold-gradient);
+  color: var(--nm-text-on-gold);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -596,7 +598,7 @@ const changeStatus = async (status) => {
 
 .submit-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(197,160,89,0.5);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-gold) 50%, transparent);
 }
 
 .submit-btn:disabled {

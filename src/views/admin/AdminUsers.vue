@@ -98,9 +98,9 @@ const rangeStart = computed(() => (total.value === 0 ? 0 : (page.value - 1) * pa
 const rangeEnd = computed(() => Math.min(page.value * pageSize, total.value))
 
 const statusColors = {
-  active: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', text: 'فعال' },
-  inactive: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', text: 'غیرفعال' },
-  blocked: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', text: 'مسدود' },
+  active: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', text: 'فعال' },
+  inactive: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', text: 'غیرفعال' },
+  blocked: { bg: 'var(--nm-status-danger-bg)', color: 'var(--nm-status-danger)', text: 'مسدود' },
 }
 
 /* خیلی از کاربران با پیامک ثبت شده‌اند و User.name خالی است؛
@@ -348,8 +348,8 @@ const revokeAll = async () => {
 .stat-pill {
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(197,160,89,0.1);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 10%, transparent);
+  color: var(--nm-gold-light);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -368,9 +368,9 @@ const revokeAll = async () => {
   gap: 10px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
 }
 
 .search-box svg {
@@ -382,22 +382,22 @@ const revokeAll = async () => {
   flex: 1;
   background: none;
   border: none;
-  color: #fff;
+  color: var(--nm-text);
   font-size: 0.9rem;
   outline: none;
   font-family: inherit;
 }
 
 .search-box input::placeholder {
-  color: rgba(255,255,255,0.3);
+  color: var(--nm-text-faint);
 }
 
 .filter-select {
   padding: 10px 16px;
   border-radius: 10px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: #fff;
+  background: var(--nm-admin-panel);
+  border: 1px solid var(--nm-line);
+  color: var(--nm-text);
   font-size: 0.9rem;
   outline: none;
   cursor: pointer;
@@ -405,8 +405,8 @@ const revokeAll = async () => {
 }
 
 .filter-select option {
-  background: #0a0d14;
-  color: #fff;
+  background: var(--nm-admin-modal);
+  color: var(--nm-text);
 }
 
 .loading-state {
@@ -415,14 +415,14 @@ const revokeAll = async () => {
   align-items: center;
   gap: 12px;
   padding: 60px 0;
-  color: rgba(255,255,255,0.5);
+  color: var(--nm-text-dim);
 }
 
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(197,160,89,0.2);
-  border-top-color: #c5a059;
+  border: 3px solid color-mix(in srgb, var(--nm-gold) 20%, transparent);
+  border-top-color: var(--nm-gold);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -433,8 +433,8 @@ const revokeAll = async () => {
 
 .glass-card {
   border-radius: 16px;
-  background: rgba(5,8,20,0.9);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nm-admin-glass);
+  border: 1px solid var(--nm-line-soft);
 }
 
 .table-wrapper {
@@ -451,7 +451,7 @@ const revokeAll = async () => {
 .data-table td {
   padding: 14px 16px;
   text-align: right;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--nm-line-soft);
   white-space: nowrap;
 }
 
@@ -462,7 +462,7 @@ const revokeAll = async () => {
 }
 
 .data-table tbody tr:hover {
-  background: rgba(255,255,255,0.02);
+  background: var(--nm-bg-subtle);
 }
 
 .user-cell {
@@ -475,13 +475,13 @@ const revokeAll = async () => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #c5a059, #8f7032);
+  background: var(--nm-gold-gradient);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #000;
+  color: var(--nm-text-on-gold);
   flex-shrink: 0;
 }
 
@@ -502,8 +502,8 @@ const revokeAll = async () => {
   font-weight: 500;
 }
 
-.role-badge.user { background: rgba(59,130,246,0.15); color: #60a5fa; }
-.role-badge.admin { background: rgba(197,160,89,0.15); color: #facc6b; }
+.role-badge.user { background: var(--nm-status-info-bg); color: var(--nm-blue); }
+.role-badge.admin { background: color-mix(in srgb, var(--nm-gold) 15%, transparent); color: var(--nm-gold-light); }
 
 .status-badge {
   display: inline-flex;
@@ -538,27 +538,27 @@ const revokeAll = async () => {
 }
 
 .action-btn.block {
-  background: rgba(239,68,68,0.15);
-  color: #ef4444;
+  background: var(--nm-status-danger-bg);
+  color: var(--nm-status-danger);
 }
 
 .action-btn.block:hover {
-  background: rgba(239,68,68,0.25);
+  background: color-mix(in srgb, var(--nm-status-danger) 25%, transparent);
 }
 
 .action-btn.unblock {
-  background: rgba(34,197,94,0.15);
-  color: #22c55e;
+  background: var(--nm-status-success-bg);
+  color: var(--nm-status-success);
 }
 
 .action-btn.unblock:hover {
-  background: rgba(34,197,94,0.25);
+  background: color-mix(in srgb, var(--nm-status-success) 25%, transparent);
 }
 
 .empty-row {
   text-align: center;
   padding: 60px !important;
-  color: rgba(255,255,255,0.4);
+  color: var(--nm-text-faint);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -573,24 +573,24 @@ const revokeAll = async () => {
 .danger-pill {
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(239,68,68,0.4);
-  background: rgba(239,68,68,0.1);
-  color: #f87171;
+  border: 1px solid color-mix(in srgb, var(--nm-status-danger) 40%, transparent);
+  background: var(--nm-danger-soft);
+  color: var(--nm-danger);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
   transition: background 0.2s ease;
 }
-.danger-pill:hover:not(:disabled) { background: rgba(239,68,68,0.2); }
+.danger-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--nm-status-danger) 20%, transparent); }
 .danger-pill:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .action-btn.revoke {
-  background: rgba(245,158,11,0.15);
-  color: #f59e0b;
+  background: var(--nm-status-warning-bg);
+  color: var(--nm-status-warning);
   white-space: nowrap;
 }
-.action-btn.revoke:hover:not(:disabled) { background: rgba(245,158,11,0.25); }
+.action-btn.revoke:hover:not(:disabled) { background: color-mix(in srgb, var(--nm-status-warning) 25%, transparent); }
 .action-btn.revoke:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------- صفحه‌بندی ---------- */
@@ -601,7 +601,7 @@ const revokeAll = async () => {
   flex-wrap: wrap;
   gap: 12px;
   padding: 16px;
-  border-top: 1px solid rgba(255,255,255,0.05);
+  border-top: 1px solid var(--nm-line-soft);
 }
 .pagination-info { font-size: 0.82rem; opacity: 0.6; }
 .pagination-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -610,19 +610,19 @@ const revokeAll = async () => {
   height: 36px;
   padding: 0 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.03);
-  color: rgba(255,255,255,0.7);
+  border: 1px solid var(--nm-line);
+  background: var(--nm-admin-panel);
+  color: var(--nm-text-dim);
   font-size: 0.85rem;
   cursor: pointer;
   font-family: inherit;
   transition: all 0.2s ease;
 }
-.page-btn:hover:not(:disabled) { border-color: rgba(197,160,89,0.4); color: #facc6b; }
+.page-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--nm-gold) 40%, transparent); color: var(--nm-gold-light); }
 .page-btn.active {
-  background: rgba(197,160,89,0.15);
-  border-color: rgba(197,160,89,0.5);
-  color: #facc6b;
+  background: color-mix(in srgb, var(--nm-gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--nm-gold) 50%, transparent);
+  color: var(--nm-gold-light);
   font-weight: 600;
 }
 .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
