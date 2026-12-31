@@ -201,7 +201,7 @@ const handleLogout = () => {
 
 .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--nm-line); display: flex; flex-direction: column; gap: 6px; }
 .footer-link, .logout-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-size: 0.85rem; transition: all 0.2s ease; background: transparent; }
-.footer-link { color: color-mix(in srgb, var(--nm-text) 60%, transparent); }
+.footer-link { color: var(--nm-text-dim); }
 .footer-link:hover { background: var(--nm-bg-hover); color: var(--nm-text); }
 .logout-btn { border: none; color: var(--nm-danger); background: var(--nm-danger-soft); cursor: pointer; text-align: start; }
 .logout-btn:hover { background: color-mix(in srgb, var(--nm-danger) 20%, transparent); }

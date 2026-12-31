@@ -565,7 +565,7 @@ onUnmounted(() => {
 
 .products-header { text-align: center; margin-bottom: clamp(20px, 3vw, 32px); position: relative; z-index: 2; }
 .products-header.visible .header-badge, .products-header.visible .subtitle-inner { opacity: 1; transform: translateY(0); }
-.header-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: var(--nm-gold-soft); border: 1px solid var(--nm-line-gold-soft); font-size: clamp(0.6rem,1.5vw,0.7rem); letter-spacing: 4px; color: var(--nm-gold); text-transform: uppercase; margin-bottom: clamp(16px,2.5vw,24px); opacity: 0; transform: translateY(-20px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); transition-delay: 0.1s; }
+.header-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border-radius: 999px; background: var(--nm-gold-soft); border: 1px solid var(--nm-line-gold-soft); font-size: clamp(0.6rem,1.5vw,0.7rem); letter-spacing: 4px; color: var(--nm-gold-ink); text-transform: uppercase; margin-bottom: clamp(16px,2.5vw,24px); opacity: 0; transform: translateY(-20px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); transition-delay: 0.1s; }
 .badge-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--nm-gold); animation: dotPulse 2s ease-in-out infinite; }
 @keyframes dotPulse { 0%,100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.5); } }
 .products-header h1 { font-size: clamp(1.7rem, 4vw, 3rem); font-weight: 800; line-height: 1.15; margin: 0; background: linear-gradient(135deg, var(--nm-text) 30%, var(--nm-gold) 70%, var(--nm-text) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; color: var(--nm-gold); }
@@ -681,7 +681,7 @@ onUnmounted(() => {
 .title-underline { width: 28px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--nm-gold), transparent); transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
 
 .desc-box { border: 1px solid var(--nm-line); border-radius: 10px; padding: 8px 10px 9px; background: var(--nm-bg-subtle); }
-.desc-label { display: inline-block; font-size: 0.6rem; color: var(--nm-gold); letter-spacing: 1px; margin-bottom: 4px; }
+.desc-label { display: inline-block; font-size: 0.6rem; color: var(--nm-gold-ink); letter-spacing: 1px; margin-bottom: 4px; }
 .short-desc { font-size: clamp(0.7rem,0.85vw,0.78rem); color: var(--nm-text-dim); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--nm-line-soft); }
@@ -689,7 +689,7 @@ onUnmounted(() => {
 .card-price-box { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .price-old { font-size: 0.72rem; color: var(--nm-text-faint); text-decoration: line-through; line-height: 1; }
 .price-current-wrap { display: flex; align-items: center; gap: 4px; line-height: 1.2; }
-.price-prefix { font-size: 0.75rem; color: var(--nm-gold); font-weight: 600; }
+.price-prefix { font-size: 0.75rem; color: var(--nm-gold-ink); font-weight: 600; }
 .price-amount { font-size: 0.95rem; font-weight: 700; color: var(--nm-gold-light); }
 .price-currency { font-size: 0.7rem; color: var(--nm-text-dim); font-weight: 400; }
 

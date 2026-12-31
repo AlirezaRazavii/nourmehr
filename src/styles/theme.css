@@ -16,6 +16,7 @@
   --nm-text-dim: rgba(244, 246, 251, 0.62);
   --nm-text-faint: rgba(244, 246, 251, 0.4);
   --nm-gold: #c5a059;
+  --nm-gold-ink: #c5a059;
   --nm-gold-light: #facc6b;
   --nm-gold-soft: rgba(197, 160, 89, 0.14);
   --nm-teal: #2bbf9e;
@@ -188,6 +189,7 @@
   --nm-text-dim: rgba(35, 32, 26, 0.72);
   --nm-text-faint: rgba(35, 32, 26, 0.64);
   --nm-gold: #a97f2f;
+  --nm-gold-ink: #6f5318;
   --nm-gold-light: #6f5318;
   --nm-gold-soft: rgba(169, 127, 47, 0.12);
   --nm-teal: #14917a;
@@ -310,7 +312,7 @@
   --nm-footer-glow: radial-gradient(circle at top left, rgba(169, 127, 47, 0.12), transparent 55%), radial-gradient(circle at top right, rgba(20, 145, 122, 0.08), transparent 55%);
   --nm-grid-line: rgba(60, 50, 30, 0.05);
   --nm-image-scrim: linear-gradient(to top, rgba(4, 6, 14, 0.94), rgba(4, 6, 14, 0.3));
-  --nm-image-badge-bg: rgba(0, 0, 0, 0.5);
+  --nm-image-badge-bg: rgba(20, 16, 8, 0.72);
   --nm-image-badge-border: rgba(255, 255, 255, 0.08);
   --nm-tile-scrim: linear-gradient(to top, rgba(250, 247, 240, 0.97) 0%, rgba(250, 247, 240, 0.86) 26%, rgba(250, 247, 240, 0.22) 58%, rgba(250, 247, 240, 0.38) 100%);
   --nm-tile-text-shadow: 0 2px 12px rgba(250, 247, 240, 0.9);

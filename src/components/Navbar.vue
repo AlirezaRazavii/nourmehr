@@ -1040,7 +1040,7 @@ const links = computed(() => [
   width: 38px; height: 38px; padding: 0 !important;
   border-radius: 10px !important;
   border: 1px solid var(--line) !important;
-  background: transparent !important; color: var(--gold) !important;
+  background: transparent !important; color: var(--nm-gold-ink) !important;
   font-size: .74rem; font-weight: 700; cursor: pointer;
   transition: background-color .25s ease, color .25s ease;
 }

@@ -1137,7 +1137,7 @@ watch(locale, () => {
 .card-price-box { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .price-old { font-size: 0.72rem; color: var(--nm-text-faint); text-decoration: line-through; line-height: 1; }
 .price-current-wrap { display: flex; align-items: center; gap: 4px; line-height: 1.2; flex-wrap: wrap; }
-.price-prefix { font-size: 0.75rem; color: var(--nm-gold); font-weight: 600; }
+.price-prefix { font-size: 0.75rem; color: var(--nm-gold-ink); font-weight: 600; }
 .price-amount { font-size: 0.95rem; font-weight: 700; color: var(--nm-gold-light); }
 .price-currency { font-size: 0.7rem; color: var(--nm-text-dim); font-weight: 400; }
 
@@ -1176,11 +1176,11 @@ watch(locale, () => {
 .image-counter {
   position: absolute; top: 16px; inset-inline-start: 16px;
   padding: 4px 12px; border-radius: 999px;
-  background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(8px);
+  background: var(--nm-image-badge-bg); backdrop-filter: blur(8px);
   font-family: ui-monospace, monospace; font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.85); z-index: 3; direction: ltr;
+  color: var(--nm-on-image-text); z-index: 3; direction: ltr;
 }
-.image-counter b { color: #facc6b; }
+.image-counter b { color: var(--nm-on-image-accent); }
 
 /* کنترل‌های داخل مودال زوم */
 .zoom-arrow {

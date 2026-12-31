@@ -142,7 +142,7 @@ onBeforeUnmount(() => { if (io) io.disconnect() })
 }
 .shw-eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
-  font-size: .75rem; letter-spacing: 3px; color: var(--nm-gold);
+  font-size: .75rem; letter-spacing: 3px; color: var(--nm-gold-ink);
 }
 .shw-eyebrow i { width: 26px; height: 1px; background: linear-gradient(90deg, transparent, var(--nm-gold)); }
 .shw-title {
@@ -250,7 +250,7 @@ onBeforeUnmount(() => { if (io) io.disconnect() })
 }
 .tile-cta {
   display: inline-flex; align-items: center; gap: 7px;
-  font-size: .8rem; font-weight: 600; color: var(--nm-gold); opacity: .85;
+  font-size: .8rem; font-weight: 600; color: var(--nm-gold-ink); opacity: .85;
 }
 @media (hover: hover) {
   .tile-cta {

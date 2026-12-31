@@ -166,7 +166,7 @@ onUnmounted(() => {
   display: inline-block;
   font-size: 0.8rem;
   letter-spacing: 3px;
-  color: var(--nm-gold);
+  color: var(--nm-gold-ink);
   margin-bottom: 12px;
   text-transform: uppercase;
   opacity: 0;

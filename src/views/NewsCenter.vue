@@ -391,7 +391,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
 .jn-head { text-align: center; padding: 6px 0 2px; animation: jn-fade-down 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .jn-eyebrow {
   display: flex; align-items: center; justify-content: center; gap: 16px;
-  margin: 0 0 16px; color: var(--nm-gold); font-size: 0.82rem; font-weight: 600;
+  margin: 0 0 16px; color: var(--nm-gold-ink); font-size: 0.82rem; font-weight: 600;
 }
 .jn-eyebrow i {
   width: clamp(28px, 6vw, 64px); height: 1px;
@@ -467,7 +467,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   transition: color 0.25s ease, background 0.25s ease;
 }
 .jn-seg-btn:hover { color: var(--nm-text); }
-.jn-seg-btn.active { background: var(--nm-gold-soft); color: var(--nm-gold); }
+.jn-seg-btn.active { background: var(--nm-gold-soft); color: var(--nm-gold-ink); }
 .jn-seg-btn:focus-visible { outline: 2px solid var(--nm-gold); outline-offset: 1px; }
 
 .jn-select { position: relative; display: inline-flex; }
@@ -499,7 +499,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   display: inline-flex; align-items: center; gap: 7px;
   padding: 5px 12px; border-radius: 99px;
   border: 1px solid color-mix(in srgb, var(--nm-gold) 45%, transparent);
-  background: var(--nm-gold-soft); color: var(--nm-gold);
+  background: var(--nm-gold-soft); color: var(--nm-gold-ink);
   font-family: inherit; font-size: 0.76rem; font-weight: 600;
   cursor: pointer;
   transition: background 0.25s ease, color 0.25s ease;
@@ -588,7 +588,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
 .jn-type-chip.article i { background: #f0cd82; }
 
 .jn-card-body { display: flex; flex-direction: column; gap: 9px; padding: 20px 20px 18px; flex: 1; }
-.jn-card-cat { font-size: 0.72rem; font-weight: 700; color: var(--nm-gold); }
+.jn-card-cat { font-size: 0.72rem; font-weight: 700; color: var(--nm-gold-ink); }
 .jn-card-body h3 {
   margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.75;
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -606,7 +606,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   font-size: 0.75rem; color: var(--nm-text-faint);
 }
 .jn-card-foot .meta { display: inline-flex; align-items: center; gap: 6px; }
-.jn-go { display: inline-flex; align-items: center; gap: 5px; color: var(--nm-gold); font-weight: 700; }
+.jn-go { display: inline-flex; align-items: center; gap: 5px; color: var(--nm-gold-ink); font-weight: 700; }
 .jn-go svg { transition: transform 0.3s ease; }
 .jn-card:hover .jn-go svg { transform: translateX(-4px); }
 
@@ -630,7 +630,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
 .jn-btn {
   padding: 10px 26px; border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--nm-gold) 50%, transparent);
-  background: transparent; color: var(--nm-gold);
+  background: transparent; color: var(--nm-gold-ink);
   font-family: inherit; font-size: 0.85rem; font-weight: 700;
   cursor: pointer;
   transition: background 0.3s ease, color 0.3s ease;

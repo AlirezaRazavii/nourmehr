@@ -1507,7 +1507,7 @@ const renderStars = (rating) => {
 .desc-label {
   display: inline-block;
   font-size: 0.6rem;
-  color: var(--nm-gold);
+  color: var(--nm-gold-ink);
   letter-spacing: 1px;
   margin-bottom: 4px;
 }
@@ -1556,7 +1556,7 @@ const renderStars = (rating) => {
 
 .price-prefix {
   font-size: 0.75rem;
-  color: var(--nm-gold);
+  color: var(--nm-gold-ink);
   font-weight: 600;
 }
 
