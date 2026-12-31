@@ -32,7 +32,7 @@ const close = () => emit('close')
   box-shadow: var(--nm-shadow-card);
 }
 .toast.success { background: rgba(74,222,128,0.9); color: #000; }
-.toast.error { background: rgba(239,68,68,0.9); color: #fff; }
+.toast.error { background: var(--nm-status-danger); color: var(--nm-on-accent-text); }
 .toast.warning { background: rgba(245,158,11,0.9); color: #000; }
 
 .toast-fade-enter-active,

@@ -164,6 +164,7 @@
   --nm-on-accent-text: #ffffff;
   --nm-danger-btn-gradient: linear-gradient(135deg, #ef4444, #b91c1c);
   --nm-info-btn-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  --nm-warning-btn-gradient: linear-gradient(135deg, #f59e0b, #d97706);
   --nm-success-btn-gradient: linear-gradient(135deg, #22c55e, #16a34a);
   --nm-status-success-bright: #4ade80;
   --nm-status-purple-bright: #a78bfa;
@@ -335,6 +336,7 @@
   --nm-on-accent-text: #ffffff;
   --nm-danger-btn-gradient: linear-gradient(135deg, #dc2626, #991b1b);
   --nm-info-btn-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+  --nm-warning-btn-gradient: linear-gradient(135deg, #b45309, #92400e);
   --nm-success-btn-gradient: linear-gradient(135deg, #15803d, #166534);
   --nm-status-success-bright: #0f7b4f;
   --nm-status-purple-bright: #6d28d9;

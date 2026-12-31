@@ -21,15 +21,15 @@ const visible = ref(props.show)
       <div class="confirm-dialog glass" :class="type">
         <div class="confirm-icon">
           <!-- Warning Icon -->
-          <svg v-if="type === 'warning'" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#f59e0b" stroke-width="1.5">
+          <svg v-if="type === 'warning'" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--nm-status-warning)" stroke-width="1.5">
             <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
           </svg>
           <!-- Danger Icon -->
-          <svg v-else-if="type === 'danger'" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#ef4444" stroke-width="1.5">
+          <svg v-else-if="type === 'danger'" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--nm-status-danger)" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
           </svg>
           <!-- Info Icon -->
-          <svg v-else viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#3b82f6" stroke-width="1.5">
+          <svg v-else viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--nm-status-info)" stroke-width="1.5">
             <circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>
           </svg>
         </div>
@@ -93,17 +93,17 @@ const visible = ref(props.show)
 .confirm-btn.cancel:hover { background: var(--nm-bg-hover); }
 
 .confirm-btn.warning {
-  background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+  background: var(--nm-warning-btn-gradient); color: var(--nm-on-accent-text);
 }
-.confirm-btn.warning:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+.confirm-btn.warning:hover { transform: translateY(-1px); box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-status-warning) 40%, transparent); }
 
 .confirm-btn.danger {
-  background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+  background: var(--nm-danger-btn-gradient); color: var(--nm-on-accent-text);
 }
-.confirm-btn.danger:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(239,68,68,0.4); }
+.confirm-btn.danger:hover { transform: translateY(-1px); box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-status-danger) 40%, transparent); }
 
 .confirm-btn.info {
-  background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff;
+  background: var(--nm-info-btn-gradient); color: var(--nm-on-accent-text);
 }
 
 .fade-enter-from, .fade-leave-to { opacity: 0; }
