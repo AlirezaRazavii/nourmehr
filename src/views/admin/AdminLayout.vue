@@ -6,6 +6,7 @@ import { useAuth } from '../../stores/auth'
 import { useNotifications } from '../../stores/notifications'
 import { notifMeta } from '../../utils/notifications'
 import { timeAgo, formatDateTime } from '../../utils/relativeTime'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 
 const route = useRoute()
 const authStore = useAuth()
@@ -238,6 +239,7 @@ const handleLogout = async () => {
         </div>
 
         <div class="header-right">
+          <ThemeToggle class="admin-theme-toggle" :size="40" />
           <div v-if="canSeeNotifications" class="notif-wrapper">
             <button
               class="icon-btn"

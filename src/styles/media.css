@@ -9,49 +9,8 @@
      import '../styles/media.css'
    ============================================================ */
 
-/* ---------------------------- پالت و متغیرها ---------------------------- */
-:root,
-[data-theme='dark'] {
-  --nm-bg: #050814;
-  --nm-bg-soft: #0a0f24;
-  --nm-surface: rgba(10, 15, 36, 0.72);
-  --nm-surface-solid: #0c1128;
-  --nm-line: rgba(255, 255, 255, 0.08);
-  --nm-line-strong: rgba(255, 255, 255, 0.16);
-  --nm-text: #f4f6fb;
-  --nm-text-dim: rgba(244, 246, 251, 0.62);
-  --nm-text-faint: rgba(244, 246, 251, 0.4);
-  --nm-gold: #c5a059;
-  --nm-gold-light: #facc6b;
-  --nm-gold-soft: rgba(197, 160, 89, 0.14);
-  --nm-teal: #2bbf9e;
-  --nm-teal-soft: rgba(43, 191, 158, 0.13);
-  --nm-blue: #60a5fa;
-  --nm-blue-soft: rgba(96, 165, 250, 0.14);
-  --nm-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-  --nm-shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-[data-theme='light'] {
-  --nm-bg: #faf7f0;
-  --nm-bg-soft: #f3eee2;
-  --nm-surface: rgba(255, 255, 255, 0.85);
-  --nm-surface-solid: #ffffff;
-  --nm-line: rgba(60, 50, 30, 0.12);
-  --nm-line-strong: rgba(60, 50, 30, 0.2);
-  --nm-text: #23201a;
-  --nm-text-dim: rgba(35, 32, 26, 0.65);
-  --nm-text-faint: rgba(35, 32, 26, 0.45);
-  --nm-gold: #a97f2f;
-  --nm-gold-light: #8a6a24;
-  --nm-gold-soft: rgba(169, 127, 47, 0.12);
-  --nm-teal: #14917a;
-  --nm-teal-soft: rgba(20, 145, 122, 0.1);
-  --nm-blue: #2563eb;
-  --nm-blue-soft: rgba(37, 99, 235, 0.1);
-  --nm-shadow: 0 20px 40px rgba(60, 50, 30, 0.14);
-  --nm-shadow-soft: 0 8px 24px rgba(60, 50, 30, 0.08);
-}
+/* ---------------------------- متغیرهای تم ----------------------------
+   متغیرهای --nm-* در src/styles/theme.css (سراسری) تعریف شده‌اند. */
 
 /* ------------------------------ بدنه صفحات ------------------------------ */
 .nm-page {
@@ -762,20 +721,6 @@ html[dir='rtl'] .nm-cover-cta svg { transform: rotate(180deg); }
 .nm-sentinel { height: 1px; }
 .nm-loading-more { text-align: center; padding: 26px; color: var(--nm-text-faint); font-size: 0.9rem; }
 .nm-section-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 20px; }
-
-/* دکمه تم */
-.nm-theme-btn {
-  position: fixed; inset-inline-end: 18px; bottom: 18px; z-index: 1100;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--nm-line-strong);
-  background: var(--nm-surface-solid);
-  color: var(--nm-text);
-  cursor: pointer; font-size: 1.1rem;
-  box-shadow: var(--nm-shadow-soft);
-  transition: transform 0.2s;
-}
-.nm-theme-btn:hover { transform: scale(1.08); }
 
 /* -------------------------------- واکنش‌گرا -------------------------------- */
 @media (max-width: 1100px) {

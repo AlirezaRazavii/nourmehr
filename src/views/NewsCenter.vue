@@ -1,10 +1,5 @@
 <template>
   <section class="jn-page">
-    <!-- دکمه تم -->
-    <button class="jn-theme-btn" type="button" :title="theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'" @click="toggle">
-      {{ theme === 'dark' ? '☀️' : '🌙' }}
-    </button>
-
     <div class="jn-container">
       <!-- ═══════════════ سربرگ مجله ═══════════════ -->
       <header class="jn-head">
@@ -186,9 +181,8 @@ import { useHead } from '@unhead/vue'
 import { getArticles, getArticleCategories, getArticleTags, getArticleBySlug } from '../services/articleApi'
 import { getImageUrl } from '../utils/imageUrl'
 import { useReveal, useInfiniteScroll, useHoverPrefetch } from '../composables/useMedia'
-import { useTheme } from '../composables/useTheme'
 import { NEWS } from '../config/media'
-import '../styles/media.css' // فقط برای متغیرهای تم (--nm-*) — استایل‌ها scoped خودمان هستند
+import '../styles/media.css'
 
 // انیمیشن ورود کارت‌ها — refresh بعد از هر لود داده صدا زده می‌شود
 const { refresh: refreshReveal } = useReveal()
@@ -196,7 +190,6 @@ const { refresh: refreshReveal } = useReveal()
 const { t, te, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
-const { theme, toggle } = useTheme()
 
 const articles = ref([])
 const categories = ref([])
@@ -393,21 +386,6 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   transition: background 0.35s ease, color 0.35s ease;
 }
 .jn-container { max-width: 1240px; margin: 0 auto; }
-
-/* ═══════════════ دکمه تم ═══════════════ */
-.jn-theme-btn {
-  position: fixed; inset-inline-end: 18px; bottom: 18px; z-index: 90;
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--nm-line-strong);
-  background: var(--nm-surface-solid);
-  color: var(--nm-text);
-  cursor: pointer; font-size: 1.05rem;
-  box-shadow: var(--nm-shadow-soft);
-  transition: transform 0.25s ease;
-}
-.jn-theme-btn:hover { transform: translateY(-3px); }
-.jn-theme-btn:focus-visible { outline: 2px solid var(--nm-gold); outline-offset: 3px; }
 
 /* ═══════════════ سربرگ ═══════════════ */
 .jn-head { text-align: center; padding: 6px 0 2px; animation: jn-fade-down 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -701,7 +679,7 @@ const open = (a) => router.push({ name: 'ArticleView', params: { lang: locale.va
   .jn-head { animation: none; }
   .jn-cell.reveal { opacity: 1; transform: none; transition: none; }
   .jn-card, .jn-card-img img,
-  .jn-go svg, .jn-theme-btn, .jn-shimmer::after {
+  .jn-go svg, .jn-shimmer::after {
     transition: none !important;
     animation: none !important;
   }

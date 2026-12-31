@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useAuth } from '../../stores/auth'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -114,6 +115,7 @@ const handleLogout = () => {
         </div>
         
         <div class="header-left">
+          <ThemeToggle class="user-theme-toggle" :size="44" :radius="12" />
           <router-link v-if="isAdmin" to="/admin" class="header-icon-btn admin-btn" :title="$t('user_admin_panel')">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="7" height="7" rx="1"/>

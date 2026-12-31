@@ -4,8 +4,10 @@ import { createHead } from '@unhead/vue/client'
 import App from './App.vue'
 import router from './router'
 import i18n, { getSavedLocale, loadLocaleMessages } from './i18n'
+import './styles/theme.css'
 import './assests/main.css'
 import { initGoogleAnalytics } from './utils/analytics'
+import { initTheme } from './composables/useTheme'
 
 async function bootstrap() {
   try {
@@ -45,5 +47,6 @@ window._paq.push(['enableHeartBeatTimer']);
 })();
 
 initGoogleAnalytics()
+initTheme()
 
 bootstrap()

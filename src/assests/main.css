@@ -12,11 +12,11 @@
 }
 
 :root {
-  --bg-dark: #070a0f;
-  --glass: rgba(255, 255, 255, 0.08);
-  --border: rgba(255, 255, 255, 0.18);
-  --gold: #d4af37;
-  --text-muted: #9ca3af;
+  --bg-dark: var(--nm-bg);
+  --glass: var(--nm-bg-glass);
+  --border: var(--nm-line-strong);
+  --gold: var(--nm-gold);
+  --text-muted: var(--nm-text-dim);
 
   /* ===== ارتفاع نوار ناوبری (منبع واحد حقیقت) =====
      هر جای سایت که به ارتفاع نوار وابسته است باید از این‌ها بخواند:
@@ -52,8 +52,10 @@ html {
 }
 
 body {
-  background: radial-gradient(circle at top, #141a24, var(--bg-dark));
-  color: #fff;
+  background-color: var(--nm-bg);
+  background-image: var(--nm-page-bg);
+  color: var(--nm-text);
+  transition: background-color 0.25s ease, color 0.25s ease;
   font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   overflow-x: hidden;
   overflow-x: clip; /* sticky را نمی‌شکند — توضیح در بالای فایل */
@@ -84,24 +86,24 @@ svg {
 
 /* کارت فلت و سبک جایگزین شیشه‌ای */
 .glass {
-  background: rgba(18, 22, 36, 0.95);
-  border: 1px solid var(--border);
+  background: var(--nm-bg-glass);
+  border: 1px solid var(--nm-line-strong);
   border-radius: clamp(16px, 3vw, 28px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  box-shadow: var(--nm-shadow-card);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
 }
 
 .glass-hover:hover,
 .glass:hover {
   transform: translateY(-4px);
-  border-color: rgba(212, 175, 55, 0.5);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  border-color: var(--nm-gold-border-hover);
+  box-shadow: var(--nm-shadow-hover);
 }
 
 /* دکمه‌ها */
 button {
   background: var(--gold);
-  color: #000;
+  color: var(--nm-text-on-gold);
   border: none;
   padding: 10px 20px;
   border-radius: 8px;
@@ -120,7 +122,7 @@ button:hover {
 
 .hover-lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--nm-shadow-lift);
 }
 
 /* روی دیوایس‌های لمسی، افکت‌های hover سنگین غیرفعال شوند */
@@ -137,7 +139,7 @@ button:hover {
 .filter-overlay-global {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--nm-overlay);
   z-index: 99998;
 }
 .fade-enter-active.filter-overlay-global,
@@ -152,14 +154,14 @@ button:hover {
   box-sizing: border-box;
   padding: 20px 16px;
   overflow-y: auto;
-  background: linear-gradient(165deg, rgba(18,22,36,0.98), rgba(8,10,18,0.99));
-  border-left: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-drawer-bg);
+  border-left: 1px solid var(--nm-line);
   display: flex;
   flex-direction: column;
   gap: 16px;
   direction: rtl;
   font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
-  color: #fff;
+  color: var(--nm-text);
   transform: translateX(100%);
   transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
 }
@@ -169,31 +171,31 @@ button:hover {
 .filter-drawer-global * { box-sizing: border-box; }
 .filter-drawer-global .sidebar-head { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
 .filter-drawer-global .sidebar-title { font-weight: 700; font-size: 0.95rem; }
-.filter-drawer-global .sidebar-diamond { color: #c5a059; font-size: 0.6rem; }
-.filter-drawer-global .sidebar-close { margin-right: auto; background: transparent; color: rgba(255,255,255,0.6); border: none; padding: 4px; cursor: pointer; font-size: 1rem; }
+.filter-drawer-global .sidebar-diamond { color: var(--nm-gold); font-size: 0.6rem; }
+.filter-drawer-global .sidebar-close { margin-right: auto; background: transparent; color: var(--nm-text-dim); border: none; padding: 4px; cursor: pointer; font-size: 1rem; }
 .filter-drawer-global .filter-group { display: flex; flex-direction: column; gap: 8px; }
-.filter-drawer-global .filter-group-head { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.85); }
-.filter-drawer-global .cat-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); font-family: inherit; font-size: 0.82rem; cursor: pointer; text-align: right; }
-.filter-drawer-global .cat-pill.active { background: linear-gradient(135deg, rgba(197,160,89,0.25), rgba(197,160,89,0.1)); border-color: rgba(197,160,89,0.4); color: #f5d78e; }
-.filter-drawer-global .cat-count { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.1); flex-shrink: 0; }
+.filter-drawer-global .filter-group-head { font-size: 0.85rem; font-weight: 600; color: var(--nm-text); }
+.filter-drawer-global .cat-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--nm-bg-input); border: 1px solid var(--nm-line); color: var(--nm-text-dim); font-family: inherit; font-size: 0.82rem; cursor: pointer; text-align: right; }
+.filter-drawer-global .cat-pill.active { background: var(--nm-bg-active); border-color: var(--nm-line-gold); color: var(--nm-gold-light); }
+.filter-drawer-global .cat-count { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: var(--nm-bg-hover); flex-shrink: 0; }
 .filter-drawer-global .filter-divider { display: flex; align-items: center; justify-content: center; }
-.filter-drawer-global .filter-divider span { color: rgba(197,160,89,0.5); font-size: 0.55rem; padding: 0 10px; }
-.filter-drawer-global .filter-divider::before, .filter-drawer-global .filter-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+.filter-drawer-global .filter-divider span { color: var(--nm-gold); opacity: 0.5; font-size: 0.55rem; padding: 0 10px; }
+.filter-drawer-global .filter-divider::before, .filter-drawer-global .filter-divider::after { content: ''; flex: 1; height: 1px; background: var(--nm-line); }
 .filter-drawer-global .price-inputs { display: flex; flex-direction: column; gap: 8px; }
-.filter-drawer-global .price-inputs input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 14px; color: #fff; font-family: inherit; font-size: 0.82rem; outline: none; }
+.filter-drawer-global .price-inputs input { width: 100%; background: var(--nm-bg-input); border: 1px solid var(--nm-line); border-radius: 10px; padding: 10px 14px; color: var(--nm-text); font-family: inherit; font-size: 0.82rem; outline: none; }
 .filter-drawer-global .price-inputs input::-webkit-outer-spin-button,
 .filter-drawer-global .price-inputs input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .filter-drawer-global .price-inputs input[type=number] { -moz-appearance: textfield; }
-.filter-drawer-global .apply-btn { padding: 11px; border-radius: 10px; border: none; cursor: pointer; background: linear-gradient(135deg, #2bbf9e, #1a8f78); color: #fff; font-family: inherit; font-size: 0.82rem; font-weight: 600; }
+.filter-drawer-global .apply-btn { padding: 11px; border-radius: 10px; border: none; cursor: pointer; background: var(--nm-teal-gradient); color: #fff; font-family: inherit; font-size: 0.82rem; font-weight: 600; }
 .filter-drawer-global .stock-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-.filter-drawer-global .stock-label { font-size: 0.82rem; color: rgba(255,255,255,0.85); }
+.filter-drawer-global .stock-label { font-size: 0.82rem; color: var(--nm-text); }
 .filter-drawer-global .switch { position: relative; width: 42px; height: 22px; flex-shrink: 0; }
 .filter-drawer-global .switch input { opacity: 0; width: 0; height: 0; }
-.filter-drawer-global .slider { position: absolute; inset: 0; background: rgba(255,255,255,0.12); border-radius: 999px; transition: 0.3s; }
+.filter-drawer-global .slider { position: absolute; inset: 0; background: var(--nm-switch-bg); border-radius: 999px; transition: 0.3s; }
 .filter-drawer-global .slider::before { content: ''; position: absolute; width: 16px; height: 16px; right: 3px; top: 3px; background: #fff; border-radius: 50%; transition: 0.3s; }
-.filter-drawer-global .switch input:checked + .slider { background: #2bbf9e; }
+.filter-drawer-global .switch input:checked + .slider { background: var(--nm-teal); }
 .filter-drawer-global .switch input:checked + .slider::before { transform: translateX(-20px); }
-.filter-drawer-global .reset-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.65); padding: 10px; border-radius: 10px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
+.filter-drawer-global .reset-btn { background: var(--nm-bg-input); border: 1px solid var(--nm-line); color: var(--nm-text-dim); padding: 10px; border-radius: 10px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
 
 /* در دسکتاپ کشو همیشه باز و چسبیده در کنار باشد
    top از ارتفاع نوار محاسبه می‌شود تا زیر ناوبار جدید نرود */
@@ -206,7 +208,7 @@ button:hover {
     bottom: auto;
     width: 260px; height: auto;
     max-height: calc(100vh - var(--nav-total, 112px) - 60px);
-    border-radius: 18px; border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px; border: 1px solid var(--nm-line-soft);
     transform: none;
   }
   .filter-drawer-global .sidebar-close { display: none; }
@@ -218,19 +220,19 @@ button:hover {
   position: fixed; top: 0; right: 0; bottom: 0;
   width: 300px; max-width: 85vw; height: 100%;
   z-index: 99999; box-sizing: border-box; padding: 20px 16px; overflow-y: auto;
-  background: linear-gradient(165deg, rgba(18,22,36,0.98), rgba(8,10,18,0.99));
-  border-left: 1px solid rgba(255,255,255,0.08);
+  background: var(--nm-drawer-bg);
+  border-left: 1px solid var(--nm-line);
   display: flex; flex-direction: column; gap: 16px;
-  direction: rtl; font-family: 'Vazirmatn','Inter',system-ui,sans-serif; color: #fff;
+  direction: rtl; font-family: 'Vazirmatn','Inter',system-ui,sans-serif; color: var(--nm-text);
   transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
 }
 .filter-drawer.is-mobile.open { transform: translateX(0); }
-.filter-drawer.is-mobile .sidebar-close { display: block; margin-right: auto; background: transparent; color: rgba(255,255,255,0.6); border: none; padding: 4px; cursor: pointer; font-size: 1rem; }
+.filter-drawer.is-mobile .sidebar-close { display: block; margin-right: auto; background: transparent; color: var(--nm-text-dim); border: none; padding: 4px; cursor: pointer; font-size: 1rem; }
 .filter-drawer.is-mobile * { box-sizing: border-box; }
-.filter-drawer.is-mobile .cat-pill { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); font-family: inherit; font-size: 0.82rem; cursor: pointer; text-align: right; }
-.filter-drawer.is-mobile .cat-pill.active { background: linear-gradient(135deg, rgba(197,160,89,0.25), rgba(197,160,89,0.1)); border-color: rgba(197,160,89,0.4); color: #f5d78e; }
-.filter-drawer.is-mobile .price-inputs input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 14px; color: #fff; font-family: inherit; font-size: 0.82rem; outline: none; }
-.filter-drawer.is-mobile .switch input:checked + .slider { background: #2bbf9e; }
+.filter-drawer.is-mobile .cat-pill { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--nm-bg-input); border: 1px solid var(--nm-line); color: var(--nm-text-dim); font-family: inherit; font-size: 0.82rem; cursor: pointer; text-align: right; }
+.filter-drawer.is-mobile .cat-pill.active { background: var(--nm-bg-active); border-color: var(--nm-line-gold); color: var(--nm-gold-light); }
+.filter-drawer.is-mobile .price-inputs input { width: 100%; background: var(--nm-bg-input); border: 1px solid var(--nm-line); border-radius: 10px; padding: 10px 14px; color: var(--nm-text); font-family: inherit; font-size: 0.82rem; outline: none; }
+.filter-drawer.is-mobile .switch input:checked + .slider { background: var(--nm-teal); }
 
 
 /* ===== خنثی‌سازی استایل سراسری دکمه در نواحی خاص =====
@@ -262,6 +264,10 @@ button.modal-close {
   color: inherit !important;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}
 
 html[dir="rtl"] body {
   text-align: right;

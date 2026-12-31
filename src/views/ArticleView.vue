@@ -3,11 +3,6 @@
     <!-- نوار پیشرفت مطالعه -->
     <div class="nm-progress" aria-hidden="true"><i :style="{ width: progress + '%' }"></i></div>
 
-    <!-- دکمه تم -->
-    <button class="nm-theme-btn" type="button" :title="theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'" @click="toggle">
-      {{ theme === 'dark' ? '☀️' : '🌙' }}
-    </button>
-
     <div class="nm-container">
       <!-- اسکلتون -->
       <div v-if="loading" class="nm-article-layout">
@@ -216,7 +211,6 @@ import { getArticleBySlug, getRelatedArticles, getAdjacentArticles } from '../se
 import { getImageUrl } from '../utils/imageUrl'
 import { useTOC, useReadingProgress } from '../composables/useMedia'
 import { useEmbedCards } from '../composables/useEmbedCards'
-import { useTheme } from '../composables/useTheme'
 import '../styles/media.css'
 
 // لینک‌های خارجی امن + تصاویر lazy
@@ -231,7 +225,6 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
 const { t, te, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { theme, toggle } = useTheme()
 
 const article = ref(null)
 const related = ref([])

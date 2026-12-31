@@ -94,20 +94,20 @@ const viewKey = computed(() =>
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0d14;
+  background: var(--nm-scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(197, 160, 89, 0.4);
+  background: var(--nm-scrollbar-thumb);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(197, 160, 89, 0.7);
+  background: var(--nm-scrollbar-thumb-hover);
 }
 
 ::selection {
-  background: rgba(197, 160, 89, 0.4);
-  color: #fff;
+  background: var(--nm-selection-bg);
+  color: var(--nm-selection-color);
 }
 </style>

@@ -13,6 +13,7 @@ import { fetchCategoriesCached } from '../services/categoryCache'
 import { searchProducts, isSearchCanceled, MIN_QUERY_LENGTH } from '../services/searchApi'
 import { getImageUrl } from '../utils/imageUrl'
 import { applyDirection } from '../i18n'
+import ThemeToggle from './ThemeToggle.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -530,6 +531,8 @@ const links = computed(() => [
 
         <button class="lang" @click="switchLang">{{ locale === 'fa' ? 'EN' : 'FA' }}</button>
 
+        <ThemeToggle class="nav-theme-toggle" />
+
         <router-link
           v-if="isLoggedIn"
           :to="{ name: 'UserWishlist', params: { lang: locale } }"
@@ -1040,6 +1043,21 @@ const links = computed(() => [
   background: transparent !important; color: var(--gold) !important;
   font-size: .74rem; font-weight: 700; cursor: pointer;
   transition: background-color .25s ease, color .25s ease;
+}
+
+.nav-root .nav-theme-toggle {
+  width: 38px; height: 38px; padding: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--nm-line-gold) !important;
+  background: transparent !important;
+  color: var(--nm-gold) !important;
+  box-shadow: none !important;
+  display: inline-flex;
+}
+.nav-root .nav-theme-toggle:hover {
+  background: var(--nm-gold-soft) !important;
+  border-color: var(--nm-gold) !important;
+  color: var(--nm-gold) !important;
 }
 
 .ico, .cart-pill, .login {
