@@ -211,6 +211,8 @@ onBeforeUnmount(() => { if (io) io.disconnect() })
   transform: skewX(-18deg); opacity: 0;
 }
 .shw-tile:hover .tile-shine { animation: shwSweep .9s ease forwards; }
+html[data-theme='light'] .tile-shine { display: none; }
+html[data-theme='light'] .shw-tile:hover { box-shadow: var(--nm-shadow-hover); }
 @keyframes shwSweep {
   0% { opacity: 0; inset-inline-start: -60%; }
   25% { opacity: 1; }
