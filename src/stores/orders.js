@@ -81,14 +81,14 @@ export const useOrders = defineStore('orders', () => {
 
   const getStatusStyle = (status) => {
     const styles = {
-      pending: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', icon: '⏳', text: 'در انتظار' },
-      awaiting_payment: { bg: 'rgba(245,158,11,0.15)', color: '#f59e0b', icon: '💰', text: 'در انتظار پرداخت' },
-      confirmed: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', icon: '✓', text: 'تأیید شده' },
-      processing: { bg: 'rgba(59,130,246,0.15)', color: '#3b82f6', icon: '⚙️', text: 'در حال پردازش' },
-      shipped: { bg: 'rgba(139,92,246,0.15)', color: '#8b5cf6', icon: '🚚', text: 'ارسال شده' },
-      delivered: { bg: 'rgba(34,197,94,0.15)', color: '#22c55e', icon: '📦', text: 'تحویل داده شده' },
-      cancelled: { bg: 'rgba(239,68,68,0.15)', color: '#ef4444', icon: '✕', text: 'لغو شده' },
-      refunded: { bg: 'rgba(156,163,175,0.15)', color: '#9ca3af', icon: '↩', text: 'بازگشت وجه' }
+      pending: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', icon: '⏳', text: 'در انتظار' },
+      awaiting_payment: { bg: 'var(--nm-status-warning-bg)', color: 'var(--nm-status-warning)', icon: '💰', text: 'در انتظار پرداخت' },
+      confirmed: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', icon: '✓', text: 'تأیید شده' },
+      processing: { bg: 'var(--nm-status-info-bg)', color: 'var(--nm-status-info)', icon: '⚙️', text: 'در حال پردازش' },
+      shipped: { bg: 'var(--nm-status-purple-bg)', color: 'var(--nm-status-purple)', icon: '🚚', text: 'ارسال شده' },
+      delivered: { bg: 'var(--nm-status-success-bg)', color: 'var(--nm-status-success)', icon: '📦', text: 'تحویل داده شده' },
+      cancelled: { bg: 'var(--nm-status-danger-bg)', color: 'var(--nm-status-danger)', icon: '✕', text: 'لغو شده' },
+      refunded: { bg: 'var(--nm-status-neutral-bg)', color: 'var(--nm-status-neutral)', icon: '↩', text: 'بازگشت وجه' }
     }
     return styles[status] || styles.pending
   }

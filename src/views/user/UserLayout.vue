@@ -150,8 +150,8 @@ const handleLogout = () => {
 .user-layout {
   display: flex;
   min-height: 100vh;
-  background: #050814;
-  color: #fff;
+  background: var(--nm-bg);
+  color: var(--nm-text);
 }
 
 /* بک‌دراپ موبایل (در دسکتاپ مخفی است) */
@@ -162,8 +162,8 @@ const handleLogout = () => {
 /* سایدبار */
 .sidebar {
   width: 280px;
-  background: rgba(5, 8, 20, 0.98);
-  border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--nm-bg-footer);
+  border-inline-end: 1px solid var(--nm-line);
   display: flex;
   flex-direction: column;
   position: fixed;
@@ -179,45 +179,45 @@ const handleLogout = () => {
   align-items: center;
   justify-content: space-between;
   padding: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--nm-line);
 }
 
-.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
-.logo-icon { font-size: 1.5rem; color: #facc6b; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--nm-text); }
+.logo-icon { font-size: 1.5rem; color: var(--nm-gold-light); }
 .logo-text { font-size: 1rem; font-weight: 700; letter-spacing: 0.15em; }
 
-.user-info { display: flex; align-items: center; gap: 12px; padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.user-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #c5a059, #8f7032); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: #000; flex-shrink: 0; }
+.user-info { display: flex; align-items: center; gap: 12px; padding: 20px; border-bottom: 1px solid var(--nm-line); }
+.user-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--nm-gold-gradient); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: var(--nm-text-on-gold); flex-shrink: 0; }
 .user-details { display: flex; flex-direction: column; overflow: hidden; }
 .user-name { font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-phone { font-size: 0.8rem; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; text-align: start; }
 
 .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
-.nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; text-decoration: none; color: rgba(255, 255, 255, 0.75); transition: all 0.2s ease; }
-.nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.nav-item.active { background: linear-gradient(135deg, rgba(197, 160, 89, 0.2), rgba(197, 160, 89, 0.1)); color: #facc6b; border: 1px solid rgba(197, 160, 89, 0.3); }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; text-decoration: none; color: color-mix(in srgb, var(--nm-text) 75%, transparent); transition: all 0.2s ease; }
+.nav-item:hover { background: var(--nm-bg-hover); color: var(--nm-text); }
+.nav-item.active { background: linear-gradient(135deg, color-mix(in srgb, var(--nm-gold) 20%, transparent), color-mix(in srgb, var(--nm-gold) 10%, transparent)); color: var(--nm-gold-light); border: 1px solid var(--nm-line-gold); }
 .nav-icon { font-size: 1.2rem; width: 28px; text-align: center; flex-shrink: 0; }
 .nav-text { font-size: 0.9rem; }
 
-.sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 6px; }
+.sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--nm-line); display: flex; flex-direction: column; gap: 6px; }
 .footer-link, .logout-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-size: 0.85rem; transition: all 0.2s ease; background: transparent; }
-.footer-link { color: rgba(255, 255, 255, 0.6); }
-.footer-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.logout-btn { border: none; color: #ef4444; background: rgba(239, 68, 68, 0.1); cursor: pointer; text-align: start; }
-.logout-btn:hover { background: rgba(239, 68, 68, 0.2); }
+.footer-link { color: color-mix(in srgb, var(--nm-text) 60%, transparent); }
+.footer-link:hover { background: var(--nm-bg-hover); color: var(--nm-text); }
+.logout-btn { border: none; color: var(--nm-danger); background: var(--nm-danger-soft); cursor: pointer; text-align: start; }
+.logout-btn:hover { background: color-mix(in srgb, var(--nm-danger) 20%, transparent); }
 
 /* محتوای اصلی */
 .main-content { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
-.content-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 30px; background: rgba(5, 8, 20, 0.95); border-bottom: 1px solid rgba(255, 255, 255, 0.08); position: sticky; top: 0; z-index: 50; }
+.content-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 30px; background: var(--nm-bg-nav); border-bottom: 1px solid var(--nm-line); position: sticky; top: 0; z-index: 50; }
 .header-right { display: flex; align-items: center; gap: 16px; }
-.mobile-menu-btn { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: transparent; color: #fff; cursor: pointer; align-items: center; justify-content: center; }
+.mobile-menu-btn { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--nm-line); background: transparent; color: var(--nm-text); cursor: pointer; align-items: center; justify-content: center; }
 .page-title { font-size: 1.4rem; margin: 0; }
 .header-left { display: flex; align-items: center; gap: 12px; }
-.header-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.8); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.2s ease; }
-.header-icon-btn:hover { background: rgba(197, 160, 89, 0.2); border-color: rgba(197, 160, 89, 0.4); color: #facc6b; }
-.admin-btn { border-color: rgba(197, 160, 89, 0.5); color: #facc6b; background: rgba(197, 160, 89, 0.08); }
+.header-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--nm-line); background: var(--nm-bg-input-solid); color: var(--nm-text); display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.2s ease; }
+.header-icon-btn:hover { background: color-mix(in srgb, var(--nm-gold) 20%, transparent); border-color: var(--nm-line-gold); color: var(--nm-gold-light); }
+.admin-btn { border-color: var(--nm-line-gold-strong); color: var(--nm-gold-light); background: color-mix(in srgb, var(--nm-gold) 8%, transparent); }
 
-.content-body { flex: 1; padding: 30px; background: radial-gradient(circle at top left, rgba(197, 160, 89, 0.05), transparent 50%); }
+.content-body { flex: 1; padding: 30px; background: radial-gradient(circle at top left, color-mix(in srgb, var(--nm-gold) 5%, transparent), transparent 50%); }
 
 .page-fade-enter-active, .page-fade-leave-active { transition: all 0.3s ease; }
 .page-fade-enter-from, .page-fade-leave-to { opacity: 0; transform: translateY(10px); }
@@ -233,7 +233,7 @@ const handleLogout = () => {
 
 /* استایل‌های موبایل */
 @media (max-width: 1024px) {
-  .sidebar-overlay { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 99; backdrop-filter: blur(4px); }
+  .sidebar-overlay { display: block; position: fixed; inset: 0; background: var(--nm-overlay); z-index: 99; backdrop-filter: blur(4px); }
   .sidebar { transform: translateX(-100%); }
   [dir="rtl"] .sidebar { transform: translateX(100%); }
   .sidebar.open { transform: translateX(0) !important; }

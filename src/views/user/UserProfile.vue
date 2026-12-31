@@ -146,11 +146,11 @@ onMounted(async () => {
 <style scoped>
 /* خنثی کردن سایه سنگین global glass برای جلوگیری از تداخل */
 .glass {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: var(--nm-shadow-soft) !important;
 }
 .glass:hover {
   transform: none !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: var(--nm-shadow-soft) !important;
 }
 
 .user-profile { display: flex; flex-direction: column; gap: 32px; }
@@ -162,45 +162,45 @@ onMounted(async () => {
 }
 
 .profile-header { display: flex; align-items: center; gap: 20px; padding: 24px; flex-wrap: wrap; }
-.avatar-large { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #c5a059, #8f7032); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: #000; box-shadow: 0 4px 15px rgba(197, 160, 89, 0.4); flex-shrink: 0; }
+.avatar-large { width: 80px; height: 80px; border-radius: 50%; background: var(--nm-gold-gradient); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--nm-text-on-gold); box-shadow: 0 4px 15px color-mix(in srgb, var(--nm-gold) 40%, transparent); flex-shrink: 0; }
 .profile-info { flex: 1; min-width: 200px; }
 .profile-info h3 { font-size: 1.3rem; margin: 0 0 6px; }
 .profile-phone { margin: 2px 0; opacity: 0.8; font-size: 0.9rem; direction: ltr; text-align: start; }
-.member-badge { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(197, 160, 89, 0.15); color: #facc6b; font-size: 0.8rem; }
+.member-badge { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--nm-gold-soft); color: var(--nm-gold-light); font-size: 0.8rem; }
 
-.edit-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; border: none; background: linear-gradient(135deg, #c5a059, #8f7032); color: #000; font-weight: 600; cursor: pointer; transition: all 0.3s ease; flex-shrink: 0; font-size: 0.85rem; }
+.edit-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 10px; border: none; background: var(--nm-gold-gradient); color: var(--nm-text-on-gold); font-weight: 600; cursor: pointer; transition: all 0.3s ease; flex-shrink: 0; font-size: 0.85rem; }
 .edit-btn:hover { filter: brightness(1.1); }
 
 .profile-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
 .stat-card { display: flex; align-items: center; gap: 14px; padding: 20px; text-align: center; }
 .stat-icon { font-size: 1.8rem; }
-.stat-value { display: block; font-size: 1.5rem; font-weight: 700; color: #facc6b; }
+.stat-value { display: block; font-size: 1.5rem; font-weight: 700; color: var(--nm-gold-light); }
 .stat-label { font-size: 0.85rem; opacity: 0.8; }
 
 .edit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
 .edit-header h3 { margin: 0; font-size: 1.2rem; }
 
 .edit-form { padding: 24px; }
-.edit-form h4 { margin: 0 0 16px; color: #facc6b; font-size: 0.95rem; }
+.edit-form h4 { margin: 0 0 16px; color: var(--nm-gold-light); font-size: 0.95rem; }
 
 .form-group { margin-bottom: 16px; }
 .form-group label { display: block; margin-bottom: 6px; font-size: 0.85rem; font-weight: 500; }
-.required { color: #ef4444; }
+.required { color: var(--nm-danger); }
 
-.form-group input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 0.9rem; font-family: inherit; outline: none; transition: all 0.25s ease; box-sizing: border-box; }
-.form-group input:focus { border-color: rgba(197, 160, 89, 0.6); }
+.form-group input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--nm-line-strong); background: var(--nm-bg-input-solid); color: var(--nm-text); font-size: 0.9rem; font-family: inherit; outline: none; transition: all 0.25s ease; box-sizing: border-box; }
+.form-group input:focus { border-color: color-mix(in srgb, var(--nm-gold) 60%, transparent); }
 .form-group input:disabled { opacity: 0.6; cursor: not-allowed; }
 .field-hint { display: block; margin-top: 6px; font-size: 0.75rem; opacity: 0.6; }
 
-.form-actions { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.cancel-btn { padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: #fff; cursor: pointer; transition: all 0.25s ease; }
-.cancel-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.form-actions { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--nm-line); }
+.cancel-btn { padding: 10px 20px; border-radius: 8px; border: 1px solid var(--nm-line-strong); background: transparent; color: var(--nm-text); cursor: pointer; transition: all 0.25s ease; }
+.cancel-btn:hover { background: var(--nm-bg-hover); }
 
-.submit-btn { flex: 1; padding: 12px; border-radius: 8px; border: none; background: linear-gradient(135deg, #c5a059, #8f7032); color: #000; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.submit-btn { flex: 1; padding: 12px; border-radius: 8px; border: none; background: var(--nm-gold-gradient); color: var(--nm-text-on-gold); font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
 .submit-btn:hover:not(:disabled) { filter: brightness(1.1); }
 .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
-.loading-spinner { width: 18px; height: 18px; border: 2px solid rgba(0, 0, 0, 0.2); border-top-color: #000; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+.loading-spinner { width: 18px; height: 18px; border: 2px solid color-mix(in srgb, var(--nm-text-on-gold) 20%, transparent); border-top-color: var(--nm-text-on-gold); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ریسپانسیو */
